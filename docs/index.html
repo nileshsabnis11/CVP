@@ -2064,9 +2064,12 @@
       }
     }
 
-    /* Monthly Report (printable) */
+    /* Monthly Report (printable preview modal & print sheet) */
     .monthly-report-area {
-      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
     }
 
     .report-top {
@@ -2133,29 +2136,41 @@
         display: block !important;
       }
 
-      body.printing * {
-        visibility: hidden !important;
+      body.printing #public-shell,
+      body.printing #admin-modal,
+      body.printing #app-toast,
+      body.printing .no-print {
+        display: none !important;
       }
 
-      body.printing .print-target,
-      body.printing .print-target * {
-        visibility: visible !important;
+      body.printing .modal-backdrop {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.printing .modal-card,
+      body.printing .modal-body {
+        border: none !important;
+        box-shadow: none !important;
+        max-height: none !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
 
       body.printing .print-target {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
+        position: static !important;
         width: 100% !important;
         display: block !important;
         background: #ffffff !important;
-        padding: 24px !important;
+        padding: 16px !important;
         margin: 0 !important;
         box-shadow: none !important;
         border: none !important;
         max-height: none !important;
         overflow: visible !important;
-        z-index: 99999 !important;
       }
     }
 
@@ -2827,7 +2842,24 @@
     </div>
   </div>
 
-  <div id="monthly-report-area" class="monthly-report-area"></div>
+  <div id="monthly-report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Monthly Report Preview">
+    <div class="modal-card cert-modal-card" style="max-width:740px;">
+      <div class="modal-header no-print">
+        <div class="modal-title">Monthly Report (Peetham Format)</div>
+        <button type="button" id="close-report-modal-btn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="report-iframe-hint" class="helper-text no-print hidden" style="margin-bottom:10px;">
+          Embedded site preview: click "Open Printable Tab" if your browser blocks direct Print.
+        </div>
+        <div id="monthly-report-area" class="monthly-report-area"></div>
+        <div class="cert-actions no-print">
+          <button type="button" id="report-tab-btn" class="btn btn-primary">Open Printable Tab</button>
+          <button type="button" id="report-print-btn" class="btn btn-gold">Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== SECRET ADMIN CONSOLE ==================== -->
   <div id="admin-modal" class="admin-page hidden" role="region" aria-labelledby="admin-modal-title">
@@ -3384,7 +3416,12 @@
       const certPrintArea = $('cert-print-area');
       const certPrintBtn = $('cert-print-btn');
       const certImgBtn = $('cert-img-btn');
+      const monthlyReportModal = $('monthly-report-modal');
+      const closeReportModalBtn = $('close-report-modal-btn');
+      const reportIframeHint = $('report-iframe-hint');
       const monthlyReportArea = $('monthly-report-area');
+      const reportTabBtn = $('report-tab-btn');
+      const reportPrintBtn = $('report-print-btn');
 
       // Secret admin console elements
       const publicShell = $('public-shell');
@@ -5270,7 +5307,9 @@
         };
         window.addEventListener('afterprint', cleanup);
         setTimeout(function () {
-          window.print();
+          try {
+            if (typeof window.print === 'function') window.print();
+          } catch (e) {}
           setTimeout(cleanup, 500);
         }, 60);
       }
@@ -6185,10 +6224,10 @@
         return { lines: lines, skippedHeader: headerIdx !== -1 };
       }
 
-      function triggerBlobDownload(blob, filename) {
+      function triggerBlobDownload(blob, filename, existingUrl) {
         const urlFn = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL : null;
         if (!urlFn) return false;
-        const blobUrl = urlFn.createObjectURL(blob);
+        const blobUrl = existingUrl || urlFn.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = blobUrl;
         a.download = filename;
@@ -7360,7 +7399,71 @@
         foot.textContent = 'श्री राजलक्ष्मी एंटरप्रायझेस, श्री चित्कला विमर्शन पीठम्, वाशीम – पिनकोड : ४४४५०५';
         monthlyReportArea.appendChild(foot);
 
-        printElement(monthlyReportArea);
+        const inIframe = (function () {
+          try { return window.self !== window.top; } catch (e) { return true; }
+        })();
+        if (reportIframeHint) {
+          reportIframeHint.classList.toggle('hidden', !inIframe);
+        }
+        if (monthlyReportModal) {
+          monthlyReportModal.classList.remove('hidden');
+        }
+        if (!inIframe) {
+          printElement(monthlyReportArea);
+        }
+      }
+
+      if (closeReportModalBtn && monthlyReportModal) {
+        closeReportModalBtn.addEventListener('click', function () {
+          monthlyReportModal.classList.add('hidden');
+        });
+        monthlyReportModal.addEventListener('click', function (e) {
+          if (e.target === monthlyReportModal) monthlyReportModal.classList.add('hidden');
+        });
+      }
+
+      if (reportPrintBtn) {
+        reportPrintBtn.addEventListener('click', function () {
+          printElement(monthlyReportArea);
+        });
+      }
+
+      if (reportTabBtn) {
+        reportTabBtn.addEventListener('click', function () {
+          const printHtml =
+            '<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><title>Monthly Report</title>' +
+            '<style>body{font-family:"Noto Sans Devanagari",sans-serif;padding:24px;color:#2d1b14;}' +
+            '.report-top{text-align:center;color:#7b1113;font-weight:700;font-size:1.05rem;margin-bottom:4px;}' +
+            '.report-org{text-align:center;font-size:0.92rem;color:#6b5344;margin-bottom:10px;}' +
+            '.report-heading{text-align:center;color:#7b1113;font-size:1.3rem;margin-bottom:10px;}' +
+            '.report-totals{font-size:0.86rem;margin-bottom:12px;text-align:center;}' +
+            'table.report-table{width:100%;border-collapse:collapse;font-size:0.86rem;margin-bottom:14px;}' +
+            'table.report-table th{background:#fae7b9;color:#7b1113;border:1px solid #e5cf9a;padding:6px 8px;text-align:center;}' +
+            'table.report-table td{border:1px solid #e5cf9a;padding:6px 8px;}' +
+            '.report-foot{font-size:0.78rem;color:#6b5344;text-align:center;margin-top:14px;}' +
+            '@media print{.no-print{display:none!important;}}</style></head><body>' +
+            '<div class="no-print" style="text-align:right;margin-bottom:12px;">' +
+            '<button onclick="window.print()" style="padding:8px 16px;background:#7b1113;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Print / Save PDF</button></div>' +
+            monthlyReportArea.innerHTML +
+            '<script>setTimeout(function(){try{window.print();}catch(e){}},250);</' + 'script>  <script>
+    if ('serviceWorker' in navigator && !/script\.google\.com/i.test(window.location.hostname || '')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body></html>';
+          const blob = new Blob([printHtml], { type: 'text/html;charset=utf-8' });
+          const urlFn = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL : null;
+          if (!urlFn) return;
+          const url = urlFn.createObjectURL(blob);
+          const pop = typeof window.open === 'function' ? window.open(url, '_blank') : null;
+          if (!pop) {
+            triggerBlobDownload(blob, 'monthly_report_' + (adminReportMonth.value || 'peetham') + '.html', url);
+          } else {
+            setTimeout(function () { try { urlFn.revokeObjectURL(url); } catch (e) {} }, 60000);
+          }
+        });
       }
 
       /* ---------- Settings backup / restore ---------- */
@@ -7742,13 +7845,6 @@
         openAdminModal();
       }
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && !/script\.google\.com/i.test(window.location.hostname || '')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
   </script>
 </body>
 </html>
