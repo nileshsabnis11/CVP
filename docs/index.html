@@ -961,20 +961,6 @@
       padding: 18px 18px 20px;
     }
 
-    .preview-box {
-      border: 1.5px solid var(--gold);
-      border-radius: 9px;
-      overflow: hidden;
-      background: #fffdf5;
-      margin: 12px 0 16px;
-    }
-
-    .preview-box img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -1382,6 +1368,18 @@
       font-family: var(--font-admin);
     }
 
+    .admin-banner-bar {
+      background: linear-gradient(135deg, #fff9e8 0%, #fae9be 100%);
+      border-bottom: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      padding: 12px 18px;
+    }
+
+    .admin-banner-slot {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
     .admin-page-header {
       position: sticky;
       top: 0;
@@ -1390,7 +1388,7 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      border-radius: 16px 16px 0 0;
+      border-radius: 0;
       padding: 15px 24px;
       display: flex;
       justify-content: space-between;
@@ -1618,7 +1616,6 @@
       opacity: 0.85;
     }
 
-    .admin-tab[data-admin-tab="banner"]::before { content: '🖼'; }
     .admin-tab[data-admin-tab="add"]::before { content: '👥'; }
     .admin-tab[data-admin-tab="settings"]::before { content: '⚙'; }
     .admin-tab[data-admin-tab="manage"]::before { content: '📊'; }
@@ -1649,7 +1646,6 @@
         font-size: 0.92rem;
       }
 
-      .admin-page .admin-banner-actions .btn,
       .admin-page .admin-edit-actions .btn {
         flex: 0 1 auto;
       }
@@ -1750,17 +1746,6 @@
     .admin-search-grid .btn {
       width: auto;
       padding: 12px 18px;
-      margin: 0;
-    }
-
-    .admin-banner-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .admin-banner-actions .btn {
-      flex: 1 1 220px;
       margin: 0;
     }
 
@@ -2357,9 +2342,9 @@
 <body>
   <div id="public-shell" class="container">
     <header class="header">
-      <div class="banner-wrapper">
-        <img id="banner-img" class="banner-img hidden" alt="श्री चित्कला विमर्शन पीठम्" />
-        <svg id="banner-svg" class="banner-svg" viewBox="0 0 1000 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="श्री चित्कला विमर्शन पीठम्, वाशीम">
+      <div id="public-banner-wrap" class="banner-wrapper">
+        <img class="banner-img" src="https://raw.githubusercontent.com/nileshsabnis11/CVP/main/banner.png" alt="श्री चित्कला विमर्शन पीठम्" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" />
+        <svg class="banner-svg hidden" viewBox="0 0 1000 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="श्री चित्कला विमर्शन पीठम्, वाशीम">
           <defs>
             <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#fff4d2" />
@@ -2846,6 +2831,9 @@
 
   <!-- ==================== SECRET ADMIN CONSOLE ==================== -->
   <div id="admin-modal" class="admin-page hidden" role="region" aria-labelledby="admin-modal-title">
+    <div class="admin-banner-bar">
+      <div id="admin-banner-slot" class="banner-wrapper admin-banner-slot"></div>
+    </div>
     <header class="admin-page-header">
       <div class="admin-page-brand">
         <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
@@ -2878,7 +2866,7 @@
         <button type="submit" id="admin-verify-btn" class="btn btn-primary">Unlock Admin Console</button>
       </form>
 
-      <!-- Step B: 4-Tab Coordinator Console -->
+      <!-- Step B: 3-Tab Coordinator Console -->
       <div id="admin-upload-panel" class="hidden">
         <div id="admin-summary-strip" class="admin-summary-strip">
           <div class="admin-summary-card">
@@ -2897,41 +2885,15 @@
 
         <div class="admin-workspace">
         <div class="admin-tabs" role="tablist">
-          <button type="button" class="admin-tab active" data-admin-tab="banner">Banner</button>
-          <button type="button" class="admin-tab" data-admin-tab="add">Participants</button>
+          <button type="button" class="admin-tab active" data-admin-tab="add">Participants</button>
           <button type="button" class="admin-tab" data-admin-tab="settings">Settings</button>
           <button type="button" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
         </div>
 
         <div>
 
-        <!-- Tab 1: Banner -->
-        <div id="admin-panel-banner" class="admin-panel">
-          <div class="admin-section-card">
-            <div class="admin-subtitle">Header Banner Image</div>
-            <div class="form-group">
-              <label class="field-label" for="banner-file-input">Select New Banner Image (JPG / PNG / WebP):</label>
-              <input type="file" id="banner-file-input" accept="image/*" />
-              <span class="helper-text">Images are automatically resized (max width 1000px) and compressed when uploaded.</span>
-            </div>
-
-            <div id="banner-preview-box" class="preview-box hidden">
-              <img id="banner-preview-img" alt="Banner preview" />
-            </div>
-
-            <div class="admin-banner-actions">
-              <button type="button" id="banner-save-btn" class="btn btn-primary" disabled>
-                Save Banner
-              </button>
-              <button type="button" id="banner-remove-btn" class="btn btn-danger-outline hidden">
-                Remove Uploaded Banner
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 2: Sadhak Directory & Bulk Import -->
-        <div id="admin-panel-add" class="admin-panel hidden">
+        <!-- Tab 1: Sadhak Directory & Bulk Import -->
+        <div id="admin-panel-add" class="admin-panel">
           <div class="admin-section-card">
             <div class="admin-subtitle">Add New Participant</div>
             <form id="admin-add-form" novalidate>
@@ -3308,7 +3270,6 @@
         lastCertData: null,
         adminPin: '',
         adminActor: '',
-        preparedBannerUri: '',
         adminRows: [],
         adminPage: 1,
         adminTotalPages: 1,
@@ -3326,8 +3287,8 @@
       }
 
       // Banner header elements
-      const bannerImgEl = $('banner-img');
-      const bannerSvgEl = $('banner-svg');
+      const publicBannerWrap = $('public-banner-wrap');
+      const adminBannerSlot = $('admin-banner-slot');
       const announcementStrip = $('announcement-strip');
       const announcementText = $('announcement-text');
 
@@ -3435,11 +3396,6 @@
       const adminPinInput = $('admin-pin-input');
       const adminVerifyBtn = $('admin-verify-btn');
       const adminUploadPanel = $('admin-upload-panel');
-      const bannerFileInput = $('banner-file-input');
-      const bannerPreviewBox = $('banner-preview-box');
-      const bannerPreviewImg = $('banner-preview-img');
-      const bannerSaveBtn = $('banner-save-btn');
-      const bannerRemoveBtn = $('banner-remove-btn');
 
       const adminAddForm = $('admin-add-form');
       const adminAddName = $('admin-add-name');
@@ -3545,16 +3501,8 @@
         try { window.localStorage.removeItem(key); } catch (e) {}
       }
 
-      function applyBannerInHeader(src) {
-        if (src) {
-          bannerImgEl.src = src;
-          bannerImgEl.classList.remove('hidden');
-          bannerSvgEl.classList.add('hidden');
-        } else {
-          bannerImgEl.removeAttribute('src');
-          bannerImgEl.classList.add('hidden');
-          bannerSvgEl.classList.remove('hidden');
-        }
+      if (publicBannerWrap && adminBannerSlot) {
+        adminBannerSlot.innerHTML = publicBannerWrap.innerHTML;
       }
 
       function renderAnnouncement(text) {
@@ -5524,7 +5472,7 @@
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === name);
         });
-        ['banner', 'add', 'settings', 'manage'].forEach(function (n) {
+        ['add', 'settings', 'manage'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== name);
         });
@@ -5581,11 +5529,6 @@
 
       function openAdminModal() {
         hideAlert(adminAlert);
-        state.preparedBannerUri = '';
-        bannerFileInput.value = '';
-        bannerPreviewBox.classList.add('hidden');
-        bannerPreviewImg.removeAttribute('src');
-        bannerSaveBtn.disabled = true;
         adminEditPanel.classList.add('hidden');
         adminResults.innerHTML = '';
         if (adminPartEditPanel) adminPartEditPanel.classList.add('hidden');
@@ -5604,7 +5547,7 @@
         if (state.adminPin) {
           adminPinForm.classList.add('hidden');
           adminUploadPanel.classList.remove('hidden');
-          switchAdminTab('banner');
+          switchAdminTab('add');
         } else {
           adminPinInput.value = '';
           adminActorInput.value = '';
@@ -5677,8 +5620,6 @@
             state.adminActor = String(adminActorInput.value || '').trim();
             adminPinForm.classList.add('hidden');
             adminUploadPanel.classList.remove('hidden');
-            if (res.hasUploadedBanner) bannerRemoveBtn.classList.remove('hidden');
-            else bannerRemoveBtn.classList.add('hidden');
             applySettingsToAdminForm(res.settings);
             renderAdminTriggerStatus(res.triggerStatus);
             renderAdminPinSource(res.pinSource);
@@ -5686,120 +5627,12 @@
             renderScheduledAnnouncements(res.scheduledAnnouncements || [], res.effectiveAnnouncement || '');
             renderAutoArchiveStatus(res.autoArchiveStatus);
             renderAdminSankalpPace(res.sankalpPace);
-            switchAdminTab('banner');
+            switchAdminTab('add');
           },
           function () {
             adminVerifyBtn.disabled = false;
             adminVerifyBtn.textContent = 'Unlock Admin Console';
             showAlert(adminAlert, 'Could not connect to the server. Please try again.', 'error');
-          }
-        );
-      });
-
-      /* ---------- Banner tab ---------- */
-      bannerFileInput.addEventListener('change', function () {
-        hideAlert(adminAlert);
-        state.preparedBannerUri = '';
-        bannerSaveBtn.disabled = true;
-        bannerPreviewBox.classList.add('hidden');
-
-        const file = bannerFileInput.files && bannerFileInput.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const maxWidth = 1000;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-
-            let dataUri = canvas.toDataURL('image/jpeg', 0.88);
-            if (dataUri.length > 160000) dataUri = canvas.toDataURL('image/jpeg', 0.78);
-            if (dataUri.length > 220000) dataUri = canvas.toDataURL('image/jpeg', 0.68);
-
-            state.preparedBannerUri = dataUri;
-            bannerPreviewImg.src = dataUri;
-            bannerPreviewBox.classList.remove('hidden');
-            bannerSaveBtn.disabled = false;
-          };
-          img.onerror = function () {
-            showAlert(adminAlert, 'Could not read image file. Please select a valid JPG or PNG file.', 'error');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-
-      bannerSaveBtn.addEventListener('click', function () {
-        if (!state.preparedBannerUri || !state.adminPin) return;
-        hideAlert(adminAlert);
-        bannerSaveBtn.disabled = true;
-        bannerRemoveBtn.disabled = true;
-        bannerSaveBtn.textContent = 'Saving...';
-
-        callServer(
-          'saveBannerImage',
-          [state.preparedBannerUri, state.adminPin, state.adminActor],
-          function (res) {
-            bannerSaveBtn.textContent = 'Save Banner';
-            bannerRemoveBtn.disabled = false;
-            if (!res || !res.success) {
-              bannerSaveBtn.disabled = false;
-              showAlert(adminAlert, (res && res.message) || 'Failed to save banner.', 'error');
-              return;
-            }
-            applyBannerInHeader(res.bannerSrc || state.preparedBannerUri);
-            bannerRemoveBtn.classList.remove('hidden');
-            showAlert(adminAlert, res.message, 'success');
-          },
-          function () {
-            bannerSaveBtn.disabled = false;
-            bannerRemoveBtn.disabled = false;
-            bannerSaveBtn.textContent = 'Save Banner';
-            showAlert(adminAlert, 'Technical error while saving banner. Please try again.', 'error');
-          }
-        );
-      });
-
-      bannerRemoveBtn.addEventListener('click', function () {
-        if (!state.adminPin) return;
-        hideAlert(adminAlert);
-        bannerRemoveBtn.disabled = true;
-        bannerSaveBtn.disabled = true;
-        bannerRemoveBtn.textContent = 'Removing...';
-
-        callServer(
-          'removeBannerImage',
-          [state.adminPin, state.adminActor],
-          function (res) {
-            bannerRemoveBtn.disabled = false;
-            bannerRemoveBtn.textContent = 'Remove Uploaded Banner';
-            bannerSaveBtn.disabled = !state.preparedBannerUri;
-            if (!res || !res.success) {
-              showAlert(adminAlert, (res && res.message) || 'Failed to remove banner.', 'error');
-              return;
-            }
-            applyBannerInHeader(res.fallbackBannerSrc || '');
-            bannerRemoveBtn.classList.add('hidden');
-            showAlert(adminAlert, res.message, 'success');
-          },
-          function () {
-            bannerRemoveBtn.disabled = false;
-            bannerRemoveBtn.textContent = 'Remove Uploaded Banner';
-            bannerSaveBtn.disabled = !state.preparedBannerUri;
-            showAlert(adminAlert, 'Technical error while removing banner. Please try again.', 'error');
           }
         );
       });
@@ -7849,7 +7682,6 @@
           if (entryDateInput && !entryDateInput.value) entryDateInput.value = b.todayIso;
           if (adminReportMonth && !adminReportMonth.value) adminReportMonth.value = b.todayIso.slice(0, 7);
         }
-        applyBannerInHeader(b.bannerSrc || '');
         renderAnnouncement(BOOT.announcementText);
         if (!state.mobile) {
           state.backdateLimitDays = Number(BOOT.backdateLimitDays || 0);
