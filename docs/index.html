@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>श्री चित्कला विमर्शन पीठम् - दैनंदिन उपासना नोंद</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2343,7 +2343,7 @@
   <div id="public-shell" class="container">
     <header class="header">
       <div id="public-banner-wrap" class="banner-wrapper">
-        <img class="banner-img" src="https://raw.githubusercontent.com/nileshsabnis11/CVP/main/banner.png" alt="श्री चित्कला विमर्शन पीठम्" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" />
+        <img class="banner-img" src="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png" alt="श्री चित्कला विमर्शन पीठम्" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" />
         <svg class="banner-svg hidden" viewBox="0 0 1000 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="श्री चित्कला विमर्शन पीठम्, वाशीम">
           <defs>
             <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3502,7 +3502,11 @@
       }
 
       if (publicBannerWrap && adminBannerSlot) {
-        adminBannerSlot.innerHTML = publicBannerWrap.innerHTML;
+        // Rename <defs> gradient IDs in the cloned copy so Chrome renders fills when #public-shell is hidden.
+        adminBannerSlot.innerHTML = publicBannerWrap.innerHTML.replace(
+          /\b(bgGrad|haloGrad|goldGrad|lotusGrad|bookRed|bookGold)\b/g,
+          '$1Adm'
+        );
       }
 
       function renderAnnouncement(text) {
