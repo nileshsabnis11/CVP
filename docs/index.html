@@ -1525,23 +1525,6 @@
       margin-bottom: 0;
     }
 
-    .admin-card-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (min-width: 860px) {
-      .admin-card-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .admin-card-grid .admin-section-card {
-        margin-bottom: 0;
-      }
-    }
-
     .admin-form-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -1862,15 +1845,15 @@
       margin-top: 6px;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 600px) {
       .admin-report-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(170px, 1.2fr) 1fr 1fr;
         align-items: center;
       }
     }
 
-    .admin-report-row .btn-gold {
-      margin-bottom: 0;
+    .admin-report-row .btn {
+      margin: 0;
     }
 
     /* Phase 4: Habit Calendar, Repeat Button & Offline Queue */
@@ -2070,6 +2053,17 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+    }
+
+    .report-banner-img {
+      display: block;
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      max-height: 150px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      border-radius: 8px;
     }
 
     .report-top {
@@ -3148,22 +3142,20 @@
             <div id="admin-results" class="admin-results"></div>
           </div>
 
-          <div class="admin-card-grid">
-            <div class="admin-section-card">
-              <div class="admin-subtitle">Monthly Printable &amp; Excel Report (Peetham Format)</div>
-              <div class="admin-report-row">
-                <input type="month" id="admin-report-month" aria-label="Select month" />
-                <button type="button" id="admin-report-btn" class="btn btn-gold">Print Monthly Report</button>
-                <button type="button" id="admin-report-xlsx-btn" class="btn btn-secondary">Export Excel (.xlsx)</button>
-              </div>
-              <div id="admin-pace-box" class="admin-pace-box hidden"></div>
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Monthly Printable &amp; Excel Report (Peetham Format)</div>
+            <div class="admin-report-row">
+              <input type="month" id="admin-report-month" aria-label="Select month" />
+              <button type="button" id="admin-report-btn" class="btn btn-gold">Print Monthly Report</button>
+              <button type="button" id="admin-report-xlsx-btn" class="btn btn-secondary">Export Excel (.xlsx)</button>
             </div>
+            <div id="admin-pace-box" class="admin-pace-box hidden"></div>
+          </div>
 
-            <div class="admin-section-card">
-              <div class="admin-subtitle">Data Cleanup &amp; Integrity</div>
-              <span class="helper-text">Match blank or renamed participant names in past submissions against the current Participants list. No rows are deleted.</span>
-              <button type="button" id="admin-cleanup-btn" class="btn btn-gold" style="margin-top:12px;">Clean Up Old Submission Names</button>
-            </div>
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Data Cleanup &amp; Integrity</div>
+            <span class="helper-text">Match blank or renamed participant names in past submissions against the current Participants list. No rows are deleted.</span>
+            <button type="button" id="admin-cleanup-btn" class="btn btn-gold" style="margin-top:12px;">Clean Up Old Submission Names</button>
           </div>
 
           <div id="monthly-report-modal" class="monthly-report-inline hidden">
@@ -7345,6 +7337,18 @@
       function buildMonthlyReport(res) {
         monthlyReportArea.innerHTML = '';
 
+        const pubImg = publicBannerWrap && publicBannerWrap.querySelector ? publicBannerWrap.querySelector('img') : null;
+        const pubMatch = !pubImg && publicBannerWrap ? String(publicBannerWrap.innerHTML || '').match(/src="([^"]+)"/) : null;
+        const bannerSrc = (pubImg && pubImg.src) || (pubMatch && pubMatch[1]) || '';
+        if (bannerSrc) {
+          const bannerImg = document.createElement('img');
+          bannerImg.className = 'report-banner-img';
+          bannerImg.src = bannerSrc;
+          bannerImg.alt = 'श्री चित्कला विमर्शन पीठम्';
+          bannerImg.setAttribute('onerror', "this.style.display='none'");
+          monthlyReportArea.appendChild(bannerImg);
+        }
+
         const top = document.createElement('div');
         top.className = 'report-top';
         top.textContent = '॥ श्री मात्रे नमः ॥';
@@ -7443,6 +7447,7 @@
           const printHtml =
             '<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><title>Monthly Report</title>' +
             '<style>body{font-family:"Noto Sans Devanagari",sans-serif;padding:24px;color:#2d1b14;}' +
+            '.report-banner-img{display:block;width:100%;max-width:680px;height:auto;max-height:150px;object-fit:contain;margin:0 auto 12px;border-radius:8px;}' +
             '.report-top{text-align:center;color:#7b1113;font-weight:700;font-size:1.05rem;margin-bottom:4px;}' +
             '.report-org{text-align:center;font-size:0.92rem;color:#6b5344;margin-bottom:10px;}' +
             '.report-heading{text-align:center;color:#7b1113;font-size:1.3rem;margin-bottom:10px;}' +
