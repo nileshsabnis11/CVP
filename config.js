@@ -1,1 +1,0 @@
-window.CVP_API_URL = 'https://script.google.com/macros/s/AKfycbynJ4Hh-LmncudL379Dftkhg1zYJIdWhw0yMFWc86Ga7f-0LxoZqYFmZD06wzvR9uwO/exec';
