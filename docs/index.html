@@ -1108,6 +1108,8 @@
 
     .history-table-wrap {
       overflow-x: auto;
+      max-height: 250px;
+      overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #fff;
@@ -2342,6 +2344,214 @@
       margin: 16px 0;
     }
 
+    /* Features 1, 2, 4, 5 UI */
+    .header-tools {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .font-toggle-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(201, 146, 43, 0.75);
+      background: #fffdf6;
+      color: var(--maroon);
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .font-toggle-btn[aria-pressed="true"] {
+      background: var(--maroon);
+      color: #fff8e7;
+      border-color: var(--maroon);
+    }
+
+    body.large-text .welcome-text,
+    body.large-text .field-label,
+    body.large-text .nav-tab,
+    body.large-text .btn,
+    body.large-text select,
+    body.large-text input,
+    body.large-text textarea,
+    body.large-text .sadhak-option span,
+    body.large-text .radio-option span,
+    body.large-text .summary-card,
+    body.large-text .announcement-strip {
+      font-size: 1.08rem;
+    }
+
+    body.large-text .helper-text,
+    body.large-text .greeting-sub,
+    body.large-text .greeting-mobile {
+      font-size: 0.96rem;
+    }
+
+    body.large-text .greeting-welcome {
+      font-size: 1.32rem;
+    }
+
+    body.large-text table.history-table,
+    body.large-text table.progress-table {
+      font-size: 0.98rem;
+    }
+
+    .entry-sync-note {
+      font-size: 0.82rem;
+      color: var(--maroon);
+      background: #fff8e6;
+      border: 1px solid rgba(201, 146, 43, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .history-month-box {
+      background: #fffdf8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .history-month-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 4px;
+    }
+
+    .history-month-stats {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .history-month-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 460px) {
+      .history-month-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .history-month-actions .btn {
+      margin: 0;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .campaign-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .campaign-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .campaign-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    .campaign-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .campaign-badge.active {
+      background: #e6f6ec;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .campaign-badge.upcoming {
+      background: #fff6e0;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .campaign-badge.completed {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+    }
+
+    .campaign-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .campaign-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--maroon);
+      color: #fff8e7;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .campaign-link-btn:hover {
+      background: var(--maroon-dark);
+    }
+
+    .admin-camp-link {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--maroon);
+      word-break: break-all;
+    }
+
+    .admin-role-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #fae7b9;
+      color: var(--maroon-dark);
+      border: 1px solid rgba(201, 146, 43, 0.55);
+    }
+
+    .admin-role-pill.viewer {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+
   </style>
 </head>
 <body>
@@ -2493,7 +2703,10 @@
           </g>
         </svg>
       </div>
-      <div class="app-tagline">दैनंदिन उपासना पारायण नोंद</div>
+      <div class="header-tools">
+        <div class="app-tagline">दैनंदिन उपासना पारायण नोंद</div>
+        <button type="button" id="font-size-toggle" class="font-toggle-btn" aria-pressed="false">अ+ मोठे अक्षर</button>
+      </div>
     </header>
 
     <!-- Daily Announcement Strip -->
@@ -2568,8 +2781,10 @@
             <button type="button" id="change-mobile-btn" class="btn-link">क्रमांक बदला</button>
           </div>
 
+          <div id="entry-sync-note" class="entry-sync-note hidden" role="status" aria-live="polite">ताजी माहिती तपासून घेत आहे...</div>
+
           <details id="history-drawer" class="history-drawer hidden">
-            <summary>माझ्या मागील नोंदी व सलग दिवस पहा</summary>
+            <summary>माझ्या मागील नोंदी, मासिक सारांश व सलग दिवस पहा</summary>
             <div id="history-content" class="history-content"></div>
           </details>
 
@@ -2727,6 +2942,8 @@
           </div>
         </div>
 
+        <div id="campaigns-box" class="sankalp-box hidden"></div>
+
         <div class="period-pills" role="group" aria-label="कालावधी निवडा">
           <button type="button" class="period-btn active" data-period="all">एकूण</button>
           <button type="button" class="period-btn" data-period="month">चालू महिना</button>
@@ -2841,6 +3058,7 @@
       <div class="admin-page-brand">
         <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
         <p class="admin-page-subtitle">Shri Chitkala Vimarshan Peetham · Coordinator &amp; System Settings</p>
+        <span id="admin-role-badge" class="admin-role-pill hidden"></span>
       </div>
       <button type="button" id="close-admin-btn" class="admin-back-btn" aria-label="Back to Sadhak App">&larr; Back to Sadhak App</button>
     </header>
@@ -2855,16 +3073,16 @@
           <input type="text" id="admin-actor-input" maxlength="60" placeholder="e.g. Coordinator Name" autocomplete="off" />
         </div>
         <div class="form-group">
-          <label class="field-label" for="admin-pin-input">Admin PIN:</label>
+          <label class="field-label" for="admin-pin-input">Admin or Viewer PIN:</label>
           <input
             type="password"
             id="admin-pin-input"
             inputmode="numeric"
-            placeholder="Enter Admin PIN"
+            placeholder="Enter Admin or Viewer PIN"
             autocomplete="off"
             required
           />
-          <span class="helper-text">Enter the Admin PIN to manage settings, participants, and submission records.</span>
+          <span class="helper-text">Enter Full Admin PIN to edit/manage, or a Read-Only Viewer PIN for reports and follow-up.</span>
         </div>
         <button type="submit" id="admin-verify-btn" class="btn btn-primary">Unlock Admin Console</button>
       </form>
@@ -2888,16 +3106,16 @@
 
         <div class="admin-workspace">
         <div class="admin-tabs" role="tablist">
-          <button type="button" class="admin-tab active" data-admin-tab="add">Participants</button>
-          <button type="button" class="admin-tab" data-admin-tab="settings">Settings</button>
-          <button type="button" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
+          <button type="button" id="admin-tab-add-btn" class="admin-tab active" data-admin-tab="add">Participants</button>
+          <button type="button" id="admin-tab-settings-btn" class="admin-tab" data-admin-tab="settings">Settings</button>
+          <button type="button" id="admin-tab-manage-btn" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
         </div>
 
         <div>
 
         <!-- Tab 1: Sadhak Directory & Bulk Import -->
         <div id="admin-panel-add" class="admin-panel">
-          <div class="admin-section-card">
+          <div id="admin-card-add" class="admin-section-card admin-write-only">
             <div class="admin-subtitle">Add New Participant</div>
             <form id="admin-add-form" novalidate>
               <div class="admin-form-grid">
@@ -2914,7 +3132,7 @@
             </form>
           </div>
 
-          <div class="admin-section-card">
+          <div id="admin-card-bulk" class="admin-section-card admin-write-only">
             <div class="admin-subtitle">Bulk Import Participants</div>
             <div class="admin-upload-box">
               <div class="form-group" style="margin-bottom:0;">
@@ -3044,6 +3262,39 @@
             <div id="admin-sched-list"></div>
           </div>
 
+          <div id="admin-campaigns-card" class="admin-section-card">
+            <div class="admin-subtitle">Named Festival / Sankalpa Campaigns</div>
+            <span class="helper-text" style="margin-bottom:10px;">Run festival or special Sankalpa drives with their own date window, targets, and an optional clickable URL link shown on the Progress tab.</span>
+            <div class="admin-form-grid">
+              <div class="form-group admin-grid-full">
+                <label class="field-label" for="admin-camp-title">Campaign Title:</label>
+                <input type="text" id="admin-camp-title" maxlength="100" placeholder="e.g. Ashwin Navratri Sankalpa 2027" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-camp-start">Start Date:</label>
+                <input type="date" id="admin-camp-start" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-camp-end">End Date:</label>
+                <input type="date" id="admin-camp-end" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-camp-ls">Lalita Sahasranama Target (optional):</label>
+                <input type="number" id="admin-camp-ls" min="0" step="1" value="0" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-camp-durga">Durga Saptashloki Target (optional):</label>
+                <input type="number" id="admin-camp-durga" min="0" step="1" value="0" />
+              </div>
+              <div class="form-group admin-grid-full">
+                <label class="field-label" for="admin-camp-url">Clickable Info / Registration Link URL (optional):</label>
+                <input type="url" id="admin-camp-url" maxlength="500" placeholder="https://sites.google.com/... (optional clickable link)" />
+              </div>
+            </div>
+            <button type="button" id="admin-camp-add-btn" class="btn btn-gold">Add Sankalpa Campaign</button>
+            <div id="admin-camp-list"></div>
+          </div>
+
           <div class="admin-section-card">
             <div class="admin-subtitle">Nightly Automated Email Digest (10:00 PM IST)</div>
             <div id="admin-trigger-status" class="admin-status-pill off">Trigger Status: Checking...</div>
@@ -3073,6 +3324,19 @@
               </div>
               <button type="submit" id="admin-pin-change-btn" class="btn btn-primary">Update PIN</button>
             </form>
+            <hr class="admin-divider" />
+            <div class="admin-subtitle" style="font-size:0.96rem;">Read-Only Viewer / Sevak PIN (Optional)</div>
+            <span id="admin-viewer-pin-note" class="helper-text" style="margin-bottom:10px;">Configure a separate PIN so Sevaks can view &amp; print reports without editing data.</span>
+            <form id="admin-viewer-pin-form" novalidate>
+              <div class="form-group">
+                <label class="field-label" for="admin-viewer-pin-input">Viewer PIN (4–20 characters):</label>
+                <input type="password" id="admin-viewer-pin-input" inputmode="numeric" autocomplete="off" placeholder="Enter Viewer PIN" />
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-viewer-pin-save-btn" class="btn btn-gold" style="margin:0;">Save Viewer PIN</button>
+                <button type="button" id="admin-viewer-pin-clear-btn" class="btn btn-secondary" style="margin:0;">Disable Viewer PIN</button>
+              </div>
+            </form>
           </div>
 
           <div class="admin-section-card">
@@ -3092,7 +3356,7 @@
         <!-- Tab 4: Manage Submissions & Monthly Report -->
         <div id="admin-panel-manage" class="admin-panel hidden">
           <div class="admin-section-card">
-            <div class="admin-subtitle">Search &amp; Edit Submissions</div>
+            <div id="admin-search-card-title" class="admin-subtitle">Search &amp; Edit Submissions</div>
             <form id="admin-search-form" novalidate>
               <div class="admin-form-grid">
                 <div class="form-group admin-grid-full">
@@ -3152,7 +3416,7 @@
             <div id="admin-pace-box" class="admin-pace-box hidden"></div>
           </div>
 
-          <div class="admin-section-card">
+          <div id="admin-card-cleanup" class="admin-section-card admin-write-only">
             <div class="admin-subtitle">Data Cleanup &amp; Integrity</div>
             <span class="helper-text">Match blank or renamed participant names in past submissions against the current Participants list. No rows are deleted.</span>
             <button type="button" id="admin-cleanup-btn" class="btn btn-gold" style="margin-top:12px;">Clean Up Old Submission Names</button>
@@ -3173,7 +3437,7 @@
             </div>
           </div>
 
-          <div class="admin-section-card">
+          <div id="admin-card-archive" class="admin-section-card admin-write-only">
             <div class="admin-subtitle">Archive Old Submissions &amp; Storage Rollup</div>
             <div id="admin-archive-status" class="admin-status-pill off">Active Submissions: checking...</div>
             <span id="admin-archive-link-wrap" class="helper-text hidden" style="margin-bottom:10px;">
@@ -3220,6 +3484,8 @@
       const API_URL = String((typeof window !== 'undefined' && window.CVP_API_URL) || '').trim();
       const MOBILE_STORAGE_KEY = 'cvp_saved_mobile';
       const QUEUE_STORAGE_KEY = 'cvp_pending_queue';
+      const FONT_STORAGE_KEY = 'cvp_large_text';
+      const LOOKUP_CACHE_KEY = 'cvp_cached_lookup';
 
       function callServer(fnName, args, onSuccess, onFailure) {
         const ok = typeof onSuccess === 'function' ? onSuccess : function () {};
@@ -3289,6 +3555,7 @@
         lastBatchSummaries: null,
         familyBatchMode: false,
         editMode: false,
+        usingWarmCache: false,
         lastPendingPayload: null,
         todayIso: String(BOOT.todayIso || ''),
         backdateLimitDays: Number(BOOT.backdateLimitDays || 0),
@@ -3297,6 +3564,7 @@
         progressLoaded: false,
         lastCertData: null,
         adminPin: '',
+        adminRole: 'admin',
         adminActor: '',
         adminRows: [],
         adminPage: 1,
@@ -3307,7 +3575,8 @@
         adminEditPart: null,
         adminInactiveRows: [],
         adminInactiveDays: 7,
-        scheduledAnnouncements: []
+        scheduledAnnouncements: [],
+        campaigns: []
       };
 
       function $(id) {
@@ -3317,6 +3586,9 @@
       // Banner header elements
       const publicBannerWrap = $('public-banner-wrap');
       const adminBannerSlot = $('admin-banner-slot');
+      const fontSizeToggle = $('font-size-toggle');
+      const entrySyncNote = $('entry-sync-note');
+      const campaignsBox = $('campaigns-box');
       const announcementStrip = $('announcement-strip');
       const announcementText = $('announcement-text');
 
@@ -3423,12 +3695,21 @@
       const publicShell = $('public-shell');
       const secretAdminTrigger = $('secret-admin-trigger');
       const adminModal = $('admin-modal');
+      const adminRoleBadge = $('admin-role-badge');
       const closeAdminBtn = $('close-admin-btn');
       const adminAlert = $('admin-alert');
       const adminPinForm = $('admin-pin-form');
       const adminPinInput = $('admin-pin-input');
       const adminVerifyBtn = $('admin-verify-btn');
       const adminUploadPanel = $('admin-upload-panel');
+      const adminTabAddBtn = $('admin-tab-add-btn');
+      const adminTabSettingsBtn = $('admin-tab-settings-btn');
+      const adminTabManageBtn = $('admin-tab-manage-btn');
+      const adminCardAdd = $('admin-card-add');
+      const adminCardBulk = $('admin-card-bulk');
+      const adminCardCleanup = $('admin-card-cleanup');
+      const adminCardArchive = $('admin-card-archive');
+      const adminSearchCardTitle = $('admin-search-card-title');
 
       const adminAddForm = $('admin-add-form');
       const adminAddName = $('admin-add-name');
@@ -3468,6 +3749,14 @@
       const adminSchedText = $('admin-sched-text');
       const adminSchedAddBtn = $('admin-sched-add-btn');
       const adminSchedList = $('admin-sched-list');
+      const adminCampTitle = $('admin-camp-title');
+      const adminCampStart = $('admin-camp-start');
+      const adminCampEnd = $('admin-camp-end');
+      const adminCampLs = $('admin-camp-ls');
+      const adminCampDurga = $('admin-camp-durga');
+      const adminCampUrl = $('admin-camp-url');
+      const adminCampAddBtn = $('admin-camp-add-btn');
+      const adminCampList = $('admin-camp-list');
       const adminTriggerStatus = $('admin-trigger-status');
       const adminTriggerInstallBtn = $('admin-trigger-install-btn');
       const adminDigestTestBtn = $('admin-digest-test-btn');
@@ -3477,6 +3766,11 @@
       const adminNewPin = $('admin-new-pin');
       const adminConfirmPin = $('admin-confirm-pin');
       const adminPinChangeBtn = $('admin-pin-change-btn');
+      const adminViewerPinNote = $('admin-viewer-pin-note');
+      const adminViewerPinForm = $('admin-viewer-pin-form');
+      const adminViewerPinInput = $('admin-viewer-pin-input');
+      const adminViewerPinSaveBtn = $('admin-viewer-pin-save-btn');
+      const adminViewerPinClearBtn = $('admin-viewer-pin-clear-btn');
       const adminSearchForm = $('admin-search-form');
       const adminSearchName = $('admin-search-name');
       const adminSearchDate = $('admin-search-date');
@@ -4024,6 +4318,83 @@
         addHistoryKpi(kpis, String(h.totalMahamantraYes || 0), 'महामंत्र दिवस');
         historyContent.appendChild(kpis);
 
+        const ms = h.monthStats;
+        if (ms && ms.monthLabel) {
+          let dispName = state.selectedName || '';
+          if (!dispName && state.participants && state.participants.length) {
+            for (let pi = 0; pi < state.participants.length; pi++) {
+              if (state.participants[pi].normName === norm) {
+                dispName = state.participants[pi].name;
+                break;
+              }
+            }
+          }
+          dispName = dispName || 'साधक';
+
+          const mBox = document.createElement('div');
+          mBox.className = 'history-month-box';
+          const mTitle = document.createElement('div');
+          mTitle.className = 'history-month-title';
+          mTitle.textContent = 'चालू महिना सारांश (' + ms.monthLabel + ')';
+          const mStats = document.createElement('div');
+          mStats.className = 'history-month-stats';
+          mStats.textContent =
+            'ललिता: ' + String(ms.lsTotal || 0) +
+            ' · दुर्गा: ' + String(ms.durgaTotal || 0) +
+            ' · महामंत्र: ' + String(ms.mahamantraYes || 0) +
+            ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)';
+
+          const mActions = document.createElement('div');
+          mActions.className = 'history-month-actions';
+          const mWaBtn = document.createElement('button');
+          mWaBtn.type = 'button';
+          mWaBtn.id = 'history-month-wa-btn';
+          mWaBtn.className = 'btn btn-whatsapp';
+          mWaBtn.textContent = 'मासिक WhatsApp पाठवा';
+          mWaBtn.addEventListener('click', function () {
+            const msg = [
+              '॥ श्री मात्रे नमः ॥',
+              'श्री चित्कला विमर्शन पीठम्, वाशीम',
+              'मासिक उपासना सारांश – ' + ms.monthLabel,
+              'साधक: ' + dispName,
+              'नोंद दिवस: ' + String(ms.daysCount || 0) + ' · सलग दिवस: ' + String(h.currentStreak || 0),
+              'एकूण ललिता सहस्त्रनाम: ' + String(ms.lsTotal || 0),
+              'एकूण दुर्गा सप्तश्लोकी: ' + String(ms.durgaTotal || 0),
+              'महामंत्र नामस्मरण दिवस: ' + String(ms.mahamantraYes || 0)
+            ].join('\n');
+            if (typeof window.open === 'function') {
+              window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+            }
+          });
+
+          const mPngBtn = document.createElement('button');
+          mPngBtn.type = 'button';
+          mPngBtn.id = 'history-month-png-btn';
+          mPngBtn.className = 'btn btn-gold';
+          mPngBtn.textContent = 'मासिक कार्ड जतन करा (PNG)';
+          mPngBtn.addEventListener('click', function () {
+            const canvas = renderPeethamCardCanvas({
+              heading: 'मासिक उपासना सारांश (' + ms.monthLabel + ')',
+              highlightName: dispName + ' जी',
+              rows: [
+                { label: 'नोंद दिवस (चालू महिना)', value: String(ms.daysCount || 0) },
+                { label: 'सध्याचे सलग दिवस (Streak)', value: String(h.currentStreak || 0) },
+                { label: 'ललिता सहस्त्रनाम (महिना)', value: String(ms.lsTotal || 0) },
+                { label: 'दुर्गा सप्तश्लोकी (महिना)', value: String(ms.durgaTotal || 0) },
+                { label: 'महामंत्र दिवस (महिना)', value: String(ms.mahamantraYes || 0) }
+              ]
+            });
+            shareOrDownloadCanvasPng(canvas, 'cvp-monthly-' + (ms.yearMonth || 'summary') + '.png', 'मासिक उपासना कार्ड');
+          });
+
+          mActions.appendChild(mWaBtn);
+          mActions.appendChild(mPngBtn);
+          mBox.appendChild(mTitle);
+          mBox.appendChild(mStats);
+          mBox.appendChild(mActions);
+          historyContent.appendChild(mBox);
+        }
+
         // 30-day habit calendar grid + best streak
         const today = getEffectiveTodayIso();
         const doneSet = {};
@@ -4549,7 +4920,7 @@
       tabProgressBtn.addEventListener('click', function () { switchMainTab('progress'); });
 
       /* ==================== STEP 1: MOBILE LOOKUP ==================== */
-      function handleLookupSuccess(res) {
+      function applyLookupResponseToState(res) {
         state.mobile = res.mobile;
         state.participants = res.participants;
         state.submittedByDate = res.submittedByDate || {};
@@ -4560,13 +4931,42 @@
         } else {
           state.backdateLimitDays = Number(BOOT.backdateLimitDays || 0);
         }
+      }
+
+      function saveLookupCache(res) {
+        if (!res || !res.mobile) return;
+        try {
+          safeSet(LOOKUP_CACHE_KEY, JSON.stringify({
+            mobile: res.mobile,
+            participants: res.participants || [],
+            submittedByDate: res.submittedByDate || {},
+            historyBySadhak: res.historyBySadhak || {},
+            todayIso: res.todayIso || '',
+            backdateLimitDays: res.backdateLimitDays
+          }));
+        } catch (e) {}
+      }
+
+      function handleLookupSuccess(res, fromCache) {
+        const hadDraft = !fromCache && state.usingWarmCache && (
+          lsSelect.value !== '' ||
+          durgaSelect.value !== '' ||
+          !!document.querySelector('input[name="mahamantra"]:checked')
+        );
+        state.usingWarmCache = !!fromCache;
+        applyLookupResponseToState(res);
         safeSet(MOBILE_STORAGE_KEY, state.mobile);
+        if (!fromCache) saveLookupCache(res);
 
         greetingMobile.textContent = 'मोबाईल क्रमांक: ' + state.mobile;
         applyDateLimits();
-        entryDateInput.value = getEffectiveTodayIso();
-        clearPracticeInputsOnly();
-        refreshSadhakAvailabilityForDate();
+        if (hadDraft) {
+          renderHistory();
+        } else {
+          entryDateInput.value = getEffectiveTodayIso();
+          clearPracticeInputsOnly();
+          refreshSadhakAvailabilityForDate();
+        }
         showStep(stepEntry);
       }
 
@@ -4581,27 +4981,50 @@
       function startLookup(normalized, isAutoLoad) {
         hideAlert(mobileAlert);
         clearLookupStatus();
+        if (entrySyncNote) entrySyncNote.classList.add('hidden');
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           showAlert(mobileAlert, 'इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट चालू करून पुन्हा प्रयत्न करा.', 'error');
           lookupRetryBtn.classList.remove('hidden');
           return;
         }
+
+        let warmUsed = false;
+        try {
+          const rawCached = safeGet(LOOKUP_CACHE_KEY);
+          if (rawCached) {
+            const parsed = JSON.parse(rawCached);
+            if (parsed && parsed.mobile === normalized && Array.isArray(parsed.participants) && parsed.participants.length) {
+              warmUsed = true;
+              handleLookupSuccess(parsed, true);
+              if (entrySyncNote) entrySyncNote.classList.remove('hidden');
+            }
+          }
+        } catch (e) {}
+
         lookupBtn.disabled = true;
         lookupBtn.textContent = isAutoLoad ? 'माहिती लोड होत आहे...' : 'तपासत आहे...';
-        lookupStatusText.textContent = 'सर्व्हरशी संपर्क साधत आहे...';
-        lookupStatus.classList.remove('hidden');
-        lookupSlowTimer = setTimeout(function () {
-          lookupStatusText.textContent = 'सर्व्हरला जास्त वेळ लागत आहे. कृपया थोडी वाट पहा...';
-        }, 7000);
+        if (!warmUsed) {
+          lookupStatusText.textContent = 'सर्व्हरशी संपर्क साधत आहे...';
+          lookupStatus.classList.remove('hidden');
+          lookupSlowTimer = setTimeout(function () {
+            lookupStatusText.textContent = 'सर्व्हरला जास्त वेळ लागत आहे. कृपया थोडी वाट पहा...';
+          }, 7000);
+        }
 
         callServer(
           'lookupParticipant',
           [normalized],
           function (res) {
             clearLookupStatus();
+            if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
             lookupBtn.textContent = 'पुढे जा';
             if (!res || !res.success || !res.participants || !res.participants.length) {
+              if (warmUsed) {
+                safeRemove(LOOKUP_CACHE_KEY);
+                state.usingWarmCache = false;
+                showStep(stepMobile);
+              }
               showAlert(
                 mobileAlert,
                 (res && res.message) || 'क्षमा असावी, मोबाईल क्रमांक आढळला नाही. कृपया पुन्हा प्रयत्न करा.',
@@ -4611,12 +5034,17 @@
               if (!isAutoLoad) mobileInput.focus();
               return;
             }
-            handleLookupSuccess(res);
+            handleLookupSuccess(res, false);
           },
           function () {
             clearLookupStatus();
+            if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
             lookupBtn.textContent = 'पुढे जा';
+            if (warmUsed) {
+              showAlert(entryAlert, 'सर्व्हरशी संपर्क होऊ शकला नाही; जतन केलेली माहिती दिसत आहे.', 'warn');
+              return;
+            }
             showAlert(
               mobileAlert,
               'सर्व्हरशी संपर्क साधताना अडचण आली. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.',
@@ -4652,10 +5080,8 @@
           [state.mobile],
           function (res) {
             if (!res || !res.success) return;
-            state.participants = res.participants || state.participants;
-            state.submittedByDate = res.submittedByDate || state.submittedByDate;
-            state.historyBySadhak = res.historyBySadhak || state.historyBySadhak;
-            if (res.todayIso) state.todayIso = res.todayIso;
+            applyLookupResponseToState(res);
+            saveLookupCache(res);
             renderHistory();
           }
         );
@@ -4865,6 +5291,9 @@
       /* ==================== NAVIGATION ACTIONS ==================== */
       function resetToMobileStep() {
         safeRemove(MOBILE_STORAGE_KEY);
+        safeRemove(LOOKUP_CACHE_KEY);
+        state.usingWarmCache = false;
+        if (entrySyncNote) entrySyncNote.classList.add('hidden');
         state.mobile = '';
         state.participants = [];
         state.submittedByDate = {};
@@ -5109,6 +5538,101 @@
         });
       }
 
+      function sanitizeClientUrl(raw) {
+        let u = String(raw || '').trim().slice(0, 500);
+        if (!u) return { ok: true, url: '' };
+        if (/^www\./i.test(u)) u = 'https://' + u;
+        return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? { ok: true, url: u } : { ok: false, url: '' };
+      }
+
+      function renderCampaigns(campaigns) {
+        if (!campaignsBox) return;
+        campaignsBox.innerHTML = '';
+        const list = Array.isArray(campaigns) ? campaigns : [];
+        if (!list.length) {
+          campaignsBox.classList.add('hidden');
+          return;
+        }
+        campaignsBox.classList.remove('hidden');
+        const heading = document.createElement('div');
+        heading.className = 'sankalp-title';
+        heading.textContent = 'विशेष संकल्प / उत्सव प्रगती';
+        campaignsBox.appendChild(heading);
+
+        list.forEach(function (c) {
+          const card = document.createElement('div');
+          card.className = 'campaign-card';
+
+          const head = document.createElement('div');
+          head.className = 'campaign-head';
+          const titleEl = document.createElement('span');
+          titleEl.className = 'campaign-title';
+          titleEl.textContent = c.title || '';
+          const badge = document.createElement('span');
+          const st = c.status === 'active' || c.status === 'upcoming' ? c.status : 'completed';
+          badge.className = 'campaign-badge ' + st;
+          badge.textContent = st === 'active' ? 'सुरू आहे' : (st === 'upcoming' ? 'आगामी' : 'पूर्ण');
+          head.appendChild(titleEl);
+          head.appendChild(badge);
+          card.appendChild(head);
+
+          const meta = document.createElement('div');
+          meta.className = 'campaign-meta';
+          meta.textContent =
+            (c.startDisplay || c.startDate || '') + ' – ' + (c.endDisplay || c.endDate || '') +
+            ' · सहभागी साधक: ' + String(c.sadhaks || 0) + ' · नोंदी: ' + String(c.entries || 0);
+          card.appendChild(meta);
+
+          function addCampMetric(label, current, target) {
+            const curNum = Number(current || 0);
+            const tgtNum = Number(target || 0);
+            const row = document.createElement('div');
+            row.className = 'sankalp-item';
+            const rHead = document.createElement('div');
+            rHead.className = 'sankalp-head';
+            const lSpan = document.createElement('span');
+            lSpan.textContent = label;
+            const vSpan = document.createElement('span');
+            if (tgtNum > 0) {
+              const pct = Math.min(100, Math.round((curNum / tgtNum) * 100));
+              vSpan.textContent = curNum + ' / ' + tgtNum + ' (' + pct + '%)';
+              rHead.appendChild(lSpan);
+              rHead.appendChild(vSpan);
+              row.appendChild(rHead);
+              const track = document.createElement('div');
+              track.className = 'sankalp-track';
+              const fill = document.createElement('div');
+              fill.className = 'sankalp-fill';
+              fill.style.width = pct + '%';
+              track.appendChild(fill);
+              row.appendChild(track);
+            } else {
+              vSpan.textContent = String(curNum);
+              rHead.appendChild(lSpan);
+              rHead.appendChild(vSpan);
+              row.appendChild(rHead);
+            }
+            card.appendChild(row);
+          }
+
+          addCampMetric('श्री ललिता सहस्त्रनाम', c.lsTotal, c.lsTarget);
+          addCampMetric('श्री दुर्गा सप्तश्लोकी', c.durgaTotal, c.durgaTarget);
+
+          const urlCheck = sanitizeClientUrl(c.url);
+          if (c.url && urlCheck.ok && urlCheck.url) {
+            const a = document.createElement('a');
+            a.className = 'campaign-link-btn';
+            a.href = urlCheck.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'अधिक माहिती / लिंक उघडा ↗';
+            card.appendChild(a);
+          }
+
+          campaignsBox.appendChild(card);
+        });
+      }
+
       /* ==================== TAB 2: PROGRESS DASHBOARD ==================== */
       function renderSankalp(sankalp) {
         if (!sankalp) {
@@ -5266,6 +5790,7 @@
             kpiMm.textContent = String(res.totals.mahamantraYes);
 
             renderSankalp(res.sankalp);
+            renderCampaigns(res.campaigns || []);
             renderChart(res.last7Days);
             renderProgressTable();
           },
@@ -5512,13 +6037,38 @@
       let secretTapCount = 0;
       let secretTapTimer = null;
 
+      function applyAdminRoleUi(role) {
+        const isFull = role !== 'viewer';
+        state.adminRole = isFull ? 'admin' : 'viewer';
+        if (adminRoleBadge) {
+          adminRoleBadge.className = 'admin-role-pill' + (isFull ? '' : ' viewer');
+          adminRoleBadge.textContent = isFull ? 'Mode: Full Administrator' : 'Mode: Read-Only Viewer';
+          adminRoleBadge.classList.remove('hidden');
+        }
+        if (adminTabSettingsBtn) adminTabSettingsBtn.classList.toggle('hidden', !isFull);
+        [adminCardAdd, adminCardBulk, adminCardCleanup, adminCardArchive].forEach(function (el) {
+          if (el) el.classList.toggle('hidden', !isFull);
+        });
+        document.querySelectorAll('.admin-write-only').forEach(function (el) {
+          el.classList.toggle('hidden', !isFull);
+        });
+        if (adminSearchCardTitle) {
+          adminSearchCardTitle.textContent = isFull ? 'Search & Edit Submissions' : 'Search & Export Submissions';
+        }
+        if (!isFull) {
+          if (adminEditPanel) adminEditPanel.classList.add('hidden');
+          if (adminPartEditPanel) adminPartEditPanel.classList.add('hidden');
+        }
+      }
+
       function switchAdminTab(name) {
+        const target = state.adminRole !== 'admin' && name === 'settings' ? 'manage' : name;
         document.querySelectorAll('.admin-tab').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.adminTab === name);
+          b.classList.toggle('active', b.dataset.adminTab === target);
         });
         ['add', 'settings', 'manage'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
-          if (panel) panel.classList.toggle('hidden', n !== name);
+          if (panel) panel.classList.toggle('hidden', n !== target);
         });
         hideAlert(adminAlert);
       }
@@ -5591,11 +6141,14 @@
         if (state.adminPin) {
           adminPinForm.classList.add('hidden');
           adminUploadPanel.classList.remove('hidden');
-          switchAdminTab('add');
+          applyAdminRoleUi(state.adminRole || 'admin');
+          switchAdminTab(state.adminRole === 'viewer' ? 'manage' : 'add');
         } else {
           adminPinInput.value = '';
           adminActorInput.value = '';
           state.adminActor = '';
+          state.adminRole = 'admin';
+          if (adminRoleBadge) adminRoleBadge.classList.add('hidden');
           adminPinForm.classList.remove('hidden');
           adminUploadPanel.classList.add('hidden');
         }
@@ -5610,7 +6163,10 @@
 
       function closeAdminModal() {
         state.adminPin = '';
+        state.adminRole = 'admin';
         state.adminActor = '';
+        applyAdminRoleUi('admin');
+        if (adminRoleBadge) adminRoleBadge.classList.add('hidden');
         adminModal.classList.add('hidden');
         if (publicShell) publicShell.classList.remove('hidden');
         if (document.documentElement) document.documentElement.lang = 'mr';
@@ -5662,16 +6218,25 @@
             }
             state.adminPin = enteredPin;
             state.adminActor = String(adminActorInput.value || '').trim();
+            const loginRole = res.role || 'admin';
             adminPinForm.classList.add('hidden');
             adminUploadPanel.classList.remove('hidden');
-            applySettingsToAdminForm(res.settings);
-            renderAdminTriggerStatus(res.triggerStatus);
-            renderAdminPinSource(res.pinSource);
+            applyAdminRoleUi(loginRole);
             renderAdminArchiveInfo(res.archiveInfo);
-            renderScheduledAnnouncements(res.scheduledAnnouncements || [], res.effectiveAnnouncement || '');
-            renderAutoArchiveStatus(res.autoArchiveStatus);
             renderAdminSankalpPace(res.sankalpPace);
-            switchAdminTab('add');
+            if (loginRole === 'admin') {
+              applySettingsToAdminForm(res.settings);
+              renderAdminTriggerStatus(res.triggerStatus);
+              renderAdminPinSource(res.pinSource);
+              renderViewerPinNote(!!res.viewerPinConfigured);
+              renderScheduledAnnouncements(res.scheduledAnnouncements || [], res.effectiveAnnouncement || '');
+              renderCampaignsAdmin(res.campaigns || []);
+              renderAutoArchiveStatus(res.autoArchiveStatus);
+              switchAdminTab('add');
+            } else {
+              if (adminSumSecurity) adminSumSecurity.textContent = 'Read-Only Viewer Mode';
+              switchAdminTab('manage');
+            }
           },
           function () {
             adminVerifyBtn.disabled = false;
@@ -6507,9 +7072,10 @@
         wrap.className = 'admin-table-wrap';
         const table = document.createElement('table');
         table.className = 'admin-table';
+        const canEditParts = state.adminRole === 'admin';
         const thead = document.createElement('thead');
         const hr = document.createElement('tr');
-        ['Participant Name', 'Mobile', 'Actions'].forEach(function (t) {
+        (canEditParts ? ['Participant Name', 'Mobile', 'Actions'] : ['Participant Name', 'Mobile']).forEach(function (t) {
           const th = document.createElement('th');
           th.textContent = t;
           hr.appendChild(th);
@@ -6524,26 +7090,28 @@
           tdN.textContent = row.name;
           const tdM = document.createElement('td');
           tdM.textContent = row.mobile;
-          const tdA = document.createElement('td');
-          tdA.className = 'admin-actions';
-
-          const eBtn = document.createElement('button');
-          eBtn.type = 'button';
-          eBtn.className = 'mini-btn';
-          eBtn.textContent = 'Edit';
-          eBtn.addEventListener('click', function () { openParticipantEdit(row); });
-
-          const dBtn = document.createElement('button');
-          dBtn.type = 'button';
-          dBtn.className = 'mini-btn mini-btn-danger';
-          dBtn.textContent = 'Delete';
-          dBtn.addEventListener('click', function () { deleteParticipantRow(row); });
-
-          tdA.appendChild(eBtn);
-          tdA.appendChild(dBtn);
           tr.appendChild(tdN);
           tr.appendChild(tdM);
-          tr.appendChild(tdA);
+          if (canEditParts) {
+            const tdA = document.createElement('td');
+            tdA.className = 'admin-actions';
+
+            const eBtn = document.createElement('button');
+            eBtn.type = 'button';
+            eBtn.className = 'mini-btn';
+            eBtn.textContent = 'Edit';
+            eBtn.addEventListener('click', function () { openParticipantEdit(row); });
+
+            const dBtn = document.createElement('button');
+            dBtn.type = 'button';
+            dBtn.className = 'mini-btn mini-btn-danger';
+            dBtn.textContent = 'Delete';
+            dBtn.addEventListener('click', function () { deleteParticipantRow(row); });
+
+            tdA.appendChild(eBtn);
+            tdA.appendChild(dBtn);
+            tr.appendChild(tdA);
+          }
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
@@ -6770,6 +7338,120 @@
         });
       }
 
+      /* ---------- Named Festival / Sankalpa Campaigns ---------- */
+      function renderCampaignsAdmin(list) {
+        state.campaigns = Array.isArray(list) ? list.slice() : [];
+        if (!adminCampList) return;
+        adminCampList.innerHTML = '';
+        state.campaigns.forEach(function (c, idx) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'admin-sched-row';
+          const info = document.createElement('div');
+          const meta = document.createElement('div');
+          meta.className = 'admin-sched-meta';
+          meta.textContent =
+            c.startDate + ' to ' + c.endDate +
+            ' · LS Target: ' + String(c.lsTarget || 0) +
+            ' · Durga Target: ' + String(c.durgaTarget || 0);
+          const txt = document.createElement('div');
+          txt.className = 'admin-sched-text';
+          txt.textContent = c.title;
+          info.appendChild(meta);
+          info.appendChild(txt);
+
+          const urlCheck = sanitizeClientUrl(c.url);
+          if (c.url && urlCheck.ok && urlCheck.url) {
+            const linkEl = document.createElement('a');
+            linkEl.className = 'admin-camp-link';
+            linkEl.href = urlCheck.url;
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.textContent = 'Open Link: ' + urlCheck.url + ' ↗';
+            info.appendChild(linkEl);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn mini-btn-danger';
+          delBtn.textContent = 'Remove';
+          delBtn.addEventListener('click', function () {
+            const nextList = state.campaigns.filter(function (_, i) { return i !== idx; });
+            persistCampaigns(nextList, false);
+          });
+
+          rowEl.appendChild(info);
+          rowEl.appendChild(delBtn);
+          adminCampList.appendChild(rowEl);
+        });
+      }
+
+      function persistCampaigns(nextList, resetInputs) {
+        if (!state.adminPin) return;
+        hideAlert(adminAlert);
+        if (adminCampAddBtn) adminCampAddBtn.disabled = true;
+        callServer(
+          'adminSaveCampaigns',
+          [nextList, state.adminPin, state.adminActor],
+          function (res) {
+            if (adminCampAddBtn) adminCampAddBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Failed to save campaigns.', 'error');
+              return;
+            }
+            if (resetInputs) {
+              if (adminCampTitle) adminCampTitle.value = '';
+              if (adminCampStart) adminCampStart.value = '';
+              if (adminCampEnd) adminCampEnd.value = '';
+              if (adminCampLs) adminCampLs.value = '0';
+              if (adminCampDurga) adminCampDurga.value = '0';
+              if (adminCampUrl) adminCampUrl.value = '';
+            }
+            state.progressLoaded = false;
+            renderCampaignsAdmin(res.campaigns || []);
+            showAlert(adminAlert, res.message, 'success');
+          },
+          function () {
+            if (adminCampAddBtn) adminCampAddBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving campaigns.', 'error');
+          }
+        );
+      }
+
+      if (adminCampAddBtn) {
+        adminCampAddBtn.addEventListener('click', function () {
+          if (!state.adminPin) return;
+          const title = String((adminCampTitle && adminCampTitle.value) || '').trim();
+          const s = String((adminCampStart && adminCampStart.value) || '').trim();
+          const e = String((adminCampEnd && adminCampEnd.value) || '').trim();
+          const lsVal = String((adminCampLs && adminCampLs.value) || '0').trim();
+          const durgaVal = String((adminCampDurga && adminCampDurga.value) || '0').trim();
+          const urlCheck = sanitizeClientUrl(adminCampUrl ? adminCampUrl.value : '');
+          if (!title || !s || !e) {
+            showAlert(adminAlert, 'Please enter campaign title, start date, and end date.', 'error');
+            return;
+          }
+          if (s > e) {
+            showAlert(adminAlert, 'Campaign start date cannot be after end date.', 'error');
+            return;
+          }
+          if (!urlCheck.ok) {
+            showAlert(adminAlert, 'Campaign URL link must start with http:// or https://.', 'error');
+            return;
+          }
+          const nextList = state.campaigns.slice();
+          nextList.push({
+            id: 'cmp_' + String(Date.now()),
+            title: title,
+            startDate: s,
+            endDate: e,
+            lsTarget: Number(lsVal || 0),
+            durgaTarget: Number(durgaVal || 0),
+            url: urlCheck.url
+          });
+          persistCampaigns(nextList, true);
+        });
+      }
+
       adminSettingsForm.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!state.adminPin) return;
@@ -6924,6 +7606,59 @@
         });
       }
 
+      function renderViewerPinNote(configured) {
+        if (!adminViewerPinNote) return;
+        adminViewerPinNote.textContent = configured
+          ? 'Read-Only Viewer PIN is currently active (Sevaks can view/print reports only).'
+          : 'No Viewer PIN is set. Configure one so Sevaks can view & print reports without edit permissions.';
+      }
+
+      function saveViewerPinVal(pinVal) {
+        if (!state.adminPin) return;
+        hideAlert(adminAlert);
+        if (adminViewerPinSaveBtn) adminViewerPinSaveBtn.disabled = true;
+        if (adminViewerPinClearBtn) adminViewerPinClearBtn.disabled = true;
+        callServer(
+          'adminSaveViewerPin',
+          [state.adminPin, pinVal, state.adminActor],
+          function (res) {
+            if (adminViewerPinSaveBtn) adminViewerPinSaveBtn.disabled = false;
+            if (adminViewerPinClearBtn) adminViewerPinClearBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Failed to save Viewer PIN.', 'error');
+              return;
+            }
+            if (adminViewerPinInput) adminViewerPinInput.value = '';
+            renderViewerPinNote(!!res.viewerPinConfigured);
+            showAlert(adminAlert, res.message, 'success');
+          },
+          function () {
+            if (adminViewerPinSaveBtn) adminViewerPinSaveBtn.disabled = false;
+            if (adminViewerPinClearBtn) adminViewerPinClearBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving Viewer PIN.', 'error');
+          }
+        );
+      }
+
+      if (adminViewerPinForm) {
+        adminViewerPinForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = convertDevanagariDigits(String((adminViewerPinInput && adminViewerPinInput.value) || '').trim());
+          if (val.length < 4 || val.length > 20) {
+            showAlert(adminAlert, 'Viewer PIN must be 4 to 20 characters.', 'error');
+            if (adminViewerPinInput) adminViewerPinInput.focus();
+            return;
+          }
+          saveViewerPinVal(val);
+        });
+      }
+
+      if (adminViewerPinClearBtn) {
+        adminViewerPinClearBtn.addEventListener('click', function () {
+          saveViewerPinVal('');
+        });
+      }
+
       /* ---------- Manage Submissions tab ---------- */
       function renderAdminResults() {
         adminResults.innerHTML = '';
@@ -6940,9 +7675,10 @@
         const table = document.createElement('table');
         table.className = 'admin-table';
 
+        const canEditRows = state.adminRole === 'admin';
         const thead = document.createElement('thead');
         const headRow = document.createElement('tr');
-        ['Name', 'Date', 'LS', 'Durga', 'Mahamantra', 'Actions'].forEach(function (t) {
+        (canEditRows ? ['Name', 'Date', 'LS', 'Durga', 'Mahamantra', 'Actions'] : ['Name', 'Date', 'LS', 'Durga', 'Mahamantra']).forEach(function (t) {
           const th = document.createElement('th');
           th.textContent = t;
           headRow.appendChild(th);
@@ -6972,31 +7708,34 @@
           tdMm.textContent = row.mahamantra === 'Yes' ? 'Yes' : 'No';
           tdMm.style.textAlign = 'center';
 
-          const tdAct = document.createElement('td');
-          tdAct.className = 'admin-actions';
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'mini-btn';
-          editBtn.textContent = 'Edit';
-          editBtn.addEventListener('click', function () {
-            openAdminEdit(row);
-          });
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'mini-btn mini-btn-danger';
-          delBtn.textContent = 'Delete';
-          delBtn.addEventListener('click', function () {
-            deleteAdminRow(row);
-          });
-          tdAct.appendChild(editBtn);
-          tdAct.appendChild(delBtn);
-
           tr.appendChild(tdName);
           tr.appendChild(tdDate);
           tr.appendChild(tdLs);
           tr.appendChild(tdDurga);
           tr.appendChild(tdMm);
-          tr.appendChild(tdAct);
+
+          if (canEditRows) {
+            const tdAct = document.createElement('td');
+            tdAct.className = 'admin-actions';
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'mini-btn';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', function () {
+              openAdminEdit(row);
+            });
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'mini-btn mini-btn-danger';
+            delBtn.textContent = 'Delete';
+            delBtn.addEventListener('click', function () {
+              deleteAdminRow(row);
+            });
+            tdAct.appendChild(editBtn);
+            tdAct.appendChild(delBtn);
+            tr.appendChild(tdAct);
+          }
+
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
@@ -7824,7 +8563,27 @@
           .catch(function () {});
       }
 
+      function applyFontSize(large) {
+        const on = !!large;
+        if (document.body && document.body.classList) {
+          document.body.classList.toggle('large-text', on);
+        }
+        if (fontSizeToggle) {
+          fontSizeToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+          fontSizeToggle.textContent = on ? 'अ- सामान्य अक्षर' : 'अ+ मोठे अक्षर';
+        }
+      }
+
+      if (fontSizeToggle) {
+        fontSizeToggle.addEventListener('click', function () {
+          const next = !(document.body && document.body.classList && document.body.classList.contains('large-text'));
+          applyFontSize(next);
+          safeSet(FONT_STORAGE_KEY, next ? '1' : '0');
+        });
+      }
+
       /* ==================== INIT ==================== */
+      applyFontSize(safeGet(FONT_STORAGE_KEY) === '1');
       populateCountDropdown(lsSelect);
       populateCountDropdown(durgaSelect);
       populateAdminCountDropdown(adminEditLs);
