@@ -7837,30 +7837,42 @@
         });
       }
 
+      function applyBootPayload(b) {
+        if (!b || typeof b !== 'object') return;
+        BOOT.announcementText = b.announcementText || '';
+        BOOT.lsTarget = b.lsTarget;
+        BOOT.durgaTarget = b.durgaTarget;
+        BOOT.backdateLimitDays = b.backdateLimitDays;
+        if (b.todayIso) {
+          BOOT.todayIso = b.todayIso;
+          if (!state.mobile) state.todayIso = b.todayIso;
+          if (entryDateInput && !entryDateInput.value) entryDateInput.value = b.todayIso;
+          if (adminReportMonth && !adminReportMonth.value) adminReportMonth.value = b.todayIso.slice(0, 7);
+        }
+        applyBannerInHeader(b.bannerSrc || '');
+        renderAnnouncement(BOOT.announcementText);
+        if (!state.mobile) {
+          state.backdateLimitDays = Number(BOOT.backdateLimitDays || 0);
+          applyDateLimits();
+        }
+      }
+
       function hydratePwaBoot() {
         if (!API_URL || typeof fetch !== 'function') return;
+        // Paint cached banner and announcement immediately on repeat visits while refreshing in background.
+        const bootCacheKey = 'cvp_cached_boot';
+        try {
+          const cachedRaw = safeGet(bootCacheKey);
+          if (cachedRaw) applyBootPayload(JSON.parse(cachedRaw));
+        } catch (e) {}
+
         const sep = API_URL.indexOf('?') === -1 ? '?' : '&';
         fetch(API_URL + sep + 'api=boot', { method: 'GET', redirect: 'follow' })
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (!data || !data.success || !data.boot) return;
-            const b = data.boot;
-            BOOT.announcementText = b.announcementText || '';
-            BOOT.lsTarget = b.lsTarget;
-            BOOT.durgaTarget = b.durgaTarget;
-            BOOT.backdateLimitDays = b.backdateLimitDays;
-            if (b.todayIso) {
-              BOOT.todayIso = b.todayIso;
-              if (!state.mobile) state.todayIso = b.todayIso;
-              if (entryDateInput && !entryDateInput.value) entryDateInput.value = b.todayIso;
-              if (adminReportMonth && !adminReportMonth.value) adminReportMonth.value = b.todayIso.slice(0, 7);
-            }
-            if (b.bannerSrc) applyBannerInHeader(b.bannerSrc);
-            renderAnnouncement(BOOT.announcementText);
-            if (!state.mobile) {
-              state.backdateLimitDays = Number(BOOT.backdateLimitDays || 0);
-              applyDateLimits();
-            }
+            applyBootPayload(data.boot);
+            try { safeSet(bootCacheKey, JSON.stringify(data.boot)); } catch (e) {}
           })
           .catch(function () {});
       }
