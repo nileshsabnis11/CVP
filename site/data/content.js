@@ -38,12 +38,19 @@ window.CVP_SITE_CONTENT = {
 
   // Edit your real phone, WhatsApp, email, visiting hours, and Google Map link below
   contact: {
-    phone: '+91 00000 00000',
+    phone: '+91 97664 13525',
     whatsappNumber: '910000000000',
     email: 'info@example.org',
     hoursMr: 'सकाळी ६:०० ते ९:०० · संध्याकाळी ६:०० ते ८:३० (दररोज)',
     hoursEn: '6:00 AM – 9:00 AM · 6:00 PM – 8:30 PM (Daily)',
-    mapUrl: 'https://maps.google.com/?q=Washim,+Maharashtra+444505'
+    mapUrl: 'https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505'
+  },
+
+  social: {
+    facebook: 'https://www.facebook.com/Shricvp',
+    facebookAlbums: 'https://www.facebook.com/Shricvp/photos_albums',
+    messenger: 'https://www.facebook.com/messages/t/Shricvp/',
+    instagram: 'https://www.instagram.com/chitkalavimarshan'
   },
 
   // Editable About page content (replace placeholders with your exact Peetham history & lineage)

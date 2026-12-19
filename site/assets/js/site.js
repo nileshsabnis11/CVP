@@ -126,6 +126,12 @@
     }
 
     if (footer) {
+      const soc = C.social || {};
+      const socLinks = [
+        soc.facebook ? '<li><a href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer">Facebook ↗</a></li>' : '',
+        soc.instagram ? '<li><a href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer">Instagram (@chitkalavimarshan) ↗</a></li>' : '',
+        soc.messenger ? '<li><a href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer">Messenger ↗</a></li>' : ''
+      ].join('');
       footer.innerHTML =
         '<div class="container">' +
           '<div class="footer-grid">' +
@@ -147,6 +153,7 @@
               '<ul class="footer-links">' +
                 '<li>' + escapeHtml(ct.phone || '') + '</li>' +
                 '<li>' + escapeHtml(ct.email || '') + '</li>' +
+                socLinks +
                 '<li><a href="./counter.html">' + t('दैनंदिन उपासना नोंद →', 'Open Upasana Counter →') + '</a></li>' +
               '</ul>' +
             '</div>' +
@@ -396,6 +403,12 @@
   function renderGalleryPage() {
     const grid = document.getElementById('gallery-grid');
     const catsEl = document.getElementById('gallery-cats');
+    const fbAlbums = document.getElementById('gallery-fb-albums');
+    if (fbAlbums) {
+      const url = safeUrl((C.social || {}).facebookAlbums);
+      if (url) { fbAlbums.href = url; fbAlbums.style.display = ''; }
+      else fbAlbums.style.display = 'none';
+    }
     if (!grid) return;
 
     const cats = ['All'];
@@ -482,6 +495,17 @@
     if (wa && ct.whatsappNumber) wa.href = 'https://wa.me/' + encodeURIComponent(ct.whatsappNumber);
     const map = document.getElementById('ct-map');
     if (map && ct.mapUrl) map.href = safeUrl(ct.mapUrl) || '#';
+    const soc = C.social || {};
+    const bindHref = function (id, url) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const clean = safeUrl(url);
+      if (clean) { el.href = clean; el.style.display = ''; }
+      else el.style.display = 'none';
+    };
+    bindHref('ct-facebook', soc.facebook);
+    bindHref('ct-instagram', soc.instagram);
+    bindHref('ct-messenger', soc.messenger);
   }
 
   function renderCounter() {
