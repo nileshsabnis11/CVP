@@ -332,7 +332,7 @@
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
         '<div class="modal-body">' +
-          (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:16px;" />' : '') +
+          (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;height:auto;max-height:70vh;object-fit:contain;background:#fff8ea;border-radius:10px;margin-bottom:16px;" />' : '') +
           paragraphs +
         '</div>' +
       '</div>';
@@ -510,7 +510,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.success && Array.isArray(d.posts) && d.posts.length) {
-            liveBlogs = d.posts.concat(C.blogs || []);
+            liveBlogs = d.posts;
             renderPageContent();
           }
         }).catch(function () {});
@@ -521,7 +521,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.success && Array.isArray(d.items) && d.items.length) {
-            liveGallery = d.items.concat(C.gallery || []);
+            liveGallery = d.items;
             renderPageContent();
           }
         }).catch(function () {});
