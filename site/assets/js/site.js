@@ -2,13 +2,28 @@
   const C = window.CVP_SITE_CONTENT || {};
   const LANG_KEY = 'cvp_lang';
   const FONT_KEY = 'cvp_large_text';
+  const BLOG_CACHE_KEY = 'cvp_cached_blogs';
+  const GAL_CACHE_KEY = 'cvp_cached_gallery';
 
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_MR = ['जाने', 'फेब्रु', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
 
+  function readCachedList(key) {
+    try {
+      const raw = safeGet(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : null;
+    } catch (e) { return null; }
+  }
+
   let currentLang = safeGet(LANG_KEY) === 'en' ? 'en' : 'mr';
-  let liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
-  let liveGallery = Array.isArray(C.gallery) ? C.gallery.slice() : [];
+  const cachedBlogs = readCachedList(BLOG_CACHE_KEY);
+  const cachedGallery = readCachedList(GAL_CACHE_KEY);
+  let liveBlogs = cachedBlogs || [];
+  let liveGallery = cachedGallery || [];
+  let blogsReady = !!cachedBlogs;
+  let galleryReady = !!cachedGallery;
   let liveProgress = null;
   let liveAnnouncement = '';
 
@@ -366,7 +381,7 @@
     });
 
     if (!filtered.length) {
-      grid.innerHTML = '<div class="info-note">' + t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') + '</div>';
+      grid.innerHTML = '<div class="info-note">' + (blogsReady ? t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') : t('लेख लोड होत आहेत...', 'Loading articles...')) + '</div>';
       return;
     }
     grid.innerHTML = filtered.map(blogCardHtml).join('');
@@ -396,7 +411,7 @@
 
     const filtered = liveGallery.filter(function (g) { return selectedGalCat === 'All' || g.category === selectedGalCat; });
     if (!filtered.length) {
-      grid.innerHTML = '<div class="info-note">' + t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') + '</div>';
+      grid.innerHTML = '<div class="info-note">' + (galleryReady ? t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') : t('छायाचित्रे लोड होत आहेत...', 'Loading photos...')) + '</div>';
       return;
     }
     grid.innerHTML = filtered.map(function (g) {
@@ -509,22 +524,38 @@
       fetch(C.apiUrl + sep + 'api=blogs', { method: 'GET', redirect: 'follow' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          blogsReady = true;
           if (d && d.success && Array.isArray(d.posts) && d.posts.length) {
             liveBlogs = d.posts;
-            renderPageContent();
+            try { safeSet(BLOG_CACHE_KEY, JSON.stringify(d.posts)); } catch (e) {}
+          } else if (!liveBlogs.length) {
+            liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
           }
-        }).catch(function () {});
+          renderPageContent();
+        }).catch(function () {
+          blogsReady = true;
+          if (!liveBlogs.length) liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
+          renderPageContent();
+        });
     }
 
     if (page === 'gallery.html') {
       fetch(C.apiUrl + sep + 'api=gallery', { method: 'GET', redirect: 'follow' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          galleryReady = true;
           if (d && d.success && Array.isArray(d.items) && d.items.length) {
             liveGallery = d.items;
-            renderPageContent();
+            try { safeSet(GAL_CACHE_KEY, JSON.stringify(d.items)); } catch (e) {}
+          } else if (!liveGallery.length) {
+            liveGallery = Array.isArray(C.gallery) ? C.gallery.slice() : [];
           }
-        }).catch(function () {});
+          renderPageContent();
+        }).catch(function () {
+          galleryReady = true;
+          if (!liveGallery.length) liveGallery = Array.isArray(C.gallery) ? C.gallery.slice() : [];
+          renderPageContent();
+        });
     }
   }
 

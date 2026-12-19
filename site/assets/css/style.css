@@ -497,6 +497,13 @@ main { flex: 1; }
 }
 
 .modal-body { padding: 20px; }
+.modal-body p,
+.card-text,
+.hero-text,
+#about-intro {
+  text-align: justify;
+  text-justify: inter-word;
+}
 .modal-body p { margin-bottom: 14px; color: var(--text); line-height: 1.75; }
 
 .lightbox-img {
