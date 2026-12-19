@@ -4483,17 +4483,6 @@
 
         const ms = h.monthStats;
         if (ms && ms.monthLabel) {
-          let dispName = state.selectedName || '';
-          if (!dispName && state.participants && state.participants.length) {
-            for (let pi = 0; pi < state.participants.length; pi++) {
-              if (state.participants[pi].normName === norm) {
-                dispName = state.participants[pi].name;
-                break;
-              }
-            }
-          }
-          dispName = dispName || t('साधक', 'Participant');
-
           const mBox = document.createElement('div');
           mBox.className = 'history-month-box';
           const mTitle = document.createElement('div');
@@ -4501,65 +4490,19 @@
           mTitle.textContent = t('चालू महिना सारांश (' + ms.monthLabel + ')', 'This Month Summary (' + ms.monthLabel + ')');
           const mStats = document.createElement('div');
           mStats.className = 'history-month-stats';
-        mStats.textContent = t(
-          'ललिता: ' + String(ms.lsTotal || 0) +
-            ' · दुर्गा: ' + String(ms.durgaTotal || 0) +
-            ' · महामंत्र: ' + String(ms.mahamantraYes || 0) +
-            ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)',
-          'Lalita: ' + String(ms.lsTotal || 0) +
-            ' · Durga: ' + String(ms.durgaTotal || 0) +
-            ' · Mahamantra: ' + String(ms.mahamantraYes || 0) +
-            ' day(s) (' + String(ms.daysCount || 0) + ' entries)'
-        );
-
-        const mActions = document.createElement('div');
-        mActions.className = 'history-month-actions';
-        const mWaBtn = document.createElement('button');
-        mWaBtn.type = 'button';
-        mWaBtn.id = 'history-month-wa-btn';
-        mWaBtn.className = 'btn btn-whatsapp';
-        mWaBtn.textContent = t('मासिक WhatsApp पाठवा', 'Share Month (WhatsApp)');
-          mWaBtn.addEventListener('click', function () {
-            const msg = [
-              '॥ श्री मात्रे नमः ॥',
-              'श्री चित्कला विमर्शन पीठम्, वाशीम',
-              'मासिक उपासना सारांश – ' + ms.monthLabel,
-              'साधक: ' + dispName,
-              'नोंद दिवस: ' + String(ms.daysCount || 0) + ' · सलग दिवस: ' + String(h.currentStreak || 0),
-              'एकूण ललिता सहस्त्रनाम: ' + String(ms.lsTotal || 0),
-              'एकूण दुर्गा सप्तश्लोकी: ' + String(ms.durgaTotal || 0),
-              'महामंत्र नामस्मरण दिवस: ' + String(ms.mahamantraYes || 0)
-            ].join('\n');
-            if (typeof window.open === 'function') {
-              window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-            }
-          });
-
-          const mPngBtn = document.createElement('button');
-          mPngBtn.type = 'button';
-          mPngBtn.id = 'history-month-png-btn';
-          mPngBtn.className = 'btn btn-gold';
-          mPngBtn.textContent = t('मासिक कार्ड जतन करा (PNG)', 'Save Month Card (PNG)');
-          mPngBtn.addEventListener('click', function () {
-            const canvas = renderPeethamCardCanvas({
-              heading: 'मासिक उपासना सारांश (' + ms.monthLabel + ')',
-              highlightName: dispName + ' जी',
-              rows: [
-                { label: 'नोंद दिवस (चालू महिना)', value: String(ms.daysCount || 0) },
-                { label: 'सध्याचे सलग दिवस (Streak)', value: String(h.currentStreak || 0) },
-                { label: 'ललिता सहस्त्रनाम (महिना)', value: String(ms.lsTotal || 0) },
-                { label: 'दुर्गा सप्तश्लोकी (महिना)', value: String(ms.durgaTotal || 0) },
-                { label: 'महामंत्र दिवस (महिना)', value: String(ms.mahamantraYes || 0) }
-              ]
-            });
-            shareOrDownloadCanvasPng(canvas, 'cvp-monthly-' + (ms.yearMonth || 'summary') + '.png', 'मासिक उपासना कार्ड');
-          });
-
-          mActions.appendChild(mWaBtn);
-          mActions.appendChild(mPngBtn);
+          mStats.style.marginBottom = '0';
+          mStats.textContent = t(
+            'ललिता: ' + String(ms.lsTotal || 0) +
+              ' · दुर्गा: ' + String(ms.durgaTotal || 0) +
+              ' · महामंत्र: ' + String(ms.mahamantraYes || 0) +
+              ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)',
+            'Lalita: ' + String(ms.lsTotal || 0) +
+              ' · Durga: ' + String(ms.durgaTotal || 0) +
+              ' · Mahamantra: ' + String(ms.mahamantraYes || 0) +
+              ' day(s) (' + String(ms.daysCount || 0) + ' entries)'
+          );
           mBox.appendChild(mTitle);
           mBox.appendChild(mStats);
-          mBox.appendChild(mActions);
           historyContent.appendChild(mBox);
         }
 
@@ -5967,7 +5910,7 @@
           valText.setAttribute('x', String(pt.x));
           valText.setAttribute('y', String(isToday ? pt.y - 12 : pt.y - 9));
           valText.setAttribute('text-anchor', 'middle');
-          valText.setAttribute('font-size', '11');
+          valText.setAttribute('font-size', '9');
           valText.setAttribute('font-weight', pt.val > 0 || isToday ? '700' : '500');
           valText.setAttribute('fill', pt.val > 0 || isToday ? '#5a0b0d' : '#9a8a72');
           valText.textContent = String(pt.val);
@@ -5977,7 +5920,7 @@
           lblText.setAttribute('x', String(pt.x));
           lblText.setAttribute('y', String(H - 10));
           lblText.setAttribute('text-anchor', 'middle');
-          lblText.setAttribute('font-size', '10');
+          lblText.setAttribute('font-size', '7.5');
           lblText.setAttribute('font-weight', isToday ? '700' : '400');
           lblText.setAttribute('fill', isToday ? '#7b1113' : '#6b5344');
           lblText.textContent = pt.label;
