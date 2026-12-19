@@ -1471,8 +1471,52 @@
 
     @media (min-width: 640px) {
       .admin-summary-strip {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
+    }
+
+    @media (min-width: 900px) {
+      .admin-summary-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .admin-cap-track {
+      width: 100%;
+      height: 6px;
+      background: #efe2c1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .admin-cap-fill {
+      height: 100%;
+      width: 0%;
+      background: #1f9d55;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .admin-cap-fill.warn {
+      background: #c9922b;
+    }
+
+    .admin-cap-fill.danger {
+      background: #b91c1c;
+    }
+
+    .streak-chip {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fff3d1;
+      color: #8c3b00;
+      border: 1px solid #f0cf7a;
+      white-space: nowrap;
     }
 
     .admin-summary-card {
@@ -2704,8 +2748,9 @@
         </svg>
       </div>
       <div class="header-tools">
-        <div class="app-tagline">दैनंदिन उपासना पारायण नोंद</div>
+        <div id="app-tagline" class="app-tagline">दैनंदिन उपासना पारायण नोंद</div>
         <button type="button" id="font-size-toggle" class="font-toggle-btn" aria-pressed="false">अ+ मोठे अक्षर</button>
+        <button type="button" id="lang-toggle" class="font-toggle-btn" aria-pressed="false">English</button>
       </div>
     </header>
 
@@ -2791,6 +2836,7 @@
           <div id="entry-alert" class="alert" role="alert"></div>
 
           <form id="entry-form" novalidate>
+            <button type="button" id="fill-yesterday-btn" class="btn btn-gold hidden" style="margin-bottom:12px;"></button>
             <div class="form-group">
               <label class="field-label" for="entry-date">पारायण दिनांक निवडा:</label>
               <input type="date" id="entry-date" required />
@@ -2988,6 +3034,7 @@
           />
           <select id="progress-sort" aria-label="क्रमवारी निवडा">
             <option value="count">जास्त पारायण प्रथम</option>
+            <option value="streak">सलग दिवस (Streak)</option>
             <option value="name">नावाप्रमाणे (अ–ज्ञ)</option>
             <option value="days">जास्त नोंद दिवस</option>
           </select>
@@ -3101,6 +3148,11 @@
           <div class="admin-summary-card">
             <div class="admin-summary-label">Digest &amp; Security</div>
             <div class="admin-summary-val" id="admin-sum-security">-</div>
+          </div>
+          <div class="admin-summary-card">
+            <div class="admin-summary-label">Sheet Capacity (10M limit)</div>
+            <div class="admin-summary-val" id="admin-sum-capacity">-</div>
+            <div class="admin-cap-track"><div id="admin-cap-bar" class="admin-cap-fill"></div></div>
           </div>
         </div>
 
@@ -3485,6 +3537,7 @@
       const MOBILE_STORAGE_KEY = 'cvp_saved_mobile';
       const QUEUE_STORAGE_KEY = 'cvp_pending_queue';
       const FONT_STORAGE_KEY = 'cvp_large_text';
+      const LANG_STORAGE_KEY = 'cvp_lang';
       const LOOKUP_CACHE_KEY = 'cvp_cached_lookup';
 
       function callServer(fnName, args, onSuccess, onFailure) {
@@ -3562,6 +3615,7 @@
         progressPeriod: 'all',
         progressItems: [],
         progressLoaded: false,
+        lang: 'mr',
         lastCertData: null,
         adminPin: '',
         adminRole: 'admin',
@@ -3587,6 +3641,8 @@
       const publicBannerWrap = $('public-banner-wrap');
       const adminBannerSlot = $('admin-banner-slot');
       const fontSizeToggle = $('font-size-toggle');
+      const langToggle = $('lang-toggle');
+      const fillYesterdayBtn = $('fill-yesterday-btn');
       const entrySyncNote = $('entry-sync-note');
       const campaignsBox = $('campaigns-box');
       const announcementStrip = $('announcement-strip');
@@ -3809,6 +3865,8 @@
       const adminSumActive = $('admin-sum-active');
       const adminSumCutoff = $('admin-sum-cutoff');
       const adminSumSecurity = $('admin-sum-security');
+      const adminSumCapacity = $('admin-sum-capacity');
+      const adminCapBar = $('admin-cap-bar');
       const appToast = $('app-toast');
       const lookupStatus = $('lookup-status');
       const lookupStatusText = $('lookup-status-text');
@@ -4041,7 +4099,49 @@
         return null;
       }
 
+      function updateFillYesterdayButton() {
+        if (!fillYesterdayBtn) return;
+        const todayIso = getEffectiveTodayIso();
+        const yIso = isoShift(todayIso, -1);
+        const allowYesterday = !state.backdateLimitDays || state.backdateLimitDays >= 1;
+        let norm = state.selectedNormName;
+        if (!norm && state.participants.length === 1) norm = state.participants[0].normName;
+        if (
+          !state.mobile ||
+          !norm ||
+          !allowYesterday ||
+          state.editMode ||
+          entryDateInput.value === yIso ||
+          validateClientDate(yIso)
+        ) {
+          fillYesterdayBtn.classList.add('hidden');
+          return;
+        }
+        const yList = (state.submittedByDate && state.submittedByDate[yIso]) || [];
+        if (yList.indexOf(norm) !== -1) {
+          fillYesterdayBtn.classList.add('hidden');
+          return;
+        }
+        const disp = formatDisplayDate(yIso);
+        fillYesterdayBtn.textContent = state.lang === 'en'
+          ? 'Missed yesterday (' + disp + ')? Fill it now'
+          : 'कालची (' + disp + ') नोंद बाकी आहे — आत्ताच भरा';
+        fillYesterdayBtn.dataset.date = yIso;
+        fillYesterdayBtn.classList.remove('hidden');
+      }
+
+      if (fillYesterdayBtn) {
+        fillYesterdayBtn.addEventListener('click', function () {
+          const yIso = fillYesterdayBtn.dataset.date || isoShift(getEffectiveTodayIso(), -1);
+          entryDateInput.value = yIso;
+          clearPracticeInputsOnly();
+          refreshSadhakAvailabilityForDate();
+          if (lsSelect && typeof lsSelect.focus === 'function') lsSelect.focus();
+        });
+      }
+
       function updateRepeatLastButton() {
+        updateFillYesterdayButton();
         if (!repeatLastBtn) return;
         if (state.editMode || practiceFieldsEl.classList.contains('hidden')) {
           repeatLastBtn.classList.add('hidden');
@@ -5939,6 +6039,14 @@
           if (sortBy === 'name') {
             return String(a.name).localeCompare(String(b.name));
           }
+          if (sortBy === 'streak') {
+            const stDiff = Number(b.currentStreak || 0) - Number(a.currentStreak || 0);
+            if (stDiff !== 0) return stDiff;
+            const bestDiff = Number(b.bestStreak || 0) - Number(a.bestStreak || 0);
+            if (bestDiff !== 0) return bestDiff;
+            if (b.daysCount !== a.daysCount) return b.daysCount - a.daysCount;
+            return (b.lsTotal + b.durgaTotal) - (a.lsTotal + a.durgaTotal);
+          }
           if (sortBy === 'days') {
             if (b.daysCount !== a.daysCount) return b.daysCount - a.daysCount;
             return (b.lsTotal + b.durgaTotal) - (a.lsTotal + a.durgaTotal);
@@ -5982,6 +6090,16 @@
           const nameSpan = document.createElement('span');
           nameSpan.textContent = item.name;
           tdName.appendChild(nameSpan);
+
+          if (Number(item.currentStreak || 0) > 0) {
+            const stChip = document.createElement('span');
+            stChip.className = 'streak-chip';
+            stChip.textContent = '🔥 ' + String(item.currentStreak);
+            stChip.title = state.lang === 'en'
+              ? 'Current streak: ' + item.currentStreak + ' days'
+              : 'सलग दिवस: ' + item.currentStreak;
+            tdName.appendChild(stChip);
+          }
 
           const totalAllTime = Number(item.totalAllTime || (item.lsTotal + item.durgaTotal) || 0);
           const milestone = getMilestone(totalAllTime);
@@ -6036,6 +6154,22 @@
       /* ==================== SECRET ADMIN CONSOLE ==================== */
       let secretTapCount = 0;
       let secretTapTimer = null;
+
+      function renderSheetCapacity(cap) {
+        if (!adminSumCapacity) return;
+        if (!cap || !cap.maxCells) {
+          adminSumCapacity.textContent = '-';
+          return;
+        }
+        const used = Number(cap.usedCells || 0);
+        const pct = Math.min(100, Math.max(0, Number(cap.pct || 0)));
+        const usedFmt = used >= 1000000 ? (used / 1000000).toFixed(2) + 'M' : (used >= 1000 ? Math.round(used / 1000) + 'k' : String(used));
+        adminSumCapacity.textContent = usedFmt + ' / 10M (' + pct + '%)';
+        if (adminCapBar) {
+          adminCapBar.style.width = Math.max(pct > 0 ? 2 : 0, pct) + '%';
+          adminCapBar.className = 'admin-cap-fill' + (pct >= 80 ? ' danger' : (pct >= 50 ? ' warn' : ''));
+        }
+      }
 
       function applyAdminRoleUi(role) {
         const isFull = role !== 'viewer';
@@ -6224,6 +6358,7 @@
             applyAdminRoleUi(loginRole);
             renderAdminArchiveInfo(res.archiveInfo);
             renderAdminSankalpPace(res.sankalpPace);
+            renderSheetCapacity(res.sheetCapacity);
             if (loginRole === 'admin') {
               applySettingsToAdminForm(res.settings);
               renderAdminTriggerStatus(res.triggerStatus);
@@ -8570,8 +8705,91 @@
         }
         if (fontSizeToggle) {
           fontSizeToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-          fontSizeToggle.textContent = on ? 'अ- सामान्य अक्षर' : 'अ+ मोठे अक्षर';
+          fontSizeToggle.textContent = state.lang === 'en'
+            ? (on ? 'A- Normal Text' : 'A+ Larger Text')
+            : (on ? 'अ- सामान्य अक्षर' : 'अ+ मोठे अक्षर');
         }
+      }
+
+      const mrTextSnap = {};
+      const I18N_EN = {
+        'app-tagline': 'Daily Upasana Parayan Entry',
+        'tab-entry-btn': 'Upasana Entry',
+        'tab-progress-btn': 'Progress Report',
+        'lookup-btn': 'Continue',
+        'change-mobile-btn': 'Change Mobile',
+        'submit-btn': 'Save Entry',
+        'edit-today-btn': "✎ Edit Today's Entry",
+        'cancel-edit-btn': 'Cancel Edit',
+        'whatsapp-btn': 'Share on WhatsApp',
+        'summary-img-btn': 'Save Daily Card (PNG)',
+        'next-sadhak-btn': 'Add Another Sadhak (Same Date)',
+        'another-date-btn': 'Add Another Date',
+        'another-user-btn': 'Use Another Mobile',
+        'progress-refresh-btn': 'Refresh',
+        'entry-sync-note': 'Syncing latest records...'
+      };
+      const I18N_EN_PLACEHOLDERS = {
+        'mobile-input': 'e.g. 9876543210',
+        'progress-search': 'Search participant name...'
+      };
+      const I18N_EN_LABELS = {
+        'mobile-input': 'Enter your registered mobile number:',
+        'entry-date': 'Select Parayan Date:',
+        'ls-count': 'Shri Lalita Sahasranama Parayan Count (Optional)',
+        'durga-count': 'Shri Durga Saptashloki Parayan Count (Optional)'
+      };
+      const I18N_EN_PERIODS = { all: 'All Time', month: 'This Month', today: 'Today' };
+      const I18N_EN_SORTS = { count: 'Highest Count', streak: 'Highest Streak', name: 'Name (A–Z)', days: 'Most Days' };
+
+      function applyLanguage(lang) {
+        const isEn = lang === 'en';
+        state.lang = isEn ? 'en' : 'mr';
+        if (document.documentElement) document.documentElement.lang = state.lang;
+        Object.keys(I18N_EN).forEach(function (id) {
+          const el = $(id);
+          if (!el) return;
+          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, id)) mrTextSnap[id] = el.textContent;
+          el.textContent = isEn ? I18N_EN[id] : mrTextSnap[id];
+        });
+        Object.keys(I18N_EN_PLACEHOLDERS).forEach(function (id) {
+          const el = $(id);
+          if (!el) return;
+          const k = 'ph:' + id;
+          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = el.placeholder || '';
+          el.placeholder = isEn ? I18N_EN_PLACEHOLDERS[id] : mrTextSnap[k];
+        });
+        Object.keys(I18N_EN_LABELS).forEach(function (forId) {
+          const el = document.querySelector ? document.querySelector('label[for="' + forId + '"]') : null;
+          if (!el) return;
+          const k = 'lbl:' + forId;
+          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = el.textContent;
+          el.textContent = isEn ? I18N_EN_LABELS[forId] : mrTextSnap[k];
+        });
+        if (periodBtns && periodBtns.forEach) {
+          periodBtns.forEach(function (btn) {
+            const p = btn.dataset && btn.dataset.period;
+            if (!p || !I18N_EN_PERIODS[p]) return;
+            const k = 'per:' + p;
+            if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = btn.textContent;
+            btn.textContent = isEn ? I18N_EN_PERIODS[p] : mrTextSnap[k];
+          });
+        }
+        if (progressSort && progressSort.options) {
+          for (let i = 0; i < progressSort.options.length; i++) {
+            const opt = progressSort.options[i];
+            if (!I18N_EN_SORTS[opt.value]) continue;
+            const k = 'sort:' + opt.value;
+            if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = opt.textContent;
+            opt.textContent = isEn ? I18N_EN_SORTS[opt.value] : mrTextSnap[k];
+          }
+        }
+        if (langToggle) {
+          langToggle.setAttribute('aria-pressed', isEn ? 'true' : 'false');
+          langToggle.textContent = isEn ? 'मराठी' : 'English';
+        }
+        applyFontSize(document.body && document.body.classList && document.body.classList.contains('large-text'));
+        updateFillYesterdayButton();
       }
 
       if (fontSizeToggle) {
@@ -8582,8 +8800,17 @@
         });
       }
 
+      if (langToggle) {
+        langToggle.addEventListener('click', function () {
+          const next = state.lang === 'en' ? 'mr' : 'en';
+          applyLanguage(next);
+          safeSet(LANG_STORAGE_KEY, next);
+        });
+      }
+
       /* ==================== INIT ==================== */
       applyFontSize(safeGet(FONT_STORAGE_KEY) === '1');
+      applyLanguage(safeGet(LANG_STORAGE_KEY) === 'en' ? 'en' : 'mr');
       populateCountDropdown(lsSelect);
       populateCountDropdown(durgaSelect);
       populateAdminCountDropdown(adminEditLs);
