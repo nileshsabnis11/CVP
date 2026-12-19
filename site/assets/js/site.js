@@ -33,8 +33,10 @@
   }
 
   function activePage() {
-    const p = (window.location.pathname || '').split('/').pop() || 'index.html';
-    return p.toLowerCase();
+    let p = (window.location.pathname || '').split('/').pop() || 'index.html';
+    p = p.toLowerCase();
+    if (p && p.indexOf('.') === -1) p += '.html';
+    return p;
   }
 
   const NAV_ITEMS = [
