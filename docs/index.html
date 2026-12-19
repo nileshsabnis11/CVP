@@ -5012,7 +5012,10 @@
             }
             showAlert(
               entryAlert,
-              'आजची (' + formatDisplayDate(isoDate) + ') नोंद यापूर्वीच केली आहे. आपण ती सुधारू शकता.',
+              t(
+                'आजची (' + formatDisplayDate(isoDate) + ') नोंद यापूर्वीच केली आहे. आपण ती सुधारू शकता.',
+                "Today's (" + formatDisplayDate(isoDate) + ") entry is already saved. You can edit it."
+              ),
               'warn'
             );
           } else {
@@ -5020,7 +5023,10 @@
             sadhakSelectorBox.classList.add('hidden');
             showAlert(
               entryAlert,
-              'या दिनांकासाठी (' + formatDisplayDate(isoDate) + ') या मोबाईल क्रमांकावरील सर्व साधकांची पारायण नोंद यापूर्वीच पूर्ण झाली आहे. कृपया दुसरा दिनांक निवडा.',
+              t(
+                'या दिनांकासाठी (' + formatDisplayDate(isoDate) + ') या मोबाईल क्रमांकावरील सर्व साधकांची पारायण नोंद यापूर्वीच पूर्ण झाली आहे. कृपया दुसरा दिनांक निवडा.',
+                'All participants on this mobile number have already submitted for ' + formatDisplayDate(isoDate) + '. Please select another date.'
+              ),
               'warn'
             );
           }
@@ -8814,6 +8820,8 @@
           }
           if (state.familyBatchMode) {
             renderFamilyBatchRows(getAvailableParticipantsForDate(entryDateInput.value));
+          } else if (!state.editMode && practiceFieldsEl && practiceFieldsEl.classList.contains('hidden') && entryDateInput.value) {
+            refreshSadhakAvailabilityForDate();
           }
           renderHistory();
         }
