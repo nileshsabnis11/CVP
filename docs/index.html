@@ -817,10 +817,13 @@
       z-index: 2;
       background: var(--maroon);
       color: #fff8e7;
-      padding: 11px 8px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
       font-weight: 600;
+      line-height: 1.25;
       text-align: center;
-      white-space: nowrap;
+      vertical-align: middle;
+      white-space: normal;
     }
 
     table.progress-table thead th.col-name {
@@ -842,13 +845,26 @@
       justify-content: center;
       gap: 3px;
       min-width: 28px;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
       background: #fff3d1;
       color: var(--maroon);
       border: 1px solid rgba(201, 146, 43, 0.4);
+      white-space: nowrap;
+    }
+
+    .name-main {
+      line-height: 1.3;
+    }
+
+    .name-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
     }
 
     /* Animated Shimmer Skeleton Loader */
@@ -1554,9 +1570,9 @@
     }
 
     .streak-chip {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
@@ -3105,10 +3121,10 @@
               <tr>
                 <th data-en="#">अ.क्र.</th>
                 <th class="col-name" data-en="Participant Name">साधकाचे नाव</th>
-                <th data-en="Lalita">ललिता सहस्त्रनाम</th>
-                <th data-en="Durga">दुर्गा सप्तश्लोकी</th>
-                <th data-en="Mahamantra (Days)">महामंत्र (दिवस)</th>
-                <th data-en="Days">नोंद दिवस</th>
+                <th data-en="Shri Lalita Sahasranama">श्री ललिता सहस्त्रनाम</th>
+                <th data-en="Shri Durga Saptashloki Stotra">श्री दुर्गा सप्तश्लोकी स्तोत्र</th>
+                <th data-en="Mahamantra Chanting (Days)">महामंत्र नामस्मरण (दिवस)</th>
+                <th data-en="Entry Days">नोंद दिवस</th>
               </tr>
             </thead>
             <tbody id="progress-tbody"></tbody>
@@ -6168,9 +6184,14 @@
 
           const tdName = document.createElement('td');
           tdName.className = 'col-name';
-          const nameSpan = document.createElement('span');
-          nameSpan.textContent = item.name;
-          tdName.appendChild(nameSpan);
+          const nameMain = document.createElement('div');
+          nameMain.className = 'name-main';
+          nameMain.textContent = item.name;
+          tdName.appendChild(nameMain);
+
+          const badgesWrap = document.createElement('div');
+          badgesWrap.className = 'name-badges';
+          let hasBadges = false;
 
           if (Number(item.currentStreak || 0) > 0) {
             const stChip = document.createElement('span');
@@ -6179,7 +6200,8 @@
             stChip.title = state.lang === 'en'
               ? 'Current streak: ' + item.currentStreak + ' days'
               : 'सलग दिवस: ' + item.currentStreak;
-            tdName.appendChild(stChip);
+            badgesWrap.appendChild(stChip);
+            hasBadges = true;
           }
 
           const totalAllTime = Number(item.totalAllTime || (item.lsTotal + item.durgaTotal) || 0);
@@ -6188,12 +6210,17 @@
             const badgeBtn = document.createElement('button');
             badgeBtn.type = 'button';
             badgeBtn.className = 'milestone-badge';
-            badgeBtn.title = 'अभिनंदन पत्र पहा';
+            badgeBtn.title = t('अभिनंदन पत्र पहा', 'View Appreciation Certificate');
             badgeBtn.textContent = milestone.badge;
             badgeBtn.addEventListener('click', function () {
               openCertModal(item, milestone, totalAllTime);
             });
-            tdName.appendChild(badgeBtn);
+            badgesWrap.appendChild(badgeBtn);
+            hasBadges = true;
+          }
+
+          if (hasBadges) {
+            tdName.appendChild(badgesWrap);
           }
 
           const tdLs = document.createElement('td');
