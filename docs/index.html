@@ -73,7 +73,44 @@
       background: linear-gradient(135deg, #fff9e8 0%, #fae9be 100%);
       border-bottom: 1px solid var(--border);
       text-align: center;
-      padding: 12px 12px 14px;
+      padding: 8px 12px 14px;
+    }
+
+    .header-utility-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-seg {
+      display: inline-flex;
+      align-items: center;
+      background: #fffdf6;
+      border: 1px solid rgba(201, 146, 43, 0.7);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .lang-seg-btn.active {
+      background: var(--maroon);
+      color: #fff8e7;
     }
 
     .banner-wrapper {
@@ -93,56 +130,63 @@
       display: block;
     }
 
+    .tagline-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
     .app-tagline {
       display: inline-block;
-      margin-top: 2px;
-      padding: 5px 18px;
+      padding: 5px 20px;
       background: var(--maroon);
       color: #fff8e7;
       border-radius: 999px;
       font-size: 0.9rem;
       font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
     /* Main Two-Tab Navigation */
     .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #fdf6e3;
-      border-bottom: 1.5px solid var(--border);
-      padding: 8px 14px;
-      gap: 10px;
+      background: #f5ecd5;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      margin: 10px 14px 0;
+      gap: 4px;
     }
 
     .nav-tab {
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-family: var(--font-main);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
-      border-radius: 9px;
-      border: 1.5px solid transparent;
+      border-radius: 8px;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s;
       text-align: center;
     }
 
     .nav-tab:hover {
-      background: #fff8e6;
       color: var(--maroon);
     }
 
     .nav-tab.active {
-      background: var(--maroon);
-      color: #fffdf5;
-      border-color: var(--maroon-dark);
-      box-shadow: 0 2px 8px rgba(123, 17, 19, 0.18);
+      background: #ffffff;
+      color: var(--maroon);
+      border-color: rgba(201, 146, 43, 0.42);
+      box-shadow: 0 1px 6px rgba(123, 17, 19, 0.12);
     }
 
     /* Main Content */
     .content {
-      padding: 24px 22px;
+      padding: 18px 18px 22px;
       text-align: left;
     }
 
@@ -243,25 +287,26 @@
 
     /* Form Controls */
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     label.field-label {
       display: block;
       font-weight: 600;
       font-size: 0.94rem;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
       text-align: left;
     }
 
     .helper-text {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.5;
+      opacity: 0.92;
+      margin-top: 4px;
+      line-height: 1.45;
       text-align: left;
     }
 
@@ -1012,13 +1057,14 @@
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      background: #fff6df;
+      background: #fff8e8;
       border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      font-size: 0.92rem;
+      border-left: 4px solid var(--maroon);
+      padding: 8px 14px;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--maroon-dark);
-      line-height: 1.55;
+      line-height: 1.45;
       text-align: left;
     }
 
@@ -2601,6 +2647,13 @@
 <body>
   <div id="public-shell" class="container">
     <header class="header">
+      <div class="header-utility-bar">
+        <button type="button" id="font-size-toggle" class="font-toggle-btn" aria-pressed="false">अ+ मोठे अक्षर</button>
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" id="lang-mr-btn" class="lang-seg-btn active" aria-pressed="true">मराठी</button>
+          <button type="button" id="lang-en-btn" class="lang-seg-btn" aria-pressed="false">EN</button>
+        </div>
+      </div>
       <div id="public-banner-wrap" class="banner-wrapper">
         <img class="banner-img" src="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png" alt="श्री चित्कला विमर्शन पीठम्" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" />
         <svg class="banner-svg hidden" viewBox="0 0 1000 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="श्री चित्कला विमर्शन पीठम्, वाशीम">
@@ -2747,10 +2800,8 @@
           </g>
         </svg>
       </div>
-      <div class="header-tools">
+      <div class="tagline-row">
         <div id="app-tagline" class="app-tagline" data-en="Daily Upasana Parayan Entry">दैनंदिन उपासना पारायण नोंद</div>
-        <button type="button" id="font-size-toggle" class="font-toggle-btn" aria-pressed="false">अ+ मोठे अक्षर</button>
-        <button type="button" id="lang-toggle" class="font-toggle-btn" aria-pressed="false">English</button>
       </div>
     </header>
 
@@ -2821,10 +2872,8 @@
             <div class="greeting-meta">
               <div id="greeting-mobile" class="greeting-mobile"></div>
               <div id="greeting-streak" class="greeting-streak hidden"></div>
+              <button type="button" id="change-mobile-btn" class="btn-link" data-en="Change Mobile">क्रमांक बदला</button>
             </div>
-          </div>
-          <div class="change-mobile-wrap">
-            <button type="button" id="change-mobile-btn" class="btn-link" data-en="Change Mobile">क्रमांक बदला</button>
           </div>
 
           <div id="entry-sync-note" class="entry-sync-note hidden" role="status" aria-live="polite" data-en="Syncing latest records...">ताजी माहिती तपासून घेत आहे...</div>
@@ -3643,7 +3692,8 @@
       const publicBannerWrap = $('public-banner-wrap');
       const adminBannerSlot = $('admin-banner-slot');
       const fontSizeToggle = $('font-size-toggle');
-      const langToggle = $('lang-toggle');
+      const langMrBtn = $('lang-mr-btn');
+      const langEnBtn = $('lang-en-btn');
       const fillYesterdayBtn = $('fill-yesterday-btn');
       const entrySyncNote = $('entry-sync-note');
       const campaignsBox = $('campaigns-box');
@@ -4674,10 +4724,10 @@
           const lsWrap = document.createElement('div');
           const lsLbl = document.createElement('label');
           lsLbl.className = 'batch-col-label';
-          lsLbl.textContent = 'ललिता सहस्त्रनाम';
+          lsLbl.textContent = t('ललिता सहस्त्रनाम', 'Lalita Sahasranama');
           const lsEl = document.createElement('select');
           lsEl.className = 'batch-ls';
-          lsEl.innerHTML = '<option value="">-- ऐच्छिक --</option>';
+          lsEl.innerHTML = '<option value="">' + t('-- ऐच्छिक --', '-- Optional --') + '</option>';
           populateCountDropdown(lsEl);
           lsWrap.appendChild(lsLbl);
           lsWrap.appendChild(lsEl);
@@ -4685,10 +4735,10 @@
           const durgaWrap = document.createElement('div');
           const durgaLbl = document.createElement('label');
           durgaLbl.className = 'batch-col-label';
-          durgaLbl.textContent = 'दुर्गा सप्तश्लोकी';
+          durgaLbl.textContent = t('दुर्गा सप्तश्लोकी', 'Durga Saptashloki');
           const durgaEl = document.createElement('select');
           durgaEl.className = 'batch-durga';
-          durgaEl.innerHTML = '<option value="">-- ऐच्छिक --</option>';
+          durgaEl.innerHTML = '<option value="">' + t('-- ऐच्छिक --', '-- Optional --') + '</option>';
           populateCountDropdown(durgaEl);
           durgaWrap.appendChild(durgaLbl);
           durgaWrap.appendChild(durgaEl);
@@ -4696,11 +4746,11 @@
           const mmWrap = document.createElement('div');
           const mmLbl = document.createElement('label');
           mmLbl.className = 'batch-col-label';
-          mmLbl.textContent = 'महामंत्र नामस्मरण';
+          mmLbl.textContent = t('महामंत्र नामस्मरण', 'Mahamantra');
           const mmEl = document.createElement('select');
           mmEl.className = 'batch-mm';
           mmEl.id = 'batch-mm-' + idx;
-          mmEl.innerHTML = '<option value="">-- निवडा --</option><option value="Yes">होय (Yes)</option><option value="No">नाही (No)</option>';
+          mmEl.innerHTML = '<option value="">' + t('-- निवडा --', '-- Select --') + '</option><option value="Yes">' + t('होय (Yes)', 'Yes') + '</option><option value="No">' + t('नाही (No)', 'No') + '</option>';
           mmWrap.appendChild(mmLbl);
           mmWrap.appendChild(mmEl);
 
@@ -8805,9 +8855,13 @@
         if (durgaSelect && durgaSelect.options && durgaSelect.options[0]) {
           durgaSelect.options[0].textContent = isEn ? '-- Optional : Select Count --' : '-- ऐच्छिक : संख्या निवडा --';
         }
-        if (langToggle) {
-          langToggle.setAttribute('aria-pressed', isEn ? 'true' : 'false');
-          langToggle.textContent = isEn ? 'मराठी' : 'English';
+        if (langMrBtn) {
+          langMrBtn.classList.toggle('active', !isEn);
+          langMrBtn.setAttribute('aria-pressed', !isEn ? 'true' : 'false');
+        }
+        if (langEnBtn) {
+          langEnBtn.classList.toggle('active', isEn);
+          langEnBtn.setAttribute('aria-pressed', isEn ? 'true' : 'false');
         }
         applyFontSize(document.body && document.body.classList && document.body.classList.contains('large-text'));
         updateFillYesterdayButton();
@@ -8815,6 +8869,19 @@
         renderPendingQueueBanner();
         if (state.mobile) {
           greetingMobile.textContent = t('मोबाईल क्रमांक: ' + state.mobile, 'Mobile: ' + state.mobile);
+          if (state.participants.length === 1) {
+            greetingTitle.textContent = t('नमस्कार, ' + state.participants[0].name + ' जी!', 'Welcome, ' + state.participants[0].name + '!');
+            greetingSubtitle.textContent = t('आपले स्वागत आहे.', 'Glad to have you back.');
+          } else if (state.participants.length > 1) {
+            greetingTitle.textContent = t('नमस्कार! आपले स्वागत आहे.', 'Welcome!');
+            greetingSubtitle.textContent = t(
+              'या मोबाईल क्रमांकावर ' + state.participants.length + ' साधक नोंदणीकृत आहेत.',
+              state.participants.length + ' participant(s) are registered on this mobile number.'
+            );
+          }
+          if (state.familyBatchMode) {
+            renderFamilyBatchRows(getAvailableParticipantsForDate(entryDateInput.value));
+          }
           renderHistory();
         }
         if (state.progressLoaded) {
@@ -8835,11 +8902,17 @@
         });
       }
 
-      if (langToggle) {
-        langToggle.addEventListener('click', function () {
-          const next = state.lang === 'en' ? 'mr' : 'en';
-          applyLanguage(next);
-          safeSet(LANG_STORAGE_KEY, next);
+      if (langMrBtn) {
+        langMrBtn.addEventListener('click', function () {
+          applyLanguage('mr');
+          safeSet(LANG_STORAGE_KEY, 'mr');
+        });
+      }
+
+      if (langEnBtn) {
+        langEnBtn.addEventListener('click', function () {
+          applyLanguage('en');
+          safeSet(LANG_STORAGE_KEY, 'en');
         });
       }
 
