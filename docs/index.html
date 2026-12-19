@@ -2996,12 +2996,6 @@
             <div id="family-success-list" class="family-success-list hidden"></div>
           </div>
 
-          <button type="button" id="whatsapp-btn" class="btn btn-whatsapp" data-en="Share on WhatsApp">
-            WhatsApp वर पाठवा
-          </button>
-          <button type="button" id="summary-img-btn" class="btn btn-gold" data-en="Save Daily Card (PNG)">
-            दैनिक कार्ड जतन करा (PNG)
-          </button>
           <button type="button" id="next-sadhak-btn" class="btn btn-gold hidden" data-en="Add Another Sadhak (Same Date)">
             याच दिनांकासाठी इतर साधकाची नोंद करा
           </button>
@@ -3756,8 +3750,6 @@
       const sumDurga = $('sum-durga');
       const sumMm = $('sum-mm');
       const familySuccessList = $('family-success-list');
-      const whatsappBtn = $('whatsapp-btn');
-      const summaryImgBtn = $('summary-img-btn');
       const nextSadhakBtn = $('next-sadhak-btn');
       const anotherDateBtn = $('another-date-btn');
       const anotherUserBtn = $('another-user-btn');
@@ -5525,32 +5517,6 @@
         );
       }
 
-      whatsappBtn.addEventListener('click', function () {
-        const batch = state.lastBatchSummaries;
-        if (batch && batch.length > 1) {
-          const lines = [
-            '॥ श्री मात्रे नमः ॥',
-            'श्री चित्कला विमर्शन पीठम् - कुटुंब दैनंदिन उपासना नोंद',
-            'दिनांक: ' + (batch[0].dateDisplay || '')
-          ];
-          batch.forEach(function (s) {
-            const lsTxt = s.lsCount === '' || s.lsCount === null || s.lsCount === undefined ? '-' : String(s.lsCount);
-            const durTxt = s.durgaCount === '' || s.durgaCount === null || s.durgaCount === undefined ? '-' : String(s.durgaCount);
-            lines.push('• ' + s.name + ': ललिता ' + lsTxt + ' | दुर्गा ' + durTxt + ' | महामंत्र ' + (s.mahamantra === 'Yes' ? 'होय' : 'नाही'));
-          });
-          window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
-          return;
-        }
-        const s = state.lastSummary;
-        if (!s) return;
-        const msg = [
-          '॥ श्री मात्रे नमः ॥',
-          'श्री चित्कला विमर्शन पीठम् - दैनंदिन उपासना नोंद',
-          buildSingleSummaryText(s)
-        ].join('\n');
-        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-      });
-
       function wrapCanvasLines(ctx, text, maxWidth) {
         const words = String(text || '').split(/\s+/);
         const lines = [];
@@ -5681,40 +5647,6 @@
         if (typeof canvas.toBlob === 'function') {
           canvas.toBlob(handleBlob, 'image/png');
         }
-      }
-
-      if (summaryImgBtn) {
-        summaryImgBtn.addEventListener('click', function () {
-          const batch = state.lastBatchSummaries;
-          if (batch && batch.length > 1) {
-            const rows = batch.map(function (s) {
-              return {
-                label: s.name,
-                value: 'ललिता ' + (s.lsCount === '' ? '-' : s.lsCount) + ' | दुर्गा ' + (s.durgaCount === '' ? '-' : s.durgaCount) + ' | महामंत्र ' + (s.mahamantra === 'Yes' ? 'होय' : 'नाही')
-              };
-            });
-            const canvas = renderPeethamCardCanvas({
-              heading: 'कुटुंब दैनंदिन उपासना नोंद',
-              subHeading: 'दिनांक: ' + (batch[0].dateDisplay || ''),
-              rows: rows
-            });
-            shareOrDownloadCanvasPng(canvas, 'cvp-family-summary-' + (batch[0].entryDate || 'today') + '.png', 'कुटुंब उपासना कार्ड');
-            return;
-          }
-          const s = state.lastSummary;
-          if (!s) return;
-          const canvas = renderPeethamCardCanvas({
-            heading: 'दैनंदिन उपासना नोंद',
-            highlightName: s.name + ' जी',
-            rows: [
-              { label: 'पारायण दिनांक', value: s.dateDisplay },
-              { label: 'श्री ललिता सहस्त्रनाम', value: formatSummaryCount(s.lsCount) },
-              { label: 'श्री दुर्गा सप्तश्लोकी', value: formatSummaryCount(s.durgaCount) },
-              { label: 'महामंत्र नामस्मरण', value: s.mahamantraMarathi && s.mahamantraMarathi.indexOf('होय') === 0 ? 'होय' : 'नाही' }
-            ]
-          });
-          shareOrDownloadCanvasPng(canvas, 'cvp-upasana-' + (s.entryDate || 'card') + '.png', 'उपासना कार्ड');
-        });
       }
 
       function sanitizeClientUrl(raw) {
@@ -8834,8 +8766,6 @@
           'submit-btn': ['नोंद जतन करा', 'Save Entry'],
           'edit-today-btn': ['✎ आजची नोंद सुधारा', "✎ Edit Today's Entry"],
           'cancel-edit-btn': ['सुधारणा रद्द करा', 'Cancel Edit'],
-          'whatsapp-btn': ['WhatsApp वर पाठवा', 'Share on WhatsApp'],
-          'summary-img-btn': ['दैनिक कार्ड जतन करा (PNG)', 'Save Daily Card (PNG)'],
           'next-sadhak-btn': ['याच दिनांकासाठी इतर साधकाची नोंद करा', 'Add Another Sadhak (Same Date)'],
           'another-date-btn': ['दुसऱ्या दिनांकाची नोंद करा', 'Add Another Date'],
           'another-user-btn': ['नवीन मोबाईल क्रमांक वापरा', 'Use Another Mobile'],
