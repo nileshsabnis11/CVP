@@ -4004,10 +4004,18 @@
         );
       }
 
-      function formatDisplayDate(iso) {
+      const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_MR = ['जाने', 'फेब्रु', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
+
+      function formatDisplayDate(iso, withYear, langOverride) {
         const parts = String(iso || '').split('-');
         if (parts.length !== 3) return iso;
-        return parts[2] + '/' + parts[1] + '/' + parts[0];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        if (isNaN(mIdx) || mIdx < 0 || mIdx > 11) return iso;
+        const day = String(parseInt(parts[2], 10) || parts[2]);
+        const useLang = langOverride || (typeof state !== 'undefined' && state ? state.lang : 'mr');
+        const mon = useLang === 'en' ? MONTHS_EN[mIdx] : MONTHS_MR[mIdx];
+        return withYear === false ? (day + ' ' + mon) : (day + ' ' + mon + ' ' + parts[0]);
       }
 
       function convertDevanagariDigits(str) {
@@ -4199,9 +4207,10 @@
           repeatLastBtn.classList.add('hidden');
           return;
         }
+        const priorDisp = prior.dateIso ? formatDisplayDate(prior.dateIso) : prior.dateDisplay;
         repeatLastBtn.textContent = t(
-          'मागील पारायण संख्या भरा (' + prior.dateDisplay + ')',
-          'Fill Previous Counts (' + prior.dateDisplay + ')'
+          'मागील पारायण संख्या भरा (' + priorDisp + ')',
+          'Fill Previous Counts (' + priorDisp + ')'
         );
         repeatLastBtn.classList.remove('hidden');
       }
@@ -4623,7 +4632,7 @@
           entries.forEach(function (en) {
             const tr = document.createElement('tr');
             const cells = [
-              en.dateDisplay,
+              en.dateIso ? formatDisplayDate(en.dateIso) : en.dateDisplay,
               formatSummaryCount(en.lsCount),
               formatSummaryCount(en.durgaCount),
               en.mahamantra === 'Yes' ? t('होय', 'Yes') : t('नाही', 'No')
@@ -4867,10 +4876,11 @@
               state.lastSummary = res.summaries[0];
               state.progressLoaded = false;
 
+              const savedDisp = formatDisplayDate(savedDate);
               successNameLine.textContent = res.summaries.length + ' साधकांच्या कुटुंब नोंदी!';
-              successDateLine.textContent = 'दिनांक ' + (res.dateDisplay || res.summaries[0].dateDisplay) + ' ची कुटुंब पारायण नोंद यशस्वीरित्या जतन झाली आहे.';
+              successDateLine.textContent = 'दिनांक ' + savedDisp + ' ची कुटुंब पारायण नोंद यशस्वीरित्या जतन झाली आहे.';
               sumName.textContent = res.summaries.map(function (s) { return s.name; }).join(', ');
-              sumDate.textContent = res.dateDisplay || res.summaries[0].dateDisplay;
+              sumDate.textContent = savedDisp;
               sumLs.textContent = String(totalLsBatch);
               sumDurga.textContent = String(totalDurgaBatch);
               sumMm.textContent = mmYesBatch + ' / ' + res.summaries.length + ' होय';
@@ -5405,16 +5415,17 @@
               familySuccessList.classList.add('hidden');
             }
 
+            const entryDisp = res.summary.entryDate ? formatDisplayDate(res.summary.entryDate) : res.summary.dateDisplay;
             successNameLine.textContent = res.summary.name + ' जी!';
             successDateLine.textContent =
               'दिनांक ' +
-              res.summary.dateDisplay +
+              entryDisp +
               (res.updated
                 ? ' ची आपली पारायण नोंद यशस्वीरित्या अद्ययावत केली आहे.'
                 : ' ची आपली पारायण नोंद यशस्वीरित्या जतन झाली आहे.');
 
             sumName.textContent = res.summary.name;
-            sumDate.textContent = res.summary.dateDisplay;
+            sumDate.textContent = entryDisp;
             sumLs.textContent = formatSummaryCount(res.summary.lsCount);
             sumDurga.textContent = formatSummaryCount(res.summary.durgaCount);
             sumMm.textContent = res.summary.mahamantraMarathi;
@@ -5696,7 +5707,8 @@
           const meta = document.createElement('div');
           meta.className = 'campaign-meta';
           meta.textContent =
-            (c.startDisplay || c.startDate || '') + ' – ' + (c.endDisplay || c.endDate || '') +
+            (c.startDate ? formatDisplayDate(c.startDate) : (c.startDisplay || '')) + ' – ' +
+            (c.endDate ? formatDisplayDate(c.endDate) : (c.endDisplay || '')) +
             t(' · सहभागी साधक: ', ' · Participants: ') + String(c.sadhaks || 0) +
             t(' · नोंदी: ', ' · Entries: ') + String(c.entries || 0);
           card.appendChild(meta);
@@ -5894,7 +5906,12 @@
           const val = vals[i];
           const x = days.length > 1 ? padL + stepX * i : W / 2;
           const y = baseY - (val / maxVal) * chartH;
-          return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, val: val, label: String(d.label || '') };
+          return {
+            x: Math.round(x * 10) / 10,
+            y: Math.round(y * 10) / 10,
+            val: val,
+            label: d.dateIso ? formatDisplayDate(d.dateIso, false) : String(d.label || '')
+          };
         });
 
         // Smooth horizontal-tangent cubic Bezier curve
@@ -7947,7 +7964,7 @@
           tdName.textContent = row.name;
 
           const tdDate = document.createElement('td');
-          tdDate.textContent = row.entryDateDisplay;
+          tdDate.textContent = row.entryDate ? formatDisplayDate(row.entryDate, true, 'en') : row.entryDateDisplay;
 
           const tdLs = document.createElement('td');
           tdLs.textContent = formatAdminCount(row.lsCount);
@@ -8145,7 +8162,7 @@
 
       function openAdminEdit(row) {
         state.adminEditRow = row;
-        adminEditInfo.textContent = row.name + ' — ' + row.entryDateDisplay;
+        adminEditInfo.textContent = row.name + ' — ' + (row.entryDate ? formatDisplayDate(row.entryDate, true, 'en') : row.entryDateDisplay);
         adminEditLs.value = row.lsCount === '' || row.lsCount === null || row.lsCount === undefined ? '' : String(row.lsCount);
         adminEditDurga.value = row.durgaCount === '' || row.durgaCount === null || row.durgaCount === undefined ? '' : String(row.durgaCount);
         adminEditMm.value = row.mahamantra === 'Yes' ? 'Yes' : 'No';
@@ -8197,7 +8214,7 @@
 
       function deleteAdminRow(row) {
         if (!state.adminPin) return;
-        if (!window.confirm('Permanently delete submission (' + row.name + ', ' + row.entryDateDisplay + ')?')) return;
+        if (!window.confirm('Permanently delete submission (' + row.name + ', ' + (row.entryDate ? formatDisplayDate(row.entryDate, true, 'en') : row.entryDateDisplay) + ')?')) return;
         hideAlert(adminAlert);
         callServer(
           'adminDeleteSubmission',
