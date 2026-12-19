@@ -4476,9 +4476,9 @@
         const kpis = document.createElement('div');
         kpis.className = 'history-kpis';
         addHistoryKpi(kpis, String(h.currentStreak || 0), t('सलग दिवस (Streak)', 'Current Streak'));
-        addHistoryKpi(kpis, String(h.totalLs || 0), t('एकूण ललिता सहस्त्रनाम', 'Total Lalita'));
-        addHistoryKpi(kpis, String(h.totalDurga || 0), t('एकूण दुर्गा सप्तश्लोकी', 'Total Durga'));
-        addHistoryKpi(kpis, String(h.totalMahamantraYes || 0), t('महामंत्र दिवस', 'Mahamantra Days'));
+        addHistoryKpi(kpis, String(h.totalLs || 0), t('एकूण श्री ललिता सहस्त्रनाम', 'Total Shri Lalita Sahasranama'));
+        addHistoryKpi(kpis, String(h.totalDurga || 0), t('एकूण श्री दुर्गा सप्तश्लोकी स्तोत्र', 'Total Shri Durga Saptashloki Stotra'));
+        addHistoryKpi(kpis, String(h.totalMahamantraYes || 0), t('महामंत्र नामस्मरण दिवस', 'Mahamantra Chanting Days'));
         historyContent.appendChild(kpis);
 
         const ms = h.monthStats;
@@ -4492,13 +4492,13 @@
           mStats.className = 'history-month-stats';
           mStats.style.marginBottom = '0';
           mStats.textContent = t(
-            'ललिता: ' + String(ms.lsTotal || 0) +
-              ' · दुर्गा: ' + String(ms.durgaTotal || 0) +
-              ' · महामंत्र: ' + String(ms.mahamantraYes || 0) +
+            'श्री ललिता सहस्त्रनाम: ' + String(ms.lsTotal || 0) +
+              ' · श्री दुर्गा सप्तश्लोकी स्तोत्र: ' + String(ms.durgaTotal || 0) +
+              ' · महामंत्र नामस्मरण: ' + String(ms.mahamantraYes || 0) +
               ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)',
-            'Lalita: ' + String(ms.lsTotal || 0) +
-              ' · Durga: ' + String(ms.durgaTotal || 0) +
-              ' · Mahamantra: ' + String(ms.mahamantraYes || 0) +
+            'Shri Lalita Sahasranama: ' + String(ms.lsTotal || 0) +
+              ' · Shri Durga Saptashloki Stotra: ' + String(ms.durgaTotal || 0) +
+              ' · Mahamantra Chanting: ' + String(ms.mahamantraYes || 0) +
               ' day(s) (' + String(ms.daysCount || 0) + ' entries)'
           );
           mBox.appendChild(mTitle);
@@ -4563,7 +4563,10 @@
           table.className = 'history-table';
           const thead = document.createElement('thead');
           const headRow = document.createElement('tr');
-          (state.lang === 'en' ? ['Date', 'Lalita', 'Durga', 'Mahamantra'] : ['दिनांक', 'ललिता', 'दुर्गा', 'महामंत्र']).forEach(function (tHdr) {
+          (state.lang === 'en'
+            ? ['Date', 'Shri Lalita Sahasranama', 'Shri Durga Saptashloki Stotra', 'Mahamantra Chanting']
+            : ['दिनांक', 'श्री ललिता सहस्त्रनाम', 'श्री दुर्गा सप्तश्लोकी स्तोत्र', 'महामंत्र नामस्मरण']
+          ).forEach(function (tHdr) {
             const th = document.createElement('th');
             th.textContent = tHdr;
             headRow.appendChild(th);
