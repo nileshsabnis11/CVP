@@ -3066,9 +3066,7 @@
 
         <div id="chart-card" class="chart-card hidden">
           <div class="chart-title" data-en="Collective Parayan (Last 7 Days)">गेल्या ७ दिवसांतील सामुदायिक पारायण</div>
-          <div class="chart-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--maroon);"></span> <span data-en="Total Parayan">एकूण पारायण</span></span>
-          </div>
+          <div id="chart-stats" class="chart-legend" style="justify-content:space-between;padding:0 6px;margin-bottom:4px;"></div>
           <div id="chart-wrap" class="chart-wrap"></div>
         </div>
 
@@ -5804,78 +5802,168 @@
 
       function renderChart(days) {
         chartWrap.innerHTML = '';
+        const statsEl = $('chart-stats');
         if (!days || !days.length) {
           chartCard.classList.add('hidden');
+          if (statsEl) statsEl.textContent = '';
           return;
         }
         chartCard.classList.remove('hidden');
+
+        const vals = days.map(function (d) { return Number(d.total) || 0; });
+        const sum7 = vals.reduce(function (a, b) { return a + b; }, 0);
+        const avg7 = (Math.round((sum7 / days.length) * 10) / 10).toFixed(1);
+        if (statsEl) {
+          statsEl.innerHTML = '';
+          const left = document.createElement('span');
+          left.textContent = t('७ दिवसांचे एकूण: ' + sum7, '7-day Total: ' + sum7);
+          const right = document.createElement('span');
+          right.textContent = t('सरासरी: ' + avg7 + ' / दिवस', 'Avg: ' + avg7 + ' / day');
+          left.style.fontWeight = '700';
+          left.style.color = '#7b1113';
+          right.style.fontWeight = '700';
+          right.style.color = '#7b1113';
+          statsEl.appendChild(left);
+          statsEl.appendChild(right);
+        }
+
         const NS = 'http://www.w3.org/2000/svg';
         const W = 340;
-        const H = 195;
-        const padL = 12;
-        const padR = 12;
+        const H = 128;
+        const padL = 22;
+        const padR = 22;
         const padT = 26;
-        const padB = 32;
+        const padB = 30;
         const chartW = W - padL - padR;
         const chartH = H - padT - padB;
-        const maxVal = Math.max.apply(
-          null,
-          days.map(function (d) { return Number(d.total) || 0; }).concat([1])
-        );
+        const baseY = padT + chartH;
+        const maxVal = Math.max.apply(null, vals.concat([1]));
 
         const svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         svg.setAttribute('class', 'chart-svg');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'गेल्या ७ दिवसांतील सामुदायिक पारायण');
+        svg.setAttribute('aria-label', t('गेल्या ७ दिवसांतील सामुदायिक पारायण', 'Collective Parayan (Last 7 Days)'));
+
+        // Soft vertical maroon-to-gold gradient fill under the curve
+        const defs = document.createElementNS(NS, 'defs');
+        const grad = document.createElementNS(NS, 'linearGradient');
+        grad.setAttribute('id', 'cvpAreaGrad');
+        grad.setAttribute('x1', '0');
+        grad.setAttribute('y1', '0');
+        grad.setAttribute('x2', '0');
+        grad.setAttribute('y2', '1');
+        [
+          { offset: '0%', color: '#7b1113', opacity: '0.22' },
+          { offset: '65%', color: '#c9922b', opacity: '0.10' },
+          { offset: '100%', color: '#c9922b', opacity: '0' }
+        ].forEach(function (st) {
+          const stop = document.createElementNS(NS, 'stop');
+          stop.setAttribute('offset', st.offset);
+          stop.setAttribute('stop-color', st.color);
+          stop.setAttribute('stop-opacity', st.opacity);
+          grad.appendChild(stop);
+        });
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Faint dashed guide lines + solid baseline
+        [padT, padT + chartH / 2].forEach(function (gy) {
+          const gl = document.createElementNS(NS, 'line');
+          gl.setAttribute('x1', String(padL - 8));
+          gl.setAttribute('y1', String(gy));
+          gl.setAttribute('x2', String(W - padR + 8));
+          gl.setAttribute('y2', String(gy));
+          gl.setAttribute('stroke', '#efe4c9');
+          gl.setAttribute('stroke-width', '1');
+          gl.setAttribute('stroke-dasharray', '3,3');
+          svg.appendChild(gl);
+        });
 
         const baseLine = document.createElementNS(NS, 'line');
-        baseLine.setAttribute('x1', String(padL));
-        baseLine.setAttribute('y1', String(padT + chartH));
-        baseLine.setAttribute('x2', String(W - padR));
-        baseLine.setAttribute('y2', String(padT + chartH));
+        baseLine.setAttribute('x1', String(padL - 8));
+        baseLine.setAttribute('y1', String(baseY));
+        baseLine.setAttribute('x2', String(W - padR + 8));
+        baseLine.setAttribute('y2', String(baseY));
         baseLine.setAttribute('stroke', '#e5d2a8');
         baseLine.setAttribute('stroke-width', '1');
         svg.appendChild(baseLine);
 
-        const slot = chartW / days.length;
-        const barW = Math.min(26, slot * 0.55);
+        const stepX = days.length > 1 ? chartW / (days.length - 1) : 0;
+        const pts = days.map(function (d, i) {
+          const val = vals[i];
+          const x = days.length > 1 ? padL + stepX * i : W / 2;
+          const y = baseY - (val / maxVal) * chartH;
+          return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, val: val, label: String(d.label || '') };
+        });
 
-        days.forEach(function (d, i) {
-          const val = Number(d.total) || 0;
-          const barH = val === 0 ? 0 : Math.max(3, (val / maxVal) * chartH);
-          const cx = padL + slot * i + slot / 2;
-          const x = cx - barW / 2;
-          const y = padT + chartH - barH;
+        // Smooth horizontal-tangent cubic Bezier curve
+        let lineD = 'M' + pts[0].x + ',' + pts[0].y;
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const mx = Math.round(((p0.x + p1.x) / 2) * 10) / 10;
+          lineD += ' C' + mx + ',' + p0.y + ' ' + mx + ',' + p1.y + ' ' + p1.x + ',' + p1.y;
+        }
+        const areaD = lineD + ' L' + pts[pts.length - 1].x + ',' + baseY + ' L' + pts[0].x + ',' + baseY + ' Z';
 
-          if (barH > 0) {
-            const rect = document.createElementNS(NS, 'rect');
-            rect.setAttribute('x', String(x));
-            rect.setAttribute('y', String(y));
-            rect.setAttribute('width', String(barW));
-            rect.setAttribute('height', String(barH));
-            rect.setAttribute('rx', '4');
-            rect.setAttribute('fill', '#7b1113');
-            svg.appendChild(rect);
+        const areaPath = document.createElementNS(NS, 'path');
+        areaPath.setAttribute('d', areaD);
+        areaPath.setAttribute('fill', 'url(#cvpAreaGrad)');
+        svg.appendChild(areaPath);
+
+        const linePath = document.createElementNS(NS, 'path');
+        linePath.setAttribute('d', lineD);
+        linePath.setAttribute('fill', 'none');
+        linePath.setAttribute('stroke', '#7b1113');
+        linePath.setAttribute('stroke-width', '2.5');
+        linePath.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(linePath);
+
+        pts.forEach(function (pt, i) {
+          const isToday = i === pts.length - 1;
+          if (isToday) {
+            const halo = document.createElementNS(NS, 'circle');
+            halo.setAttribute('cx', String(pt.x));
+            halo.setAttribute('cy', String(pt.y));
+            halo.setAttribute('r', '9');
+            halo.setAttribute('fill', '#c9922b');
+            halo.setAttribute('fill-opacity', '0.24');
+            svg.appendChild(halo);
           }
 
+          const dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', String(pt.x));
+          dot.setAttribute('cy', String(pt.y));
+          dot.setAttribute('r', isToday ? '4.5' : (pt.val > 0 ? '3.5' : '3'));
+          dot.setAttribute('fill', isToday || pt.val > 0 ? '#7b1113' : '#fffdf8');
+          if (isToday) {
+            dot.setAttribute('stroke', '#fffdf8');
+            dot.setAttribute('stroke-width', '1.5');
+          } else if (pt.val === 0) {
+            dot.setAttribute('stroke', '#c9922b');
+            dot.setAttribute('stroke-width', '1.5');
+          }
+          svg.appendChild(dot);
+
           const valText = document.createElementNS(NS, 'text');
-          valText.setAttribute('x', String(cx));
-          valText.setAttribute('y', String(y - 6));
+          valText.setAttribute('x', String(pt.x));
+          valText.setAttribute('y', String(isToday ? pt.y - 12 : pt.y - 9));
           valText.setAttribute('text-anchor', 'middle');
           valText.setAttribute('font-size', '11');
-          valText.setAttribute('font-weight', '600');
-          valText.setAttribute('fill', val > 0 ? '#5a0b0d' : '#9a8a72');
-          valText.textContent = String(val);
+          valText.setAttribute('font-weight', pt.val > 0 || isToday ? '700' : '500');
+          valText.setAttribute('fill', pt.val > 0 || isToday ? '#5a0b0d' : '#9a8a72');
+          valText.textContent = String(pt.val);
           svg.appendChild(valText);
 
           const lblText = document.createElementNS(NS, 'text');
-          lblText.setAttribute('x', String(cx));
+          lblText.setAttribute('x', String(pt.x));
           lblText.setAttribute('y', String(H - 10));
           lblText.setAttribute('text-anchor', 'middle');
           lblText.setAttribute('font-size', '10');
-          lblText.setAttribute('fill', '#6b5344');
-          lblText.textContent = String(d.label || '');
+          lblText.setAttribute('font-weight', isToday ? '700' : '400');
+          lblText.setAttribute('fill', isToday ? '#7b1113' : '#6b5344');
+          lblText.textContent = pt.label;
           svg.appendChild(lblText);
         });
 
@@ -5910,6 +5998,7 @@
             state.progressItems = res.items || [];
             state.lastProgressSankalp = res.sankalp || null;
             state.lastProgressCampaigns = res.campaigns || [];
+            state.lastProgressDays = res.last7Days || [];
             state.lastProgressUpdatedAt = res.updatedAt || '';
             dashUpdated.textContent = res.updatedAt ? t('अद्ययावत: ' + res.updatedAt, 'Updated: ' + res.updatedAt) : '';
 
@@ -8831,6 +8920,7 @@
             : '';
           renderSankalp(state.lastProgressSankalp);
           renderCampaigns(state.lastProgressCampaigns || []);
+          renderChart(state.lastProgressDays || []);
           renderProgressTable();
         }
       }
