@@ -2748,7 +2748,7 @@
         </svg>
       </div>
       <div class="header-tools">
-        <div id="app-tagline" class="app-tagline">दैनंदिन उपासना पारायण नोंद</div>
+        <div id="app-tagline" class="app-tagline" data-en="Daily Upasana Parayan Entry">दैनंदिन उपासना पारायण नोंद</div>
         <button type="button" id="font-size-toggle" class="font-toggle-btn" aria-pressed="false">अ+ मोठे अक्षर</button>
         <button type="button" id="lang-toggle" class="font-toggle-btn" aria-pressed="false">English</button>
       </div>
@@ -2756,14 +2756,14 @@
 
     <!-- Daily Announcement Strip -->
     <div id="announcement-strip" class="announcement-strip hidden" role="status" aria-live="polite">
-      <span class="announcement-icon">📢 सूचना:</span>
+      <span class="announcement-icon" data-en="📢 Notice:">📢 सूचना:</span>
       <span id="announcement-text"></span>
     </div>
 
     <!-- Primary Tab Navigation -->
     <nav class="nav-tabs" aria-label="मुख्य विभाग">
-      <button type="button" id="tab-entry-btn" class="nav-tab active">उपासना नोंद</button>
-      <button type="button" id="tab-progress-btn" class="nav-tab">प्रगती अहवाल</button>
+      <button type="button" id="tab-entry-btn" class="nav-tab active" data-en="Upasana Entry">उपासना नोंद</button>
+      <button type="button" id="tab-progress-btn" class="nav-tab" data-en="Progress Report">प्रगती अहवाल</button>
     </nav>
 
     <main class="content">
@@ -2772,8 +2772,8 @@
         <div id="offline-queue-box" class="offline-queue-box hidden" role="status" aria-live="polite">
           <div id="offline-queue-text" class="offline-queue-text"></div>
           <div class="offline-queue-actions">
-            <button type="button" id="flush-queue-btn" class="btn btn-primary">अपूर्ण नोंदी पाठवा</button>
-            <button type="button" id="clear-queue-btn" class="btn btn-secondary">काढा</button>
+            <button type="button" id="flush-queue-btn" class="btn btn-primary" data-en="Send Pending Entries">अपूर्ण नोंदी पाठवा</button>
+            <button type="button" id="clear-queue-btn" class="btn btn-secondary" data-en="Clear">काढा</button>
           </div>
         </div>
 
@@ -2781,7 +2781,7 @@
         <section id="step-mobile">
           <div class="welcome-box">
             <div class="welcome-invocation">॥ श्री मात्रे नमः ॥</div>
-            <p class="welcome-text">
+            <p class="welcome-text" data-en="Welcome to Shri Chitkala Vimarshan Peetham. Please enter your registered mobile number to record your daily Parayan count.">
               श्री चित्कला विमर्शन पीठम् मध्ये आपले मनःपूर्वक स्वागत आहे. कृपया आपली दैनंदिन पारायण संख्या नोंदवण्यासाठी आपला नोंदणीकृत मोबाईल क्रमांक प्रविष्ट करा.
             </p>
           </div>
@@ -2790,25 +2790,26 @@
 
           <form id="mobile-form" novalidate>
             <div class="form-group">
-              <label class="field-label" for="mobile-input">आपला मोबाईल क्रमांक प्रविष्ट करा:</label>
+              <label class="field-label" for="mobile-input" data-en="Enter your registered mobile number:">आपला मोबाईल क्रमांक प्रविष्ट करा:</label>
               <input
                 type="tel"
                 id="mobile-input"
                 inputmode="numeric"
                 autocomplete="tel"
                 placeholder="उदा. 9876543210"
+                data-en-placeholder="e.g. 9876543210"
                 maxlength="15"
                 required
               />
-              <span class="helper-text">कृपया साधक यादीमध्ये नोंदवलेला आपला १० अंकी मोबाईल क्रमांक अचूक प्रविष्ट करा.</span>
+              <span class="helper-text" data-en="Please enter the exact 10-digit mobile number registered in the participants list.">कृपया साधक यादीमध्ये नोंदवलेला आपला १० अंकी मोबाईल क्रमांक अचूक प्रविष्ट करा.</span>
             </div>
 
-            <button type="submit" id="lookup-btn" class="btn btn-primary">पुढे जा</button>
+            <button type="submit" id="lookup-btn" class="btn btn-primary" data-en="Continue">पुढे जा</button>
             <div id="lookup-status" class="net-status hidden" role="status" aria-live="polite">
               <span class="spinner" aria-hidden="true"></span>
               <span id="lookup-status-text"></span>
             </div>
-            <button type="button" id="lookup-retry-btn" class="btn btn-gold hidden">पुन्हा प्रयत्न करा</button>
+            <button type="button" id="lookup-retry-btn" class="btn btn-gold hidden" data-en="Try Again">पुन्हा प्रयत्न करा</button>
           </form>
         </section>
 
@@ -2823,13 +2824,13 @@
             </div>
           </div>
           <div class="change-mobile-wrap">
-            <button type="button" id="change-mobile-btn" class="btn-link">क्रमांक बदला</button>
+            <button type="button" id="change-mobile-btn" class="btn-link" data-en="Change Mobile">क्रमांक बदला</button>
           </div>
 
-          <div id="entry-sync-note" class="entry-sync-note hidden" role="status" aria-live="polite">ताजी माहिती तपासून घेत आहे...</div>
+          <div id="entry-sync-note" class="entry-sync-note hidden" role="status" aria-live="polite" data-en="Syncing latest records...">ताजी माहिती तपासून घेत आहे...</div>
 
           <details id="history-drawer" class="history-drawer hidden">
-            <summary>माझ्या मागील नोंदी, मासिक सारांश व सलग दिवस पहा</summary>
+            <summary data-en="View My Recent Entries, Monthly Summary &amp; Streak">माझ्या मागील नोंदी, मासिक सारांश व सलग दिवस पहा</summary>
             <div id="history-content" class="history-content"></div>
           </details>
 
@@ -2838,82 +2839,82 @@
           <form id="entry-form" novalidate>
             <button type="button" id="fill-yesterday-btn" class="btn btn-gold hidden" style="margin-bottom:12px;"></button>
             <div class="form-group">
-              <label class="field-label" for="entry-date">पारायण दिनांक निवडा:</label>
+              <label class="field-label" for="entry-date" data-en="Select Parayan Date:">पारायण दिनांक निवडा:</label>
               <input type="date" id="entry-date" required />
-              <span class="helper-text">आजचा दिनांक आपोआप निवडला आहे; आवश्यक असल्यास आपण दुसरा दिनांक निवडू शकता.</span>
+              <span class="helper-text" data-en="Today's date is selected automatically; you can choose another date if needed.">आजचा दिनांक आपोआप निवडला आहे; आवश्यक असल्यास आपण दुसरा दिनांक निवडू शकता.</span>
             </div>
 
             <!-- Dynamic Sadhak Name Picker (shown only when 2+ sadhaks share the same mobile) -->
             <div id="sadhak-selector-box" class="sadhak-selector-box hidden">
-              <label class="field-label">कोणत्या साधकासाठी पारायण नोंद करायची आहे? (नाव निवडा):</label>
+              <label class="field-label" data-en="Which participant is this entry for? (Select Name):">कोणत्या साधकासाठी पारायण नोंद करायची आहे? (नाव निवडा):</label>
               <div id="sadhak-list" class="sadhak-list"></div>
-              <span class="helper-text">निवडलेल्या दिनांकासाठी ज्या साधकांची नोंद बाकी आहे, फक्त त्यांचीच नावे येथे दिसत आहेत.</span>
-              <button type="button" id="family-batch-toggle-btn" class="btn btn-gold family-batch-toggle hidden">कुटुंबातील सर्वांची नोंद एकाच वेळी करा</button>
+              <span class="helper-text" data-en="Only participants whose entry is pending for the selected date are listed here.">निवडलेल्या दिनांकासाठी ज्या साधकांची नोंद बाकी आहे, फक्त त्यांचीच नावे येथे दिसत आहेत.</span>
+              <button type="button" id="family-batch-toggle-btn" class="btn btn-gold family-batch-toggle hidden" data-en="Submit All Family Members Together">कुटुंबातील सर्वांची नोंद एकाच वेळी करा</button>
             </div>
 
             <div id="family-batch-box" class="family-batch-box hidden">
               <div class="family-batch-head">
-                <span class="family-batch-title">कुटुंब एकत्रित पारायण नोंद</span>
-                <button type="button" id="family-batch-cancel-btn" class="mini-btn">साधक यादीकडे परत जा</button>
+                <span class="family-batch-title" data-en="Family Batch Parayan Entry">कुटुंब एकत्रित पारायण नोंद</span>
+                <button type="button" id="family-batch-cancel-btn" class="mini-btn" data-en="Back to Participant List">साधक यादीकडे परत जा</button>
               </div>
               <div id="family-batch-list"></div>
-              <button type="button" id="family-batch-submit-btn" class="btn btn-primary" style="margin-bottom:0;">निवडलेल्या सर्वांच्या नोंदी जतन करा</button>
+              <button type="button" id="family-batch-submit-btn" class="btn btn-primary" style="margin-bottom:0;" data-en="Save All Selected Entries">निवडलेल्या सर्वांच्या नोंदी जतन करा</button>
             </div>
 
             <div id="practice-fields">
               <button type="button" id="repeat-last-btn" class="btn btn-gold hidden"></button>
               <div class="form-group">
-                <label class="field-label" for="ls-count">
+                <label class="field-label" for="ls-count" data-en="Shri Lalita Sahasranama Parayan Count (Optional)">
                   श्री ललिता सहस्त्रनाम स्तोत्र ची पारायण संख्या / Parayana Count of LS
                 </label>
                 <select id="ls-count">
-                  <option value="">-- ऐच्छिक : संख्या निवडा --</option>
+                  <option value="" data-en="-- Optional : Select Count --">-- ऐच्छिक : संख्या निवडा --</option>
                 </select>
-                <span class="helper-text">हा प्रश्न ऐच्छिक आहे; पारायण झाले नसल्यास 00 निवडा किंवा हा पर्याय रिकामा सोडू शकता.</span>
+                <span class="helper-text" data-en="Optional; choose 00 if not recited or leave it blank.">हा प्रश्न ऐच्छिक आहे; पारायण झाले नसल्यास 00 निवडा किंवा हा पर्याय रिकामा सोडू शकता.</span>
               </div>
 
               <div class="form-group">
-                <label class="field-label" for="durga-count">
+                <label class="field-label" for="durga-count" data-en="Shri Durga Saptashloki Parayan Count (Optional)">
                   श्री दुर्गा सप्तश्लोकी स्तोत्र ची पारायण संख्या / Parayana Count of Shri Durga Saptshloki stotra
                 </label>
                 <select id="durga-count">
-                  <option value="">-- ऐच्छिक : संख्या निवडा --</option>
+                  <option value="" data-en="-- Optional : Select Count --">-- ऐच्छिक : संख्या निवडा --</option>
                 </select>
-                <span class="helper-text">हा प्रश्न ऐच्छिक आहे; पारायण झाले नसल्यास 00 निवडा किंवा हा पर्याय रिकामा सोडू शकता.</span>
+                <span class="helper-text" data-en="Optional; choose 00 if not recited or leave it blank.">हा प्रश्न ऐच्छिक आहे; पारायण झाले नसल्यास 00 निवडा किंवा हा पर्याय रिकामा सोडू शकता.</span>
               </div>
 
               <div class="form-group">
-                <label class="field-label">आज आपण महामंत्राचे नामस्मरण केले का?</label>
+                <label class="field-label" data-en="Did you chant the Mahamantra today?">आज आपण महामंत्राचे नामस्मरण केले का?</label>
                 <div class="radio-group" id="mahamantra-group">
                   <label class="radio-option" for="mm-yes">
                     <input type="radio" id="mm-yes" name="mahamantra" value="Yes" />
-                    <span>होय (Yes)</span>
+                    <span data-en="Yes">होय (Yes)</span>
                   </label>
                   <label class="radio-option" for="mm-no">
                     <input type="radio" id="mm-no" name="mahamantra" value="No" />
-                    <span>नाही (No)</span>
+                    <span data-en="No">नाही (No)</span>
                   </label>
                 </div>
               </div>
 
-              <button type="submit" id="submit-btn" class="btn btn-primary">नोंद जतन करा</button>
+              <button type="submit" id="submit-btn" class="btn btn-primary" data-en="Save Entry">नोंद जतन करा</button>
               <div id="submit-status" class="net-status hidden" role="status" aria-live="polite">
                 <span class="spinner" aria-hidden="true"></span>
                 <span id="submit-status-text"></span>
               </div>
-              <button type="button" id="submit-retry-btn" class="btn btn-gold hidden">पुन्हा प्रयत्न करा</button>
-              <button type="button" id="save-offline-btn" class="btn btn-secondary hidden">तात्पुरती ऑफलाइन जतन करा</button>
+              <button type="button" id="submit-retry-btn" class="btn btn-gold hidden" data-en="Try Again">पुन्हा प्रयत्न करा</button>
+              <button type="button" id="save-offline-btn" class="btn btn-secondary hidden" data-en="Save Offline for Later">तात्पुरती ऑफलाइन जतन करा</button>
             </div>
           </form>
 
-          <button type="button" id="edit-today-btn" class="btn btn-edit-subtle hidden" style="margin-top:10px;margin-bottom:0;">✎ आजची नोंद सुधारा</button>
-          <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden" style="margin-top:10px;">सुधारणा रद्द करा</button>
+          <button type="button" id="edit-today-btn" class="btn btn-edit-subtle hidden" style="margin-top:10px;margin-bottom:0;" data-en="✎ Edit Today's Entry">✎ आजची नोंद सुधारा</button>
+          <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden" style="margin-top:10px;" data-en="Cancel Edit">सुधारणा रद्द करा</button>
         </section>
 
         <!-- STEP 3: Submission Confirmation -->
         <section id="step-success" class="hidden">
           <div id="success-alert" class="alert alert-success show" role="status">
-            <div class="success-line success-thanks">धन्यवाद,</div>
+            <div class="success-line success-thanks" data-en="Thank you,">धन्यवाद,</div>
             <div class="success-line success-name" id="success-name-line"></div>
             <div class="success-line success-msg" id="success-date-line"></div>
             <div class="success-line success-invocation">॥ श्री मात्रे नमः ॥</div>
@@ -2921,41 +2922,41 @@
 
           <div class="summary-card">
             <div class="summary-row">
-              <span class="summary-label">साधकाचे नाव</span>
+              <span class="summary-label" data-en="Participant Name">साधकाचे नाव</span>
               <span class="summary-value" id="sum-name"></span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">पारायण दिनांक</span>
+              <span class="summary-label" data-en="Parayan Date">पारायण दिनांक</span>
               <span class="summary-value" id="sum-date"></span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">श्री ललिता सहस्त्रनाम</span>
+              <span class="summary-label" data-en="Shri Lalita Sahasranama">श्री ललिता सहस्त्रनाम</span>
               <span class="summary-value" id="sum-ls"></span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">श्री दुर्गा सप्तश्लोकी</span>
+              <span class="summary-label" data-en="Shri Durga Saptashloki">श्री दुर्गा सप्तश्लोकी</span>
               <span class="summary-value" id="sum-durga"></span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">महामंत्र नामस्मरण</span>
+              <span class="summary-label" data-en="Mahamantra Chanting">महामंत्र नामस्मरण</span>
               <span class="summary-value" id="sum-mm"></span>
             </div>
             <div id="family-success-list" class="family-success-list hidden"></div>
           </div>
 
-          <button type="button" id="whatsapp-btn" class="btn btn-whatsapp">
+          <button type="button" id="whatsapp-btn" class="btn btn-whatsapp" data-en="Share on WhatsApp">
             WhatsApp वर पाठवा
           </button>
-          <button type="button" id="summary-img-btn" class="btn btn-gold">
+          <button type="button" id="summary-img-btn" class="btn btn-gold" data-en="Save Daily Card (PNG)">
             दैनिक कार्ड जतन करा (PNG)
           </button>
-          <button type="button" id="next-sadhak-btn" class="btn btn-gold hidden">
+          <button type="button" id="next-sadhak-btn" class="btn btn-gold hidden" data-en="Add Another Sadhak (Same Date)">
             याच दिनांकासाठी इतर साधकाची नोंद करा
           </button>
-          <button type="button" id="another-date-btn" class="btn btn-primary">
+          <button type="button" id="another-date-btn" class="btn btn-primary" data-en="Add Another Date">
             दुसऱ्या दिनांकाची नोंद करा
           </button>
-          <button type="button" id="another-user-btn" class="btn btn-secondary">
+          <button type="button" id="another-user-btn" class="btn btn-secondary" data-en="Use Another Mobile">
             नवीन मोबाईल क्रमांक वापरा
           </button>
         </section>
@@ -2964,15 +2965,15 @@
       <!-- ==================== TAB 2: PROGRESS DISPLAY ==================== -->
       <div id="view-progress" class="hidden">
         <div class="dash-header">
-          <div class="dash-title">सामुदायिक व वैयक्तिक उपासना प्रगती</div>
+          <div class="dash-title" data-en="Collective &amp; Personal Upasana Progress">सामुदायिक व वैयक्तिक उपासना प्रगती</div>
           <div class="dash-updated" id="dash-updated"></div>
         </div>
 
         <div id="sankalp-box" class="sankalp-box hidden">
-          <div class="sankalp-title">संकल्प प्रगती</div>
+          <div class="sankalp-title" data-en="Sankalpa Progress">संकल्प प्रगती</div>
           <div id="sankalp-ls-item" class="sankalp-item">
             <div class="sankalp-head">
-              <span>श्री ललिता सहस्त्रनाम संकल्प</span>
+              <span data-en="Shri Lalita Sahasranama Sankalpa">श्री ललिता सहस्त्रनाम संकल्प</span>
               <span id="sankalp-ls-text"></span>
             </div>
             <div class="sankalp-track"><div id="sankalp-ls-bar" class="sankalp-fill"></div></div>
@@ -2980,7 +2981,7 @@
           </div>
           <div id="sankalp-durga-item" class="sankalp-item">
             <div class="sankalp-head">
-              <span>श्री दुर्गा सप्तश्लोकी संकल्प</span>
+              <span data-en="Shri Durga Saptashloki Sankalpa">श्री दुर्गा सप्तश्लोकी संकल्प</span>
               <span id="sankalp-durga-text"></span>
             </div>
             <div class="sankalp-track"><div id="sankalp-durga-bar" class="sankalp-fill"></div></div>
@@ -2991,9 +2992,9 @@
         <div id="campaigns-box" class="sankalp-box hidden"></div>
 
         <div class="period-pills" role="group" aria-label="कालावधी निवडा">
-          <button type="button" class="period-btn active" data-period="all">एकूण</button>
-          <button type="button" class="period-btn" data-period="month">चालू महिना</button>
-          <button type="button" class="period-btn" data-period="today">आज</button>
+          <button type="button" class="period-btn active" data-period="all" data-en="All Time">एकूण</button>
+          <button type="button" class="period-btn" data-period="month" data-en="This Month">चालू महिना</button>
+          <button type="button" class="period-btn" data-period="today" data-en="Today">आज</button>
         </div>
 
         <div id="progress-alert" class="alert" role="alert"></div>
@@ -3001,26 +3002,26 @@
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-val" id="kpi-sadhaks">-</div>
-            <div class="kpi-label">सहभागी साधक</div>
+            <div class="kpi-label" data-en="Active Participants">सहभागी साधक</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val" id="kpi-ls">-</div>
-            <div class="kpi-label">श्री ललिता सहस्त्रनाम</div>
+            <div class="kpi-label" data-en="Shri Lalita Sahasranama">श्री ललिता सहस्त्रनाम</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val" id="kpi-durga">-</div>
-            <div class="kpi-label">श्री दुर्गा सप्तश्लोकी</div>
+            <div class="kpi-label" data-en="Shri Durga Saptashloki">श्री दुर्गा सप्तश्लोकी</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val" id="kpi-mm">-</div>
-            <div class="kpi-label">महामंत्र दिवस</div>
+            <div class="kpi-label" data-en="Mahamantra Days">महामंत्र दिवस</div>
           </div>
         </div>
 
         <div id="chart-card" class="chart-card hidden">
-          <div class="chart-title">गेल्या ७ दिवसांतील सामुदायिक पारायण</div>
+          <div class="chart-title" data-en="Collective Parayan (Last 7 Days)">गेल्या ७ दिवसांतील सामुदायिक पारायण</div>
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--maroon);"></span> एकूण पारायण</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--maroon);"></span> <span data-en="Total Parayan">एकूण पारायण</span></span>
           </div>
           <div id="chart-wrap" class="chart-wrap"></div>
         </div>
@@ -3030,26 +3031,27 @@
             type="text"
             id="progress-search"
             placeholder="साधकाचे नाव शोधा..."
+            data-en-placeholder="Search participant name..."
             aria-label="साधकाचे नाव शोधा"
           />
           <select id="progress-sort" aria-label="क्रमवारी निवडा">
-            <option value="count">जास्त पारायण प्रथम</option>
-            <option value="streak">सलग दिवस (Streak)</option>
-            <option value="name">नावाप्रमाणे (अ–ज्ञ)</option>
-            <option value="days">जास्त नोंद दिवस</option>
+            <option value="count" data-en="Highest Count">जास्त पारायण प्रथम</option>
+            <option value="streak" data-en="Highest Streak">सलग दिवस (Streak)</option>
+            <option value="name" data-en="Name (A–Z)">नावाप्रमाणे (अ–ज्ञ)</option>
+            <option value="days" data-en="Most Days">जास्त नोंद दिवस</option>
           </select>
-          <button type="button" id="progress-refresh-btn" class="btn-link">ताजी करा</button>
+          <button type="button" id="progress-refresh-btn" class="btn-link" data-en="Refresh">ताजी करा</button>
         </div>
 
         <div id="progress-loading" class="dash-status-box">
-          <div class="skeleton-stack" aria-label="प्रगती माहिती लोड होत आहे...">
+          <div class="skeleton-stack" aria-label="Loading...">
             <div class="skeleton-bar"></div>
             <div class="skeleton-bar sm"></div>
             <div class="skeleton-bar"></div>
           </div>
-          <div style="margin-top:10px;">प्रगती माहिती लोड होत आहे...</div>
+          <div style="margin-top:10px;" data-en="Loading progress data...">प्रगती माहिती लोड होत आहे...</div>
         </div>
-        <div id="progress-empty" class="dash-status-box hidden">
+        <div id="progress-empty" class="dash-status-box hidden" data-en="No Parayan entries available for the selected period yet.">
           निवडलेल्या कालावधीसाठी अद्याप कोणतीही पारायण नोंद उपलब्ध नाही.
         </div>
 
@@ -3057,12 +3059,12 @@
           <table class="progress-table">
             <thead>
               <tr>
-                <th>अ.क्र.</th>
-                <th class="col-name">साधकाचे नाव</th>
-                <th>ललिता सहस्त्रनाम</th>
-                <th>दुर्गा सप्तश्लोकी</th>
-                <th>महामंत्र (दिवस)</th>
-                <th>नोंद दिवस</th>
+                <th data-en="#">अ.क्र.</th>
+                <th class="col-name" data-en="Participant Name">साधकाचे नाव</th>
+                <th data-en="Lalita">ललिता सहस्त्रनाम</th>
+                <th data-en="Durga">दुर्गा सप्तश्लोकी</th>
+                <th data-en="Mahamantra (Days)">महामंत्र (दिवस)</th>
+                <th data-en="Days">नोंद दिवस</th>
               </tr>
             </thead>
             <tbody id="progress-tbody"></tbody>
@@ -3075,7 +3077,7 @@
     </main>
 
     <footer class="footer">
-      <div>श्री राजलक्ष्मी एंटरप्रायझेस, श्री चित्कला विमर्शन पीठम्, वाशीम – <span id="secret-admin-trigger" class="secret-admin-trigger">पिनकोड : ४४४५०५</span></div>
+      <div><span data-en="Shri Rajlaxmi Enterprises, Shri Chitkala Vimarshan Peetham, Washim – ">श्री राजलक्ष्मी एंटरप्रायझेस, श्री चित्कला विमर्शन पीठम्, वाशीम – </span><span id="secret-admin-trigger" class="secret-admin-trigger" data-en="Pincode: 444505">पिनकोड : ४४४५०५</span></div>
     </footer>
   </div>
 
@@ -3083,14 +3085,14 @@
   <div id="cert-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="अभिनंदन पत्र">
     <div class="modal-card cert-modal-card">
       <div class="modal-header no-print">
-        <div class="modal-title">अभिनंदन पत्र</div>
-        <button type="button" id="close-cert-btn" class="modal-close" aria-label="बंद करा">&times;</button>
+        <div class="modal-title" data-en="Appreciation Certificate">अभिनंदन पत्र</div>
+        <button type="button" id="close-cert-btn" class="modal-close" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <div id="cert-print-area" class="cert-print-area"></div>
         <div class="cert-actions no-print">
-          <button type="button" id="cert-print-btn" class="btn btn-primary">प्रिंट / PDF जतन करा</button>
-          <button type="button" id="cert-img-btn" class="btn btn-gold">चित्र जतन करा (PNG)</button>
+          <button type="button" id="cert-print-btn" class="btn btn-primary" data-en="Print / Save PDF">प्रिंट / PDF जतन करा</button>
+          <button type="button" id="cert-img-btn" class="btn btn-gold" data-en="Save Image (PNG)">चित्र जतन करा (PNG)</button>
         </div>
       </div>
     </div>
@@ -4154,7 +4156,10 @@
           repeatLastBtn.classList.add('hidden');
           return;
         }
-        repeatLastBtn.textContent = 'मागील पारायण संख्या भरा (' + prior.dateDisplay + ')';
+        repeatLastBtn.textContent = t(
+          'मागील पारायण संख्या भरा (' + prior.dateDisplay + ')',
+          'Fill Previous Counts (' + prior.dateDisplay + ')'
+        );
         repeatLastBtn.classList.remove('hidden');
       }
 
@@ -4200,6 +4205,10 @@
         return filtered.length;
       }
 
+      function t(mr, en) {
+        return state.lang === 'en' ? en : mr;
+      }
+
       function renderPendingQueueBanner() {
         if (!offlineQueueBox) return;
         const list = loadPendingQueue();
@@ -4208,8 +4217,10 @@
           offlineQueueText.textContent = '';
           return;
         }
-        offlineQueueText.textContent =
-          'इंटरनेट नसल्याने ' + list.length + ' उपासना नोंद ऑफलाइन जतन केलेली आहे. इंटरनेट सुरू झाल्यावर पाठवा.';
+        offlineQueueText.textContent = t(
+          'इंटरनेट नसल्याने ' + list.length + ' उपासना नोंद ऑफलाइन जतन केलेली आहे. इंटरनेट सुरू झाल्यावर पाठवा.',
+          list.length + ' entry(s) saved offline while disconnected. Send them when back online.'
+        );
         offlineQueueBox.classList.remove('hidden');
       }
 
@@ -4383,7 +4394,7 @@
         if (!greetingStreak) return;
         const n = Number(streak || 0);
         if (n > 0) {
-          greetingStreak.textContent = '🔥 सलग ' + n + ' दिवस';
+          greetingStreak.textContent = t('🔥 सलग ' + n + ' दिवस', '🔥 ' + n + '-day streak');
           greetingStreak.classList.remove('hidden');
         } else {
           greetingStreak.textContent = '';
@@ -4412,10 +4423,10 @@
 
         const kpis = document.createElement('div');
         kpis.className = 'history-kpis';
-        addHistoryKpi(kpis, String(h.currentStreak || 0), 'सलग दिवस (Streak)');
-        addHistoryKpi(kpis, String(h.totalLs || 0), 'एकूण ललिता सहस्त्रनाम');
-        addHistoryKpi(kpis, String(h.totalDurga || 0), 'एकूण दुर्गा सप्तश्लोकी');
-        addHistoryKpi(kpis, String(h.totalMahamantraYes || 0), 'महामंत्र दिवस');
+        addHistoryKpi(kpis, String(h.currentStreak || 0), t('सलग दिवस (Streak)', 'Current Streak'));
+        addHistoryKpi(kpis, String(h.totalLs || 0), t('एकूण ललिता सहस्त्रनाम', 'Total Lalita'));
+        addHistoryKpi(kpis, String(h.totalDurga || 0), t('एकूण दुर्गा सप्तश्लोकी', 'Total Durga'));
+        addHistoryKpi(kpis, String(h.totalMahamantraYes || 0), t('महामंत्र दिवस', 'Mahamantra Days'));
         historyContent.appendChild(kpis);
 
         const ms = h.monthStats;
@@ -4429,28 +4440,33 @@
               }
             }
           }
-          dispName = dispName || 'साधक';
+          dispName = dispName || t('साधक', 'Participant');
 
           const mBox = document.createElement('div');
           mBox.className = 'history-month-box';
           const mTitle = document.createElement('div');
           mTitle.className = 'history-month-title';
-          mTitle.textContent = 'चालू महिना सारांश (' + ms.monthLabel + ')';
+          mTitle.textContent = t('चालू महिना सारांश (' + ms.monthLabel + ')', 'This Month Summary (' + ms.monthLabel + ')');
           const mStats = document.createElement('div');
           mStats.className = 'history-month-stats';
-          mStats.textContent =
-            'ललिता: ' + String(ms.lsTotal || 0) +
+        mStats.textContent = t(
+          'ललिता: ' + String(ms.lsTotal || 0) +
             ' · दुर्गा: ' + String(ms.durgaTotal || 0) +
             ' · महामंत्र: ' + String(ms.mahamantraYes || 0) +
-            ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)';
+            ' दिवस (' + String(ms.daysCount || 0) + ' नोंदी)',
+          'Lalita: ' + String(ms.lsTotal || 0) +
+            ' · Durga: ' + String(ms.durgaTotal || 0) +
+            ' · Mahamantra: ' + String(ms.mahamantraYes || 0) +
+            ' day(s) (' + String(ms.daysCount || 0) + ' entries)'
+        );
 
-          const mActions = document.createElement('div');
-          mActions.className = 'history-month-actions';
-          const mWaBtn = document.createElement('button');
-          mWaBtn.type = 'button';
-          mWaBtn.id = 'history-month-wa-btn';
-          mWaBtn.className = 'btn btn-whatsapp';
-          mWaBtn.textContent = 'मासिक WhatsApp पाठवा';
+        const mActions = document.createElement('div');
+        mActions.className = 'history-month-actions';
+        const mWaBtn = document.createElement('button');
+        mWaBtn.type = 'button';
+        mWaBtn.id = 'history-month-wa-btn';
+        mWaBtn.className = 'btn btn-whatsapp';
+        mWaBtn.textContent = t('मासिक WhatsApp पाठवा', 'Share Month (WhatsApp)');
           mWaBtn.addEventListener('click', function () {
             const msg = [
               '॥ श्री मात्रे नमः ॥',
@@ -4471,7 +4487,7 @@
           mPngBtn.type = 'button';
           mPngBtn.id = 'history-month-png-btn';
           mPngBtn.className = 'btn btn-gold';
-          mPngBtn.textContent = 'मासिक कार्ड जतन करा (PNG)';
+          mPngBtn.textContent = t('मासिक कार्ड जतन करा (PNG)', 'Save Month Card (PNG)');
           mPngBtn.addEventListener('click', function () {
             const canvas = renderPeethamCardCanvas({
               heading: 'मासिक उपासना सारांश (' + ms.monthLabel + ')',
@@ -4504,10 +4520,10 @@
         const habitHead = document.createElement('div');
         habitHead.className = 'habit-head';
         const habitTitle = document.createElement('span');
-        habitTitle.textContent = 'गेले ३० दिवस';
+        habitTitle.textContent = t('गेले ३० दिवस', 'Last 30 Days');
         const habitBest = document.createElement('span');
         habitBest.className = 'habit-best';
-        habitBest.textContent = 'सर्वोत्तम सलग दिवस: ' + String(h.bestStreak || h.currentStreak || 0);
+        habitBest.textContent = t('सर्वोत्तम सलग दिवस: ', 'Best Streak: ') + String(h.bestStreak || h.currentStreak || 0);
         habitHead.appendChild(habitTitle);
         habitHead.appendChild(habitBest);
         habitBox.appendChild(habitHead);
@@ -4519,7 +4535,7 @@
           const cell = document.createElement('div');
           cell.className = 'habit-cell' + (doneSet[iso] ? ' done' : '') + (offset === 0 ? ' today' : '');
           cell.textContent = iso.slice(8);
-          cell.title = formatDisplayDate(iso) + (doneSet[iso] ? ': नोंद झाली' : ': नोंद नाही');
+          cell.title = formatDisplayDate(iso) + (doneSet[iso] ? t(': नोंद झाली', ': Done') : t(': नोंद नाही', ': No entry'));
           habitGrid.appendChild(cell);
         }
         habitBox.appendChild(habitGrid);
@@ -4527,9 +4543,9 @@
         const habitLegend = document.createElement('div');
         habitLegend.className = 'habit-legend';
         [
-          { cls: 'done', lbl: 'पूर्ण' },
-          { cls: 'today', lbl: 'आज' },
-          { cls: 'empty', lbl: 'नोंद नाही' }
+          { cls: 'done', lbl: t('पूर्ण', 'Done') },
+          { cls: 'today', lbl: t('आज', 'Today') },
+          { cls: 'empty', lbl: t('नोंद नाही', 'Missed') }
         ].forEach(function (lg) {
           const item = document.createElement('span');
           item.className = 'legend-item';
@@ -4552,9 +4568,9 @@
           table.className = 'history-table';
           const thead = document.createElement('thead');
           const headRow = document.createElement('tr');
-          ['दिनांक', 'ललिता', 'दुर्गा', 'महामंत्र'].forEach(function (t) {
+          (state.lang === 'en' ? ['Date', 'Lalita', 'Durga', 'Mahamantra'] : ['दिनांक', 'ललिता', 'दुर्गा', 'महामंत्र']).forEach(function (tHdr) {
             const th = document.createElement('th');
-            th.textContent = t;
+            th.textContent = tHdr;
             headRow.appendChild(th);
           });
           thead.appendChild(headRow);
@@ -4567,7 +4583,7 @@
               en.dateDisplay,
               formatSummaryCount(en.lsCount),
               formatSummaryCount(en.durgaCount),
-              en.mahamantra === 'Yes' ? 'होय' : 'नाही'
+              en.mahamantra === 'Yes' ? t('होय', 'Yes') : t('नाही', 'No')
             ];
             cells.forEach(function (text) {
               const td = document.createElement('td');
@@ -4781,12 +4797,12 @@
 
           callServer(
             'submitFamilyEntries',
-            [{ mobile: state.mobile, entryDate: entryDate, entries: selectedEntries }],
+            [{ mobile: state.mobile, entryDate: entryDate, entries: selectedEntries, lang: state.lang }],
             function (res) {
               familyBatchSubmitBtn.disabled = false;
-              familyBatchSubmitBtn.textContent = 'निवडलेल्या सर्वांच्या नोंदी जतन करा';
+              familyBatchSubmitBtn.textContent = t('निवडलेल्या सर्वांच्या नोंदी जतन करा', 'Save All Selected Entries');
               if (!res || !res.success || !res.summaries || !res.summaries.length) {
-                showAlert(entryAlert, (res && res.message) || 'कुटुंब नोंदी जतन करताना अडचण आली.', (res && res.duplicate) ? 'warn' : 'error');
+                showAlert(entryAlert, (res && res.message) || t('कुटुंब नोंदी जतन करताना अडचण आली.', 'Could not save family entries.'), (res && res.duplicate) ? 'warn' : 'error');
                 return;
               }
               exitFamilyBatchMode();
@@ -4882,8 +4898,8 @@
         if (!isMulti) {
           sadhakSelectorBox.classList.add('hidden');
           const p = state.participants[0];
-          greetingTitle.textContent = 'नमस्कार, ' + p.name + ' जी!';
-          greetingSubtitle.textContent = 'आपले स्वागत आहे.';
+          greetingTitle.textContent = t('नमस्कार, ' + p.name + ' जी!', 'Welcome, ' + p.name + '!');
+          greetingSubtitle.textContent = t('आपले स्वागत आहे.', 'Glad to have you back.');
 
           if (available.length === 0) {
             practiceFieldsEl.classList.add('hidden');
@@ -4895,14 +4911,20 @@
               state.selectedNormName = p.normName;
               showAlert(
                 entryAlert,
-                'आजची (' + formatDisplayDate(isoDate) + ') नोंद यापूर्वीच केली आहे. आपण ती सुधारू शकता.',
+                t(
+                  'आजची (' + formatDisplayDate(isoDate) + ') नोंद यापूर्वीच केली आहे. आपण ती सुधारू शकता.',
+                  "Today's (" + formatDisplayDate(isoDate) + ") entry is already saved. You can edit it."
+                ),
                 'warn'
               );
             } else {
               editTodayBtn.classList.add('hidden');
               showAlert(
                 entryAlert,
-                'या दिनांकासाठी (' + formatDisplayDate(isoDate) + ') आपली पारायण संख्या यापूर्वीच नोंदवली गेली आहे. कृपया दुसरा दिनांक निवडा.',
+                t(
+                  'या दिनांकासाठी (' + formatDisplayDate(isoDate) + ') आपली पारायण संख्या यापूर्वीच नोंदवली गेली आहे. कृपया दुसरा दिनांक निवडा.',
+                  'An entry for ' + formatDisplayDate(isoDate) + ' is already saved. Please select another date.'
+                ),
                 'warn'
               );
             }
@@ -4921,8 +4943,11 @@
           return;
         }
 
-        greetingTitle.textContent = 'नमस्कार! आपले स्वागत आहे.';
-        greetingSubtitle.textContent = 'या मोबाईल क्रमांकावर ' + state.participants.length + ' साधक नोंदणीकृत आहेत.';
+        greetingTitle.textContent = t('नमस्कार! आपले स्वागत आहे.', 'Welcome!');
+        greetingSubtitle.textContent = t(
+          'या मोबाईल क्रमांकावर ' + state.participants.length + ' साधक नोंदणीकृत आहेत.',
+          state.participants.length + ' participant(s) are registered on this mobile number.'
+        );
 
         if (available.length === 0) {
           practiceFieldsEl.classList.add('hidden');
@@ -5058,7 +5083,7 @@
         safeSet(MOBILE_STORAGE_KEY, state.mobile);
         if (!fromCache) saveLookupCache(res);
 
-        greetingMobile.textContent = 'मोबाईल क्रमांक: ' + state.mobile;
+        greetingMobile.textContent = t('मोबाईल क्रमांक: ' + state.mobile, 'Mobile: ' + state.mobile);
         applyDateLimits();
         if (hadDraft) {
           renderHistory();
@@ -5113,12 +5138,12 @@
 
         callServer(
           'lookupParticipant',
-          [normalized],
+          [normalized, state.lang],
           function (res) {
             clearLookupStatus();
             if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
-            lookupBtn.textContent = 'पुढे जा';
+            lookupBtn.textContent = t('पुढे जा', 'Continue');
             if (!res || !res.success || !res.participants || !res.participants.length) {
               if (warmUsed) {
                 safeRemove(LOOKUP_CACHE_KEY);
@@ -5127,7 +5152,7 @@
               }
               showAlert(
                 mobileAlert,
-                (res && res.message) || 'क्षमा असावी, मोबाईल क्रमांक आढळला नाही. कृपया पुन्हा प्रयत्न करा.',
+                (res && res.message) || t('क्षमा असावी, मोबाईल क्रमांक आढळला नाही. कृपया पुन्हा प्रयत्न करा.', 'Sorry, mobile number not found. Please try again.'),
                 'error'
               );
               lookupRetryBtn.classList.remove('hidden');
@@ -5140,14 +5165,14 @@
             clearLookupStatus();
             if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
-            lookupBtn.textContent = 'पुढे जा';
+            lookupBtn.textContent = t('पुढे जा', 'Continue');
             if (warmUsed) {
-              showAlert(entryAlert, 'सर्व्हरशी संपर्क होऊ शकला नाही; जतन केलेली माहिती दिसत आहे.', 'warn');
+              showAlert(entryAlert, t('सर्व्हरशी संपर्क होऊ शकला नाही; जतन केलेली माहिती दिसत आहे.', 'Could not reach server; showing cached details.'), 'warn');
               return;
             }
             showAlert(
               mobileAlert,
-              'सर्व्हरशी संपर्क साधताना अडचण आली. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.',
+              t('सर्व्हरशी संपर्क साधताना अडचण आली. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.', 'Could not connect to server. Please check internet and try again.'),
               'error'
             );
             lookupRetryBtn.classList.remove('hidden');
@@ -5165,7 +5190,7 @@
 
         const normalized = normalizeMobileClient(mobileInput.value);
         if (!/^\d{10,15}$/.test(normalized)) {
-          showAlert(mobileAlert, 'कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा.', 'error');
+          showAlert(mobileAlert, t('कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा.', 'Please enter a valid 10-digit mobile number.'), 'error');
           mobileInput.focus();
           return;
         }
@@ -5177,7 +5202,7 @@
         if (!state.mobile) return;
         callServer(
           'lookupParticipant',
-          [state.mobile],
+          [state.mobile, state.lang],
           function (res) {
             if (!res || !res.success) return;
             applyLookupResponseToState(res);
@@ -5273,7 +5298,8 @@
           lsCount: lsPayload,
           durgaCount: durgaPayload,
           mahamantra: mahamantra,
-          allowTodayUpdate: wasEdit
+          allowTodayUpdate: wasEdit,
+          lang: state.lang
         };
         state.lastPendingPayload = submissionPayload;
 
@@ -5656,7 +5682,7 @@
         campaignsBox.classList.remove('hidden');
         const heading = document.createElement('div');
         heading.className = 'sankalp-title';
-        heading.textContent = 'विशेष संकल्प / उत्सव प्रगती';
+        heading.textContent = t('विशेष संकल्प / उत्सव प्रगती', 'Special Sankalpa / Festival Campaigns');
         campaignsBox.appendChild(heading);
 
         list.forEach(function (c) {
@@ -5671,7 +5697,9 @@
           const badge = document.createElement('span');
           const st = c.status === 'active' || c.status === 'upcoming' ? c.status : 'completed';
           badge.className = 'campaign-badge ' + st;
-          badge.textContent = st === 'active' ? 'सुरू आहे' : (st === 'upcoming' ? 'आगामी' : 'पूर्ण');
+          badge.textContent = st === 'active'
+            ? t('सुरू आहे', 'Active')
+            : (st === 'upcoming' ? t('आगामी', 'Upcoming') : t('पूर्ण', 'Completed'));
           head.appendChild(titleEl);
           head.appendChild(badge);
           card.appendChild(head);
@@ -5680,7 +5708,8 @@
           meta.className = 'campaign-meta';
           meta.textContent =
             (c.startDisplay || c.startDate || '') + ' – ' + (c.endDisplay || c.endDate || '') +
-            ' · सहभागी साधक: ' + String(c.sadhaks || 0) + ' · नोंदी: ' + String(c.entries || 0);
+            t(' · सहभागी साधक: ', ' · Participants: ') + String(c.sadhaks || 0) +
+            t(' · नोंदी: ', ' · Entries: ') + String(c.entries || 0);
           card.appendChild(meta);
 
           function addCampMetric(label, current, target) {
@@ -5715,8 +5744,8 @@
             card.appendChild(row);
           }
 
-          addCampMetric('श्री ललिता सहस्त्रनाम', c.lsTotal, c.lsTarget);
-          addCampMetric('श्री दुर्गा सप्तश्लोकी', c.durgaTotal, c.durgaTarget);
+          addCampMetric(t('श्री ललिता सहस्त्रनाम', 'Shri Lalita Sahasranama'), c.lsTotal, c.lsTarget);
+          addCampMetric(t('श्री दुर्गा सप्तश्लोकी', 'Shri Durga Saptashloki'), c.durgaTotal, c.durgaTarget);
 
           const urlCheck = sanitizeClientUrl(c.url);
           if (c.url && urlCheck.ok && urlCheck.url) {
@@ -5725,7 +5754,7 @@
             a.href = urlCheck.url;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
-            a.textContent = 'अधिक माहिती / लिंक उघडा ↗';
+            a.textContent = t('अधिक माहिती / लिंक उघडा ↗', 'More Info / Open Link ↗');
             card.appendChild(a);
           }
 
@@ -5763,11 +5792,17 @@
         if (paceEl) {
           if (avgPerDay !== undefined && avgPerDay !== null) {
             if (current >= target) {
-              paceEl.textContent = 'संकल्प पूर्ण! (७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस)';
+              paceEl.textContent = t(
+                'संकल्प पूर्ण! (७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस)',
+                'Sankalpa Completed! (7d avg: ' + avgPerDay + ' / day)'
+              );
             } else if (etaDays !== undefined && etaDays !== null) {
-              paceEl.textContent = '७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस · अंदाजे ' + etaDays + ' दिवसांत पूर्ण';
+              paceEl.textContent = t(
+                '७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस · अंदाजे ' + etaDays + ' दिवसांत पूर्ण',
+                '7d avg: ' + avgPerDay + ' / day · Est. ~' + etaDays + ' days left'
+              );
             } else {
-              paceEl.textContent = '७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस';
+              paceEl.textContent = t('७ दिवसांची सरासरी: ' + avgPerDay + ' / दिवस', '7d avg: ' + avgPerDay + ' / day');
             }
             paceEl.classList.remove('hidden');
           } else {
@@ -5866,7 +5901,7 @@
 
         callServer(
           'getProgressData',
-          [state.progressPeriod],
+          [state.progressPeriod, state.lang],
           function (res) {
             progressLoading.classList.add('hidden');
             progressRefreshBtn.disabled = false;
@@ -5874,7 +5909,7 @@
             if (!res || !res.success) {
               showAlert(
                 progressAlert,
-                (res && res.message) || 'प्रगती अहवाल लोड करताना अडचण आली.',
+                (res && res.message) || t('प्रगती अहवाल लोड करताना अडचण आली.', 'Could not load progress report.'),
                 'error'
               );
               return;
@@ -5882,7 +5917,10 @@
 
             state.progressLoaded = true;
             state.progressItems = res.items || [];
-            dashUpdated.textContent = res.updatedAt ? 'अद्ययावत: ' + res.updatedAt : '';
+            state.lastProgressSankalp = res.sankalp || null;
+            state.lastProgressCampaigns = res.campaigns || [];
+            state.lastProgressUpdatedAt = res.updatedAt || '';
+            dashUpdated.textContent = res.updatedAt ? t('अद्ययावत: ' + res.updatedAt, 'Updated: ' + res.updatedAt) : '';
 
             kpiSadhaks.textContent = String(res.totals.sadhaks);
             kpiLs.textContent = String(res.totals.lsTotal);
@@ -6062,8 +6100,8 @@
         if (!filtered.length) {
           progressTableWrap.classList.add('hidden');
           progressEmpty.textContent = query
-            ? 'तुमच्या शोधाशी जुळणारे कोणतेही साधकाचे नाव आढळले नाही.'
-            : 'निवडलेल्या कालावधीसाठी अद्याप कोणतीही पारायण नोंद उपलब्ध नाही.';
+            ? t('तुमच्या शोधाशी जुळणारे कोणतेही साधकाचे नाव आढळले नाही.', 'No matching participant found for your search.')
+            : t('निवडलेल्या कालावधीसाठी अद्याप कोणतीही पारायण नोंद उपलब्ध नाही.', 'No Parayan entries available for the selected period yet.');
           progressEmpty.classList.remove('hidden');
           return;
         }
@@ -8711,78 +8749,61 @@
         }
       }
 
-      const mrTextSnap = {};
-      const I18N_EN = {
-        'app-tagline': 'Daily Upasana Parayan Entry',
-        'tab-entry-btn': 'Upasana Entry',
-        'tab-progress-btn': 'Progress Report',
-        'lookup-btn': 'Continue',
-        'change-mobile-btn': 'Change Mobile',
-        'submit-btn': 'Save Entry',
-        'edit-today-btn': "✎ Edit Today's Entry",
-        'cancel-edit-btn': 'Cancel Edit',
-        'whatsapp-btn': 'Share on WhatsApp',
-        'summary-img-btn': 'Save Daily Card (PNG)',
-        'next-sadhak-btn': 'Add Another Sadhak (Same Date)',
-        'another-date-btn': 'Add Another Date',
-        'another-user-btn': 'Use Another Mobile',
-        'progress-refresh-btn': 'Refresh',
-        'entry-sync-note': 'Syncing latest records...'
-      };
-      const I18N_EN_PLACEHOLDERS = {
-        'mobile-input': 'e.g. 9876543210',
-        'progress-search': 'Search participant name...'
-      };
-      const I18N_EN_LABELS = {
-        'mobile-input': 'Enter your registered mobile number:',
-        'entry-date': 'Select Parayan Date:',
-        'ls-count': 'Shri Lalita Sahasranama Parayan Count (Optional)',
-        'durga-count': 'Shri Durga Saptashloki Parayan Count (Optional)'
-      };
-      const I18N_EN_PERIODS = { all: 'All Time', month: 'This Month', today: 'Today' };
-      const I18N_EN_SORTS = { count: 'Highest Count', streak: 'Highest Streak', name: 'Name (A–Z)', days: 'Most Days' };
-
       function applyLanguage(lang) {
         const isEn = lang === 'en';
         state.lang = isEn ? 'en' : 'mr';
         if (document.documentElement) document.documentElement.lang = state.lang;
-        Object.keys(I18N_EN).forEach(function (id) {
-          const el = $(id);
-          if (!el) return;
-          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, id)) mrTextSnap[id] = el.textContent;
-          el.textContent = isEn ? I18N_EN[id] : mrTextSnap[id];
-        });
-        Object.keys(I18N_EN_PLACEHOLDERS).forEach(function (id) {
-          const el = $(id);
-          if (!el) return;
-          const k = 'ph:' + id;
-          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = el.placeholder || '';
-          el.placeholder = isEn ? I18N_EN_PLACEHOLDERS[id] : mrTextSnap[k];
-        });
-        Object.keys(I18N_EN_LABELS).forEach(function (forId) {
-          const el = document.querySelector ? document.querySelector('label[for="' + forId + '"]') : null;
-          if (!el) return;
-          const k = 'lbl:' + forId;
-          if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = el.textContent;
-          el.textContent = isEn ? I18N_EN_LABELS[forId] : mrTextSnap[k];
-        });
-        if (periodBtns && periodBtns.forEach) {
-          periodBtns.forEach(function (btn) {
-            const p = btn.dataset && btn.dataset.period;
-            if (!p || !I18N_EN_PERIODS[p]) return;
-            const k = 'per:' + p;
-            if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = btn.textContent;
-            btn.textContent = isEn ? I18N_EN_PERIODS[p] : mrTextSnap[k];
+
+        if (document.querySelectorAll) {
+          document.querySelectorAll('[data-en]').forEach(function (el) {
+            const enVal = el.getAttribute ? el.getAttribute('data-en') : '';
+            if (!enVal) return;
+            if (!el.dataset) el.dataset = {};
+            if (el.dataset.mr === undefined) el.dataset.mr = el.textContent;
+            el.textContent = isEn ? enVal : el.dataset.mr;
+          });
+          document.querySelectorAll('[data-en-placeholder]').forEach(function (el) {
+            const enPh = el.getAttribute ? el.getAttribute('data-en-placeholder') : '';
+            if (!enPh) return;
+            if (!el.dataset) el.dataset = {};
+            if (el.dataset.mrPlaceholder === undefined) el.dataset.mrPlaceholder = el.placeholder || '';
+            el.placeholder = isEn ? enPh : el.dataset.mrPlaceholder;
           });
         }
-        if (progressSort && progressSort.options) {
-          for (let i = 0; i < progressSort.options.length; i++) {
-            const opt = progressSort.options[i];
-            if (!I18N_EN_SORTS[opt.value]) continue;
-            const k = 'sort:' + opt.value;
-            if (!Object.prototype.hasOwnProperty.call(mrTextSnap, k)) mrTextSnap[k] = opt.textContent;
-            opt.textContent = isEn ? I18N_EN_SORTS[opt.value] : mrTextSnap[k];
-          }
+
+        // Also update core IDs directly so Node DOM mocks without full CSS selector indexing stay in sync
+        const directText = {
+          'app-tagline': ['दैनंदिन उपासना पारायण नोंद', 'Daily Upasana Parayan Entry'],
+          'tab-entry-btn': ['उपासना नोंद', 'Upasana Entry'],
+          'tab-progress-btn': ['प्रगती अहवाल', 'Progress Report'],
+          'lookup-btn': ['पुढे जा', 'Continue'],
+          'change-mobile-btn': ['क्रमांक बदला', 'Change Mobile'],
+          'submit-btn': ['नोंद जतन करा', 'Save Entry'],
+          'edit-today-btn': ['✎ आजची नोंद सुधारा', "✎ Edit Today's Entry"],
+          'cancel-edit-btn': ['सुधारणा रद्द करा', 'Cancel Edit'],
+          'whatsapp-btn': ['WhatsApp वर पाठवा', 'Share on WhatsApp'],
+          'summary-img-btn': ['दैनिक कार्ड जतन करा (PNG)', 'Save Daily Card (PNG)'],
+          'next-sadhak-btn': ['याच दिनांकासाठी इतर साधकाची नोंद करा', 'Add Another Sadhak (Same Date)'],
+          'another-date-btn': ['दुसऱ्या दिनांकाची नोंद करा', 'Add Another Date'],
+          'another-user-btn': ['नवीन मोबाईल क्रमांक वापरा', 'Use Another Mobile'],
+          'progress-refresh-btn': ['ताजी करा', 'Refresh'],
+          'entry-sync-note': ['ताजी माहिती तपासून घेत आहे...', 'Syncing latest records...'],
+          'family-batch-toggle-btn': ['कुटुंबातील सर्वांची नोंद एकाच वेळी करा', 'Submit All Family Members Together'],
+          'family-batch-cancel-btn': ['साधक यादीकडे परत जा', 'Back to Participant List'],
+          'family-batch-submit-btn': ['निवडलेल्या सर्वांच्या नोंदी जतन करा', 'Save All Selected Entries']
+        };
+        Object.keys(directText).forEach(function (id) {
+          const el = $(id);
+          if (!el) return;
+          el.textContent = isEn ? directText[id][1] : directText[id][0];
+        });
+        if (mobileInput) mobileInput.placeholder = isEn ? 'e.g. 9876543210' : 'उदा. 9876543210';
+        if (progressSearch) progressSearch.placeholder = isEn ? 'Search participant name...' : 'साधकाचे नाव शोधा...';
+        if (lsSelect && lsSelect.options && lsSelect.options[0]) {
+          lsSelect.options[0].textContent = isEn ? '-- Optional : Select Count --' : '-- ऐच्छिक : संख्या निवडा --';
+        }
+        if (durgaSelect && durgaSelect.options && durgaSelect.options[0]) {
+          durgaSelect.options[0].textContent = isEn ? '-- Optional : Select Count --' : '-- ऐच्छिक : संख्या निवडा --';
         }
         if (langToggle) {
           langToggle.setAttribute('aria-pressed', isEn ? 'true' : 'false');
@@ -8790,6 +8811,20 @@
         }
         applyFontSize(document.body && document.body.classList && document.body.classList.contains('large-text'));
         updateFillYesterdayButton();
+        updateRepeatLastButton();
+        renderPendingQueueBanner();
+        if (state.mobile) {
+          greetingMobile.textContent = t('मोबाईल क्रमांक: ' + state.mobile, 'Mobile: ' + state.mobile);
+          renderHistory();
+        }
+        if (state.progressLoaded) {
+          dashUpdated.textContent = state.lastProgressUpdatedAt
+            ? t('अद्ययावत: ' + state.lastProgressUpdatedAt, 'Updated: ' + state.lastProgressUpdatedAt)
+            : '';
+          renderSankalp(state.lastProgressSankalp);
+          renderCampaigns(state.lastProgressCampaigns || []);
+          renderProgressTable();
+        }
       }
 
       if (fontSizeToggle) {
