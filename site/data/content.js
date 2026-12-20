@@ -130,23 +130,70 @@ window.CVP_SITE_CONTENT = {
     }
   ],
 
-  // Editable Resources (PDFs, audio chants, useful links)
+  // Editable Guru Parampara page (replace placeholders with your exact lineage details & photos)
+  guruParampara: {
+    introMr: 'श्री विद्या उपासना परंपरेत गुरुकृपेचे अनन्यसाधारण महत्त्व आहे. गुरुंपासून प्राप्त झालेल्या मंत्र, ज्ञान आणि संस्कारांनीच साधकाचा आध्यात्मिक प्रवास प्रकाशमान होतो. येथे तुमच्या पीठम् ची पावन गुरु परंपरा `site/data/content.js` मधून अद्ययावत करता येईल.',
+    introEn: 'In the Shri Vidya tradition, the grace of the Guru is the foundation of all sadhana. Update your Peetham\'s sacred lineage names, periods, descriptions, and photos anytime inside `site/data/content.js`.',
+    lineage: [
+      {
+        order: '1',
+        nameMr: 'आदि गुरु (येथे नाव जोडा)',
+        nameEn: 'Adi Guru (Add Name)',
+        periodMr: 'परंपरा / काळ (ऐच्छिक)',
+        periodEn: 'Lineage / Period (Optional)',
+        descMr: 'गुरुजींचे कार्य, साधना व पीठम् मधील योगदान येथे संक्षिप्तपणे लिहा.',
+        descEn: 'Add a brief introduction about the Guru\'s teachings, sadhana, and blessings.',
+        image: './assets/images/sri-yantra.jpg'
+      },
+      {
+        order: '2',
+        nameMr: 'परम गुरु (येथे नाव जोडा)',
+        nameEn: 'Parama Guru (Add Name)',
+        periodMr: 'परंपरा / काळ (ऐच्छिक)',
+        periodEn: 'Lineage / Period (Optional)',
+        descMr: 'गुरु परंपरेतील मार्गदर्शन व विशेष उपदेश येथे नमूद करता येतील.',
+        descEn: 'Share the guiding principles, lineage milestones, and spiritual message here.',
+        image: './assets/images/temple-altar.jpg'
+      },
+      {
+        order: '3',
+        nameMr: 'श्री गुरु (येथे नाव जोडा)',
+        nameEn: 'Shri Guru (Add Name)',
+        periodMr: 'सद्य गुरु / मार्गदर्शक',
+        periodEn: 'Guiding Guru',
+        descMr: 'श्री चित्कला विमर्शन पीठम् मधील नित्य उपासना व सामूहिक संकल्पाचे प्रेरणास्थान.',
+        descEn: 'The guiding light behind daily upasana, collective Sankalpa, and seva at the Peetham.',
+        image: './assets/images/lalitambika-hero.jpg'
+      }
+    ]
+  },
+
+  // Editable Resources (add a `pdf` link for view-only embedded reading, or `url` for regular page links)
+  // Tip: For Google Drive PDFs, paste the normal share link AND disable Download/Print in Drive sharing settings.
   resources: [
     {
-      category: 'Stotra',
+      category: 'Stotra PDF',
       titleMr: 'श्री ललिता सहस्त्रनाम स्तोत्र (PDF येथे जोडा)',
       titleEn: 'Shri Lalita Sahasranama Stotra (Add PDF Link)',
-      descMr: 'तुमची Drive/GitHub PDF लिंक `site/data/content.js` मधील `url` मध्ये पेस्ट करा.',
-      descEn: 'Paste your Drive or GitHub PDF link into the `url` field inside `site/data/content.js`.',
-      url: './upasana.html'
+      descMr: 'तुमची Google Drive किंवा GitHub PDF लिंक `site/data/content.js` मधील `pdf` मध्ये पेस्ट करा — ती डाउनलोड न करता थेट येथे वाचता येईल.',
+      descEn: 'Paste your Google Drive or GitHub PDF link into the `pdf` field in `site/data/content.js` to open it in the embedded view-only reader.',
+      pdf: ''
     },
     {
-      category: 'Stotra',
+      category: 'Stotra PDF',
       titleMr: 'श्री दुर्गा सप्तश्लोकी स्तोत्र (PDF येथे जोडा)',
       titleEn: 'Shri Durga Saptashloki Stotra (Add PDF Link)',
-      descMr: 'मोबाईलवर सहज वाचता येणारी मराठी/संस्कृत स्तोत्र प्रत येथे जोडता येईल.',
-      descEn: 'Link a mobile-friendly Marathi/Sanskrit PDF copy for daily recitation here.',
-      url: './upasana.html'
+      descMr: 'मोबाईलवर सहज वाचता येणारी मराठी/संस्कृत स्तोत्र प्रत येथे एम्बेड करता येईल.',
+      descEn: 'Embed a mobile-friendly Marathi/Sanskrit PDF copy for view-only daily recitation.',
+      pdf: 'https://drive.google.com/file/d/1MSkre6jFmsfbUxeU_WKys-ioRsmGJWIP/view?usp=sharing'
+    },
+    {
+      category: 'Mahamantra PDF',
+      titleMr: 'महामंत्र नामस्मरण (PDF येथे जोडा)',
+      titleEn: 'Mahamantra (Add PDF Link)',
+      descMr: 'महामंत्र नामस्मरणाची प्रत येथे `pdf` मध्ये पेस्ट केल्यास थेट येथे वाचता येईल.',
+      descEn: 'Paste the Google Drive or PDF link into the `pdf` field to open it in the view-only reader.',
+      pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing'
     },
     {
       category: 'Portal',

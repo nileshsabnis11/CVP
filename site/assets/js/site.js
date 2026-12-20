@@ -57,11 +57,12 @@
   const NAV_ITEMS = [
     { href: 'index.html', mr: 'मुख्यपृष्ठ', en: 'Home' },
     { href: 'about.html', mr: 'पीठम् बद्दल', en: 'About' },
+    { href: 'guru-parampara.html', mr: 'गुरु परंपरा', en: 'Guru Parampara' },
     { href: 'upasana.html', mr: 'उपासना व संकल्प', en: 'Upasana' },
     { href: 'events.html', mr: 'उत्सव', en: 'Events' },
     { href: 'blog.html', mr: 'लेख / ब्लॉग', en: 'Blog' },
     { href: 'gallery.html', mr: 'छायाचित्रे', en: 'Gallery' },
-    { href: 'resources.html', mr: 'साहित्य', en: 'Resources' },
+    { href: 'resources.html', mr: 'स्तोत्र संग्रह', en: 'Stotra Sangraha' },
     { href: 'contact.html', mr: 'संपर्क', en: 'Contact' }
   ];
 
@@ -143,6 +144,7 @@
               '<div class="footer-title">' + t('द्रुत दुवे', 'Quick Links') + '</div>' +
               '<ul class="footer-links">' +
                 '<li><a href="./about.html">' + t('पीठम् बद्दल', 'About Peetham') + '</a></li>' +
+                '<li><a href="./guru-parampara.html">' + t('गुरु परंपरा', 'Guru Parampara') + '</a></li>' +
                 '<li><a href="./upasana.html">' + t('उपासना व संकल्प', 'Upasana & Sankalpa') + '</a></li>' +
                 '<li><a href="./blog.html">' + t('लेख / ब्लॉग', 'Daily / Weekly Blog') + '</a></li>' +
                 '<li><a href="./gallery.html">' + t('छायाचित्रे', 'Photo Gallery') + '</a></li>' +
@@ -193,6 +195,7 @@
     const page = activePage();
     if (page === 'index.html' || page === '') renderHome();
     else if (page === 'about.html') renderAbout();
+    else if (page === 'guru-parampara.html') renderGuruParampara();
     else if (page === 'upasana.html') renderUpasana();
     else if (page === 'events.html') renderEvents();
     else if (page === 'blog.html') renderBlogPage();
@@ -469,18 +472,97 @@
     modal.classList.remove('hidden');
   }
 
+  function renderGuruParampara() {
+    const gp = C.guruParampara || {};
+    const intro = document.getElementById('guru-intro');
+    if (intro) intro.textContent = t(gp.introMr || '', gp.introEn || '');
+    const grid = document.getElementById('guru-grid');
+    if (!grid || !Array.isArray(gp.lineage)) return;
+    grid.innerHTML = gp.lineage.map(function (g, i) {
+      const img = safeUrl(g.image) || './assets/images/sri-yantra.jpg';
+      const period = t(g.periodMr || '', g.periodEn || '');
+      return '<article class="card">' +
+        '<img class="card-img" src="' + escapeHtml(img) + '" alt="' + escapeHtml(t(g.nameMr, g.nameEn)) + '" loading="lazy" />' +
+        '<div class="card-body">' +
+          '<div class="card-meta"><span class="badge">' + escapeHtml(String(g.order || (i + 1))) + '</span>' + (period ? ' · ' + escapeHtml(period) : '') + '</div>' +
+          '<h3 class="card-title">' + escapeHtml(t(g.nameMr, g.nameEn)) + '</h3>' +
+          '<p class="card-text" style="margin:0;">' + escapeHtml(t(g.descMr, g.descEn)) + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function toEmbedPdfUrl(raw) {
+    const clean = safeUrl(raw);
+    if (!clean) return '';
+    // Convert Google Drive share links to /preview so PDF renders inline without the download UI
+    const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+      clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+    if (driveMatch) return 'https://drive.google.com/file/d/' + driveMatch[1] + '/preview';
+    if (/\.pdf($|[?#])/i.test(clean) && clean.indexOf('#') === -1) return clean + '#toolbar=0&navpanes=0&scrollbar=1';
+    return clean;
+  }
+
+  function openPdfModal(title, rawPdfUrl) {
+    const embed = toEmbedPdfUrl(rawPdfUrl);
+    if (!embed) return;
+    let modal = document.getElementById('site-pdf-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'site-pdf-modal';
+      modal.className = 'modal-backdrop';
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML =
+      '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:960px;width:96%;height:88vh;display:flex;flex-direction:column;">' +
+        '<div class="modal-head">' +
+          '<div>' +
+            '<h2 class="card-title" style="font-size:1.1rem;margin:0;">' + escapeHtml(title) + '</h2>' +
+            '<div class="card-meta" style="margin:2px 0 0;">' + t('केवळ वाचनासाठी (डाउनलोड बंद)', 'View-only reading mode') + '</div>' +
+          '</div>' +
+          '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<div class="modal-body" style="padding:0;flex:1;overflow:hidden;" oncontextmenu="return false">' +
+          '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(title) + '" style="width:100%;height:100%;border:0;background:#fff;" allow="autoplay" referrerpolicy="no-referrer"></iframe>' +
+        '</div>' +
+      '</div>';
+    modal.querySelector('.modal-close').addEventListener('click', function () {
+      const fr = modal.querySelector('iframe');
+      if (fr) fr.src = 'about:blank';
+      modal.classList.add('hidden');
+    });
+    modal.classList.remove('hidden');
+  }
+
   function renderResources() {
     const grid = document.getElementById('resources-grid');
     if (!grid || !Array.isArray(C.resources)) return;
-    grid.innerHTML = C.resources.map(function (r) {
+    grid.innerHTML = C.resources.map(function (r, idx) {
+      const hasPdf = Object.prototype.hasOwnProperty.call(r, 'pdf');
+      const pdfUrl = safeUrl(r.pdf);
       const link = safeUrl(r.url);
+      let actionHtml = '';
+      if (pdfUrl) {
+        actionHtml = '<button type="button" class="btn btn-primary open-pdf-btn" data-res-idx="' + idx + '">' + t('वाचा (PDF)', 'Read PDF') + '</button>';
+      } else if (hasPdf) {
+        actionHtml = '<button type="button" class="btn btn-gold" disabled style="opacity:0.65;cursor:not-allowed;">' + t('लवकरच उपलब्ध', 'Coming Soon') + '</button>';
+      } else if (link) {
+        actionHtml = '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('उघडा →', 'Open →') + '</a>';
+      }
       return '<div class="card"><div class="card-body">' +
         '<div class="card-meta"><span class="badge">' + escapeHtml(r.category) + '</span></div>' +
         '<h3 class="card-title">' + escapeHtml(t(r.titleMr, r.titleEn)) + '</h3>' +
         '<p class="card-text">' + escapeHtml(t(r.descMr, r.descEn)) + '</p>' +
-        (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('उघडा →', 'Open →') + '</a>' : '') +
+        actionHtml +
       '</div></div>';
     }).join('');
+    grid.querySelectorAll('.open-pdf-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const item = C.resources[parseInt(btn.dataset.resIdx, 10)];
+        if (item && item.pdf) openPdfModal(t(item.titleMr, item.titleEn), item.pdf);
+      });
+    });
   }
 
   function renderContact() {
