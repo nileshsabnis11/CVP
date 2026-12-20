@@ -3223,6 +3223,7 @@
           <button type="button" id="admin-tab-add-btn" class="admin-tab active" data-admin-tab="add">Participants</button>
           <button type="button" id="admin-tab-settings-btn" class="admin-tab" data-admin-tab="settings">Settings</button>
           <button type="button" id="admin-tab-manage-btn" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
+          <button type="button" id="admin-tab-website-btn" class="admin-tab admin-write-only" data-admin-tab="website">Website Content</button>
         </div>
 
         <div>
@@ -3581,6 +3582,99 @@
             <div class="admin-subtitle">Admin Activity Audit Log (_AdminLog)</div>
             <button type="button" id="admin-audit-btn" class="btn btn-secondary" style="margin-top:0;">View Recent Audit Logs</button>
             <div id="admin-audit-results" class="admin-results"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Website Content (Blogs & Gallery) -->
+        <div id="admin-panel-website" class="admin-panel hidden">
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Blog Posts / Articles (_BlogPosts)</div>
+            <form id="admin-blog-form" novalidate>
+              <input type="hidden" id="admin-blog-row" value="" />
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-blog-date">Date:</label>
+                  <input type="date" id="admin-blog-date" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-blog-cat">Category:</label>
+                  <input type="text" id="admin-blog-cat" maxlength="40" placeholder="Article / Upasana / Utsav" value="Article" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-blog-image">Image URL (optional):</label>
+                <input type="url" id="admin-blog-image" placeholder="https://..." />
+              </div>
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-blog-title-mr">Title (Marathi):</label>
+                  <input type="text" id="admin-blog-title-mr" maxlength="160" placeholder="लेखाचे शीर्षक" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-blog-title-en">Title (English):</label>
+                  <input type="text" id="admin-blog-title-en" maxlength="160" placeholder="Article title" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-blog-body-mr">Body (Marathi):</label>
+                <textarea id="admin-blog-body-mr" rows="4" placeholder="संपूर्ण लेख येथे पेस्ट करा..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-blog-body-en">Body (English, optional):</label>
+                <textarea id="admin-blog-body-en" rows="3" placeholder="English article text..."></textarea>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="admin-blog-pub" checked style="width:auto;margin:0;" />
+                <label for="admin-blog-pub" style="font-weight:600;color:var(--maroon);margin:0;">Published (visible on website)</label>
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-blog-save-btn" class="btn btn-primary">Save Blog Post</button>
+                <button type="button" id="admin-blog-cancel-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+                <button type="button" id="admin-blog-refresh-btn" class="btn btn-gold">Refresh List</button>
+              </div>
+            </form>
+            <div id="admin-blog-list" class="admin-results" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Gallery Photos (_GalleryPhotos)</div>
+            <form id="admin-gal-form" novalidate>
+              <input type="hidden" id="admin-gal-row" value="" />
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-gal-date">Date:</label>
+                  <input type="date" id="admin-gal-date" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-gal-cat">Category:</label>
+                  <input type="text" id="admin-gal-cat" maxlength="40" placeholder="Darshan / Utsav / Sacred Art" value="Darshan" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-gal-image">Image URL (required):</label>
+                <input type="url" id="admin-gal-image" placeholder="https://..." />
+              </div>
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-gal-cap-mr">Caption (Marathi):</label>
+                  <input type="text" id="admin-gal-cap-mr" maxlength="160" placeholder="छायाचित्राचे शीर्षक" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-gal-cap-en">Caption (English):</label>
+                  <input type="text" id="admin-gal-cap-en" maxlength="160" placeholder="Photo caption" />
+                </div>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="admin-gal-vis" checked style="width:auto;margin:0;" />
+                <label for="admin-gal-vis" style="font-weight:600;color:var(--maroon);margin:0;">Visible (shown on website)</label>
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-gal-save-btn" class="btn btn-primary">Save Photo</button>
+                <button type="button" id="admin-gal-cancel-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+                <button type="button" id="admin-gal-refresh-btn" class="btn btn-gold">Refresh List</button>
+              </div>
+            </form>
+            <div id="admin-gal-list" class="admin-results" style="margin-top:12px;"></div>
           </div>
         </div>
         </div>
@@ -6304,14 +6398,18 @@
       }
 
       function switchAdminTab(name) {
-        const target = state.adminRole !== 'admin' && name === 'settings' ? 'manage' : name;
+        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website') ? 'manage' : name;
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
+        if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
+          loadAdminBlogs();
+          loadAdminGallery();
+        }
         hideAlert(adminAlert);
       }
 
@@ -8937,7 +9035,299 @@
         });
       }
 
+      /* ==================== WEBSITE CONTENT (BLOGS & GALLERY) ==================== */
+      const blogForm = $('admin-blog-form');
+      const blogRowEl = $('admin-blog-row');
+      const blogDateEl = $('admin-blog-date');
+      const blogCatEl = $('admin-blog-cat');
+      const blogImgEl = $('admin-blog-image');
+      const blogTitleMrEl = $('admin-blog-title-mr');
+      const blogTitleEnEl = $('admin-blog-title-en');
+      const blogBodyMrEl = $('admin-blog-body-mr');
+      const blogBodyEnEl = $('admin-blog-body-en');
+      const blogPubEl = $('admin-blog-pub');
+      const blogSaveBtn = $('admin-blog-save-btn');
+      const blogCancelBtn = $('admin-blog-cancel-btn');
+      const blogRefreshBtn = $('admin-blog-refresh-btn');
+      const blogListEl = $('admin-blog-list');
+
+      const galForm = $('admin-gal-form');
+      const galRowEl = $('admin-gal-row');
+      const galDateEl = $('admin-gal-date');
+      const galCatEl = $('admin-gal-cat');
+      const galImgEl = $('admin-gal-image');
+      const galCapMrEl = $('admin-gal-cap-mr');
+      const galCapEnEl = $('admin-gal-cap-en');
+      const galVisEl = $('admin-gal-vis');
+      const galSaveBtn = $('admin-gal-save-btn');
+      const galCancelBtn = $('admin-gal-cancel-btn');
+      const galRefreshBtn = $('admin-gal-refresh-btn');
+      const galListEl = $('admin-gal-list');
+
+      function resetBlogForm() {
+        if (blogRowEl) blogRowEl.value = '';
+        if (blogDateEl) blogDateEl.value = getEffectiveTodayIso();
+        if (blogCatEl) blogCatEl.value = 'Article';
+        if (blogImgEl) blogImgEl.value = '';
+        if (blogTitleMrEl) blogTitleMrEl.value = '';
+        if (blogTitleEnEl) blogTitleEnEl.value = '';
+        if (blogBodyMrEl) blogBodyMrEl.value = '';
+        if (blogBodyEnEl) blogBodyEnEl.value = '';
+        if (blogPubEl) blogPubEl.checked = true;
+        if (blogSaveBtn) blogSaveBtn.textContent = 'Save Blog Post';
+        if (blogCancelBtn) blogCancelBtn.classList.add('hidden');
+      }
+
+      function resetGalForm() {
+        if (galRowEl) galRowEl.value = '';
+        if (galDateEl) galDateEl.value = getEffectiveTodayIso();
+        if (galCatEl) galCatEl.value = 'Darshan';
+        if (galImgEl) galImgEl.value = '';
+        if (galCapMrEl) galCapMrEl.value = '';
+        if (galCapEnEl) galCapEnEl.value = '';
+        if (galVisEl) galVisEl.checked = true;
+        if (galSaveBtn) galSaveBtn.textContent = 'Save Photo';
+        if (galCancelBtn) galCancelBtn.classList.add('hidden');
+      }
+
+      function renderAdminBlogList(posts) {
+        if (!blogListEl) return;
+        blogListEl.innerHTML = '';
+        if (!Array.isArray(posts) || !posts.length) {
+          blogListEl.innerHTML = '<div class="helper-text">No blog posts in _BlogPosts yet.</div>';
+          return;
+        }
+        posts.forEach(function (p) {
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;';
+          const info = document.createElement('div');
+          info.style.flex = '1';
+          const st = p.published ? 'Published' : 'Draft';
+          const titleStrong = document.createElement('strong');
+          titleStrong.textContent = p.titleMr || p.titleEn || '(Untitled)';
+          const metaSpan = document.createElement('span');
+          metaSpan.className = 'helper-text';
+          metaSpan.textContent = (p.date || '') + ' · ' + (p.category || 'Article') + ' · ' + st;
+          info.appendChild(titleStrong);
+          info.appendChild(document.createElement('br'));
+          info.appendChild(metaSpan);
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary';
+          editBtn.style.padding = '5px 10px';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', function () {
+            if (blogRowEl) blogRowEl.value = String(p.rowNumber || '');
+            if (blogDateEl) blogDateEl.value = p.date || getEffectiveTodayIso();
+            if (blogCatEl) blogCatEl.value = p.category || 'Article';
+            if (blogImgEl) blogImgEl.value = p.image || '';
+            if (blogTitleMrEl) blogTitleMrEl.value = p.titleMr || '';
+            if (blogTitleEnEl) blogTitleEnEl.value = p.titleEn || '';
+            if (blogBodyMrEl) blogBodyMrEl.value = p.bodyMr || '';
+            if (blogBodyEnEl) blogBodyEnEl.value = p.bodyEn || '';
+            if (blogPubEl) blogPubEl.checked = !!p.published;
+            if (blogSaveBtn) blogSaveBtn.textContent = 'Update Blog Post';
+            if (blogCancelBtn) blogCancelBtn.classList.remove('hidden');
+            if (blogForm) blogForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.style.padding = '5px 10px';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', function () {
+            if (!window.confirm('Delete "' + (p.titleMr || p.titleEn || 'this post') + '"?')) return;
+            callServer('adminDeleteBlog', [p.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                showAlert(adminAlert, (res && res.message) || 'Failed to delete blog post.', 'error');
+                return;
+              }
+              showAlert(adminAlert, res.message, 'success');
+              renderAdminBlogList(res.posts || []);
+            }, function () { showAlert(adminAlert, 'Technical error deleting blog post.', 'error'); });
+          });
+          acts.appendChild(editBtn);
+          acts.appendChild(delBtn);
+          row.appendChild(info);
+          row.appendChild(acts);
+          blogListEl.appendChild(row);
+        });
+      }
+
+      function renderAdminGalleryList(items) {
+        if (!galListEl) return;
+        galListEl.innerHTML = '';
+        if (!Array.isArray(items) || !items.length) {
+          galListEl.innerHTML = '<div class="helper-text">No gallery photos in _GalleryPhotos yet.</div>';
+          return;
+        }
+        items.forEach(function (g) {
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;';
+          const thumb = document.createElement('img');
+          thumb.src = g.image || '';
+          thumb.alt = '';
+          thumb.style.cssText = 'width:52px;height:52px;object-fit:cover;border-radius:6px;background:#fff6e0;flex-shrink:0;';
+          const info = document.createElement('div');
+          info.style.flex = '1';
+          const st = g.visible ? 'Visible' : 'Hidden';
+          const capStrong = document.createElement('strong');
+          capStrong.textContent = g.captionMr || g.captionEn || '(No caption)';
+          const metaSpan = document.createElement('span');
+          metaSpan.className = 'helper-text';
+          metaSpan.textContent = (g.date || '') + ' · ' + (g.category || 'Darshan') + ' · ' + st;
+          info.appendChild(capStrong);
+          info.appendChild(document.createElement('br'));
+          info.appendChild(metaSpan);
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary';
+          editBtn.style.padding = '5px 10px';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', function () {
+            if (galRowEl) galRowEl.value = String(g.rowNumber || '');
+            if (galDateEl) galDateEl.value = g.date || getEffectiveTodayIso();
+            if (galCatEl) galCatEl.value = g.category || 'Darshan';
+            if (galImgEl) galImgEl.value = g.image || '';
+            if (galCapMrEl) galCapMrEl.value = g.captionMr || '';
+            if (galCapEnEl) galCapEnEl.value = g.captionEn || '';
+            if (galVisEl) galVisEl.checked = !!g.visible;
+            if (galSaveBtn) galSaveBtn.textContent = 'Update Photo';
+            if (galCancelBtn) galCancelBtn.classList.remove('hidden');
+            if (galForm) galForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.style.padding = '5px 10px';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', function () {
+            if (!window.confirm('Delete this gallery photo?')) return;
+            callServer('adminDeleteGallery', [g.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                showAlert(adminAlert, (res && res.message) || 'Failed to delete photo.', 'error');
+                return;
+              }
+              showAlert(adminAlert, res.message, 'success');
+              renderAdminGalleryList(res.items || []);
+            }, function () { showAlert(adminAlert, 'Technical error deleting photo.', 'error'); });
+          });
+          acts.appendChild(editBtn);
+          acts.appendChild(delBtn);
+          row.appendChild(thumb);
+          row.appendChild(info);
+          row.appendChild(acts);
+          galListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminBlogs() {
+        if (!state.adminPin || !blogListEl) return;
+        blogListEl.innerHTML = '<div class="helper-text">Loading blog posts...</div>';
+        callServer('adminListBlogs', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            blogListEl.innerHTML = '';
+            const errEl = document.createElement('div');
+            errEl.className = 'helper-text';
+            errEl.textContent = (res && res.message) || 'Could not load blogs.';
+            blogListEl.appendChild(errEl);
+            return;
+          }
+          renderAdminBlogList(res.posts || []);
+        }, function () { blogListEl.innerHTML = '<div class="helper-text">Failed to load blog posts.</div>'; });
+      }
+
+      function loadAdminGallery() {
+        if (!state.adminPin || !galListEl) return;
+        galListEl.innerHTML = '<div class="helper-text">Loading gallery photos...</div>';
+        callServer('adminListGallery', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            galListEl.innerHTML = '';
+            const errEl = document.createElement('div');
+            errEl.className = 'helper-text';
+            errEl.textContent = (res && res.message) || 'Could not load gallery.';
+            galListEl.appendChild(errEl);
+            return;
+          }
+          renderAdminGalleryList(res.items || []);
+        }, function () { galListEl.innerHTML = '<div class="helper-text">Failed to load gallery photos.</div>'; });
+      }
+
+      if (blogCancelBtn) blogCancelBtn.addEventListener('click', resetBlogForm);
+      if (blogRefreshBtn) blogRefreshBtn.addEventListener('click', loadAdminBlogs);
+      if (blogForm) {
+        blogForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!state.adminPin) return;
+          const payload = {
+            rowNumber: blogRowEl ? blogRowEl.value : '',
+            date: blogDateEl ? blogDateEl.value : '',
+            category: blogCatEl ? blogCatEl.value : 'Article',
+            image: blogImgEl ? blogImgEl.value : '',
+            titleMr: blogTitleMrEl ? blogTitleMrEl.value : '',
+            titleEn: blogTitleEnEl ? blogTitleEnEl.value : '',
+            bodyMr: blogBodyMrEl ? blogBodyMrEl.value : '',
+            bodyEn: blogBodyEnEl ? blogBodyEnEl.value : '',
+            published: blogPubEl ? blogPubEl.checked : true
+          };
+          if (blogSaveBtn) blogSaveBtn.disabled = true;
+          callServer('adminSaveBlog', [payload, state.adminPin, state.adminActor], function (res) {
+            if (blogSaveBtn) blogSaveBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Failed to save blog post.', 'error');
+              return;
+            }
+            resetBlogForm();
+            renderAdminBlogList(res.posts || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            if (blogSaveBtn) blogSaveBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving blog post.', 'error');
+          });
+        });
+      }
+
+      if (galCancelBtn) galCancelBtn.addEventListener('click', resetGalForm);
+      if (galRefreshBtn) galRefreshBtn.addEventListener('click', loadAdminGallery);
+      if (galForm) {
+        galForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!state.adminPin) return;
+          const payload = {
+            rowNumber: galRowEl ? galRowEl.value : '',
+            date: galDateEl ? galDateEl.value : '',
+            category: galCatEl ? galCatEl.value : 'Darshan',
+            image: galImgEl ? galImgEl.value : '',
+            captionMr: galCapMrEl ? galCapMrEl.value : '',
+            captionEn: galCapEnEl ? galCapEnEl.value : '',
+            visible: galVisEl ? galVisEl.checked : true
+          };
+          if (galSaveBtn) galSaveBtn.disabled = true;
+          callServer('adminSaveGallery', [payload, state.adminPin, state.adminActor], function (res) {
+            if (galSaveBtn) galSaveBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Failed to save photo.', 'error');
+              return;
+            }
+            resetGalForm();
+            renderAdminGalleryList(res.items || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            if (galSaveBtn) galSaveBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving photo.', 'error');
+          });
+        });
+      }
+
       /* ==================== INIT ==================== */
+      resetBlogForm();
+      resetGalForm();
       applyFontSize(safeGet(FONT_STORAGE_KEY) === '1');
       applyLanguage(safeGet(LANG_STORAGE_KEY) === 'en' ? 'en' : 'mr');
       populateCountDropdown(lsSelect);
