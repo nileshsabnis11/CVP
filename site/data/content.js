@@ -17,8 +17,8 @@ window.CVP_SITE_CONTENT = {
   // Live Google Apps Script Web App URL (powers announcements, Sankalpa, campaigns, blogs & gallery)
   apiUrl: 'https://script.google.com/macros/s/AKfycbynJ4Hh-LmncudL379Dftkhg1zYJIdWhw0yMFWc86Ga7f-0LxoZqYFmZD06wzvR9uwO/exec',
 
-  // Live Upasana Counter URL (hosted same-origin under /app/, embedded on counter.html)
-  counterUrl: './app/',
+  // Live Upasana Counter URL (hosted same-origin under /app/index.html, embedded on counter.html)
+  counterUrl: './app/index.html',
 
   // Official Peetham branding assets
   bannerUrl: 'https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png',
@@ -173,26 +173,26 @@ window.CVP_SITE_CONTENT = {
   resources: [
     {
       category: 'Stotra PDF',
-      titleMr: 'श्री ललिता सहस्त्रनाम स्तोत्र (PDF येथे जोडा)',
-      titleEn: 'Shri Lalita Sahasranama Stotra (Add PDF Link)',
-      descMr: 'तुमची Google Drive किंवा GitHub PDF लिंक `site/data/content.js` मधील `pdf` मध्ये पेस्ट करा — ती डाउनलोड न करता थेट येथे वाचता येईल.',
-      descEn: 'Paste your Google Drive or GitHub PDF link into the `pdf` field in `site/data/content.js` to open it in the embedded view-only reader.',
+      titleMr: 'श्री ललिता सहस्त्रनाम स्तोत्र',
+      titleEn: 'Shri Lalita Sahasranama Stotra',
+      descMr: '',
+      descEn: '',
       pdf: ''
     },
     {
       category: 'Stotra PDF',
-      titleMr: 'श्री दुर्गा सप्तश्लोकी स्तोत्र (PDF येथे जोडा)',
-      titleEn: 'Shri Durga Saptashloki Stotra (Add PDF Link)',
-      descMr: 'मोबाईलवर सहज वाचता येणारी मराठी/संस्कृत स्तोत्र प्रत येथे एम्बेड करता येईल.',
-      descEn: 'Embed a mobile-friendly Marathi/Sanskrit PDF copy for view-only daily recitation.',
+      titleMr: 'श्री दुर्गा सप्तश्लोकी स्तोत्र',
+      titleEn: 'Shri Durga Saptashloki Stotra',
+      descMr: '',
+      descEn: '',
       pdf: 'https://drive.google.com/file/d/1MSkre6jFmsfbUxeU_WKys-ioRsmGJWIP/view?usp=sharing'
     },
     {
       category: 'Mahamantra PDF',
-      titleMr: 'महामंत्र नामस्मरण (PDF येथे जोडा)',
-      titleEn: 'Mahamantra (Add PDF Link)',
-      descMr: 'महामंत्र नामस्मरणाची प्रत येथे `pdf` मध्ये पेस्ट केल्यास थेट येथे वाचता येईल.',
-      descEn: 'Paste the Google Drive or PDF link into the `pdf` field to open it in the view-only reader.',
+      titleMr: 'महामंत्र नामस्मरण',
+      titleEn: 'Mahamantra',
+      descMr: '',
+      descEn: '',
       pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing'
     },
     {

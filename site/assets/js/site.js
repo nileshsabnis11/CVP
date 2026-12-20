@@ -209,6 +209,25 @@
     const bannerEl = document.getElementById('home-banner');
     if (bannerEl && C.bannerUrl) bannerEl.src = C.bannerUrl;
     renderLiveStats('home-stats');
+    const evWrap = document.getElementById('home-events');
+    if (evWrap && Array.isArray(C.events)) {
+      evWrap.innerHTML = C.events.slice(0, 3).map(function (ev) {
+        const link = safeUrl(ev.url);
+        const parts = String(ev.date || '').split('-');
+        const mIdx = parts.length === 3 ? parseInt(parts[1], 10) - 1 : -1;
+        const dayStr = parts.length === 3 ? String(parseInt(parts[2], 10) || parts[2]) : '—';
+        const monStr = (mIdx >= 0 && mIdx <= 11 ? (currentLang === 'en' ? MONTHS_EN[mIdx] : MONTHS_MR[mIdx]) : '') + (parts[0] ? ' ' + parts[0] : '');
+        return '<div class="v2-event-row">' +
+          '<div class="v2-event-date"><strong>' + escapeHtml(dayStr) + '</strong><span>' + escapeHtml(monStr) + '</span></div>' +
+          '<div class="v2-event-info">' +
+            '<div class="card-meta" style="margin-bottom:2px;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
+            '<h3>' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
+            '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
+          '</div>' +
+          (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा →', 'Join →') + '</a>' : '') +
+        '</div>';
+      }).join('');
+    }
     const blogWrap = document.getElementById('home-blogs');
     if (blogWrap) {
       const latest = liveBlogs.slice(0, 2);
@@ -593,7 +612,7 @@
   function renderCounter() {
     const frame = document.getElementById('counter-iframe');
     const link = document.getElementById('counter-direct-link');
-    const url = safeUrl(C.counterUrl) || './app/';
+    const url = safeUrl(C.counterUrl) || './app/index.html';
     if (frame && !frame.getAttribute('src')) frame.setAttribute('src', url);
     if (link) link.href = url;
   }
@@ -665,11 +684,58 @@
     }
   }
 
+  function initV2Motion() {
+    if (!document.body.classList.contains('v2-editorial')) return;
+    if (!document.getElementById('v2-scroll-progress')) {
+      const bar = document.createElement('div');
+      bar.id = 'v2-scroll-progress';
+      bar.className = 'v2-scroll-progress';
+      document.body.appendChild(bar);
+
+      const topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'v2-top-btn';
+      topBtn.className = 'v2-top-btn';
+      topBtn.setAttribute('aria-label', 'Back to top');
+      topBtn.textContent = '↑';
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.body.appendChild(topBtn);
+
+      window.addEventListener('scroll', function () {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
+        bar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
+        topBtn.classList.toggle('show', window.scrollY > 360);
+      }, { passive: true });
+    }
+
+    const targets = document.querySelectorAll('.v2-section-head, .v2-split, .v2-banner-card, .v2-path-card, .v2-quote-inner, .v2-event-row, .card');
+    if (typeof IntersectionObserver !== 'function') {
+      targets.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(function (el) {
+      el.classList.add('v2-reveal');
+      io.observe(el);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (safeGet(FONT_KEY) === '1') document.body.classList.add('large-text');
     applyStaticDataEn();
     renderChrome();
     renderPageContent();
+    initV2Motion();
     hydrateLiveData();
   });
 })();
