@@ -8,6 +8,10 @@
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_MR = ['जाने', 'फेब्रु', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
 
+  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function t(mr, en) { return currentLang === 'en' ? en : mr; }
+
   function readCachedList(key) {
     try {
       const raw = safeGet(key);
@@ -26,10 +30,11 @@
   let galleryReady = !!cachedGallery;
   let liveProgress = null;
   let liveAnnouncement = '';
+  let lastModalTrigger = null;
 
-  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-  function t(mr, en) { return currentLang === 'en' ? en : mr; }
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   function fmtDate(iso) {
     const parts = String(iso || '').split('-');
@@ -38,6 +43,15 @@
     if (isNaN(m) || m < 0 || m > 11) return String(iso || '');
     const d = parseInt(parts[2], 10) || parts[2];
     return d + ' ' + (currentLang === 'en' ? MONTHS_EN[m] : MONTHS_MR[m]) + ' ' + parts[0];
+  }
+
+  function splitDateParts(iso) {
+    const parts = String(iso || '').split('-');
+    if (parts.length !== 3) return { day: '—', mon: String(iso || '') };
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const day = String(parseInt(parts[2], 10) || parts[2]);
+    const mon = (mIdx >= 0 && mIdx <= 11 ? (currentLang === 'en' ? MONTHS_EN[mIdx] : MONTHS_MR[mIdx]) : '') + ' ' + parts[0];
+    return { day: day, mon: mon };
   }
 
   function safeUrl(raw) {
@@ -72,6 +86,7 @@
     const page = activePage();
     const b = C.brand || {};
     const ct = C.contact || {};
+    const soc = C.social || {};
 
     if (header) {
       const linksHtml = NAV_ITEMS.map(function (it) {
@@ -81,9 +96,9 @@
 
       const largeOn = document.body.classList.contains('large-text');
       header.innerHTML =
-        '<div class="container">' +
-          '<div class="utility-row">' +
-            '<span class="utility-invocation">' + (b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
+        '<div class="topbar-dark">' +
+          '<div class="container topbar-inner">' +
+            '<span class="utility-invocation">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
             '<div class="utility-tools">' +
               '<button type="button" id="site-font-btn" class="tool-btn" aria-pressed="' + (largeOn ? 'true' : 'false') + '">' +
                 t(largeOn ? 'अ- सामान्य' : 'अ+ मोठे अक्षर', largeOn ? 'A- Normal' : 'A+ Larger') +
@@ -94,25 +109,30 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="nav-row">' +
+        '</div>' +
+        '<div class="navbar-white">' +
+          '<div class="container nav-row">' +
             '<a href="./index.html" class="brand-link">' +
-              '<img class="brand-logo" src="' + (C.faviconUrl || './assets/images/sri-yantra.jpg') + '" alt="CVP" />' +
+              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/sri-yantra.jpg') + '" alt="CVP" />' +
               '<div>' +
-                '<div class="brand-title">' + t(b.nameMr || '', b.nameEn || '') + '</div>' +
-                '<div class="brand-sub">' + t(b.cityMr || '', b.cityEn || '') + '</div>' +
+                '<div class="brand-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
+                '<div class="brand-sub">' + escapeHtml(t(b.cityMr || '', b.cityEn || '')) + '</div>' +
               '</div>' +
             '</a>' +
-            '<button type="button" id="site-menu-btn" class="menu-toggle" aria-label="Menu">☰</button>' +
+            '<button type="button" id="site-menu-btn" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-links">☰</button>' +
             '<nav id="site-nav-links" class="nav-links" aria-label="Main navigation">' + linksHtml + '</nav>' +
           '</div>' +
         '</div>' +
         '<div id="site-announce" class="announce-bar' + (liveAnnouncement ? '' : ' hidden') + '">' +
-          '<div class="container">📢 ' + t('सूचना: ', 'Notice: ') + escapeHtml(liveAnnouncement) + '</div>' +
+          '<div class="container"><span class="badge" style="margin-right:8px;">' + t('सूचना', 'Notice') + '</span>' + escapeHtml(liveAnnouncement) + '</div>' +
         '</div>';
 
       const menuBtn = document.getElementById('site-menu-btn');
       const navLinks = document.getElementById('site-nav-links');
-      if (menuBtn && navLinks) menuBtn.addEventListener('click', function () { navLinks.classList.toggle('open'); });
+      if (menuBtn && navLinks) menuBtn.addEventListener('click', function () {
+        const isOpen = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
       const fontBtn = document.getElementById('site-font-btn');
       if (fontBtn) fontBtn.addEventListener('click', function () {
         const next = !document.body.classList.contains('large-text');
@@ -127,18 +147,21 @@
     }
 
     if (footer) {
-      const soc = C.social || {};
-      const socLinks = [
-        soc.facebook ? '<li><a href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer">Facebook ↗</a></li>' : '',
-        soc.instagram ? '<li><a href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer">Instagram (@chitkalavimarshan) ↗</a></li>' : '',
-        soc.messenger ? '<li><a href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer">Messenger ↗</a></li>' : ''
+      const iconFb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg>';
+      const iconIg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+      const iconMsg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.91 1.454 5.504 3.727 7.197V22l3.405-1.869c.909.252 1.871.387 2.868.387 5.523 0 10-4.145 10-9.275S17.523 2 12 2Zm1.06 12.44-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z"/></svg>';
+      const socPills = [
+        soc.facebook ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer">' + iconFb + ' Facebook</a>' : '',
+        soc.instagram ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer">' + iconIg + ' Instagram</a>' : '',
+        soc.messenger ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer">' + iconMsg + ' Messenger</a>' : ''
       ].join('');
       footer.innerHTML =
         '<div class="container">' +
           '<div class="footer-grid">' +
             '<div>' +
-              '<div class="footer-title">' + t(b.nameMr || '', b.nameEn || '') + '</div>' +
-              '<p style="font-size:0.9rem;opacity:0.9;">' + t(b.addressMr || '', b.addressEn || '') + '</p>' +
+              '<div class="footer-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
+              '<p style="font-size:0.9rem;opacity:0.9;max-width:360px;">' + escapeHtml(t(b.addressMr || '', b.addressEn || '')) + '</p>' +
+              (socPills ? '<div class="footer-social-row">' + socPills + '</div>' : '') +
             '</div>' +
             '<div>' +
               '<div class="footer-title">' + t('द्रुत दुवे', 'Quick Links') + '</div>' +
@@ -146,7 +169,8 @@
                 '<li><a href="./about.html">' + t('पीठम् बद्दल', 'About Peetham') + '</a></li>' +
                 '<li><a href="./guru-parampara.html">' + t('गुरु परंपरा', 'Guru Parampara') + '</a></li>' +
                 '<li><a href="./upasana.html">' + t('उपासना व संकल्प', 'Upasana & Sankalpa') + '</a></li>' +
-                '<li><a href="./blog.html">' + t('लेख / ब्लॉग', 'Daily / Weekly Blog') + '</a></li>' +
+                '<li><a href="./resources.html">' + t('स्तोत्र संग्रह', 'Stotra Sangraha') + '</a></li>' +
+                '<li><a href="./blog.html">' + t('लेख / ब्लॉग', 'Articles / Blog') + '</a></li>' +
                 '<li><a href="./gallery.html">' + t('छायाचित्रे', 'Photo Gallery') + '</a></li>' +
               '</ul>' +
             '</div>' +
@@ -155,20 +179,15 @@
               '<ul class="footer-links">' +
                 '<li>' + escapeHtml(ct.phone || '') + '</li>' +
                 '<li>' + escapeHtml(ct.email || '') + '</li>' +
-                socLinks +
                 '<li><a href="./counter.html">' + t('दैनंदिन उपासना नोंद →', 'Open Upasana Counter →') + '</a></li>' +
               '</ul>' +
             '</div>' +
           '</div>' +
           '<div class="footer-bottom">' +
-            (b.invocation || '॥ श्री मात्रे नमः ॥') + ' · © ' + new Date().getFullYear() + ' ' + t(b.nameMr || '', b.nameEn || '') +
+            escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + ' · © ' + new Date().getFullYear() + ' ' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) +
           '</div>' +
         '</div>';
     }
-  }
-
-  function escapeHtml(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function applyStaticDataEn() {
@@ -188,104 +207,65 @@
     safeSet(LANG_KEY, currentLang);
     applyStaticDataEn();
     renderChrome();
+    renderMobileQuickBar();
     renderPageContent();
   }
 
-  function renderPageContent() {
-    const page = activePage();
-    if (page === 'index.html' || page === '') renderHome();
-    else if (page === 'about.html') renderAbout();
-    else if (page === 'guru-parampara.html') renderGuruParampara();
-    else if (page === 'upasana.html') renderUpasana();
-    else if (page === 'events.html') renderEvents();
-    else if (page === 'blog.html') renderBlogPage();
-    else if (page === 'gallery.html') renderGalleryPage();
-    else if (page === 'resources.html') renderResources();
-    else if (page === 'contact.html') renderContact();
-    else if (page === 'counter.html') renderCounter();
+  function openModal(modal) {
+    lastModalTrigger = document.activeElement;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    const closeBtn = modal.querySelector('.modal-close');
+    if (closeBtn) closeBtn.focus();
   }
 
-  function renderHome() {
-    const bannerEl = document.getElementById('home-banner');
-    if (bannerEl && C.bannerUrl) bannerEl.src = C.bannerUrl;
-    renderLiveStats('home-stats');
-    const evWrap = document.getElementById('home-events');
-    if (evWrap && Array.isArray(C.events)) {
-      evWrap.innerHTML = C.events.slice(0, 3).map(function (ev) {
-        const link = safeUrl(ev.url);
-        const parts = String(ev.date || '').split('-');
-        const mIdx = parts.length === 3 ? parseInt(parts[1], 10) - 1 : -1;
-        const dayStr = parts.length === 3 ? String(parseInt(parts[2], 10) || parts[2]) : '—';
-        const monStr = (mIdx >= 0 && mIdx <= 11 ? (currentLang === 'en' ? MONTHS_EN[mIdx] : MONTHS_MR[mIdx]) : '') + (parts[0] ? ' ' + parts[0] : '');
-        return '<div class="v2-event-row">' +
-          '<div class="v2-event-date"><strong>' + escapeHtml(dayStr) + '</strong><span>' + escapeHtml(monStr) + '</span></div>' +
-          '<div class="v2-event-info">' +
-            '<div class="card-meta" style="margin-bottom:2px;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
-            '<h3>' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
-            '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
-          '</div>' +
-          (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा →', 'Join →') + '</a>' : '') +
-        '</div>';
-      }).join('');
-    }
-    const blogWrap = document.getElementById('home-blogs');
-    if (blogWrap) {
-      const latest = liveBlogs.slice(0, 2);
-      blogWrap.innerHTML = latest.map(blogCardHtml).join('');
-      bindBlogCards(blogWrap);
+  function closeModal(modal) {
+    if (!modal || modal.classList.contains('hidden')) return;
+    const fr = modal.querySelector('iframe');
+    if (fr) fr.src = 'about:blank';
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+      lastModalTrigger.focus();
+      lastModalTrigger = null;
     }
   }
 
-  function renderAbout() {
-    const intro = document.getElementById('about-intro');
-    if (intro) intro.textContent = t(C.about.introMr, C.about.introEn);
-    const pillarsEl = document.getElementById('about-pillars');
-    if (pillarsEl && Array.isArray(C.about.pillars)) {
-      pillarsEl.innerHTML = C.about.pillars.map(function (p) {
-        return '<div class="card"><div class="card-body">' +
-          '<h3 class="card-title">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h3>' +
-          '<p class="card-text" style="margin:0;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
-        '</div></div>';
-      }).join('');
-    }
-    const note = document.getElementById('about-note');
-    if (note) note.textContent = t(C.about.lineageNoteMr, C.about.lineageNoteEn);
-  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+    if (openModals.length) closeModal(openModals[openModals.length - 1]);
+  });
 
-  function renderUpasana() {
-    const grid = document.getElementById('upasana-grid');
-    if (grid && Array.isArray(C.upasanaPractices)) {
-      grid.innerHTML = C.upasanaPractices.map(function (p) {
-        return '<div class="card">' +
-          '<img class="card-img" src="' + escapeHtml(safeUrl(p.image)) + '" alt="' + escapeHtml(t(p.titleMr, p.titleEn)) + '" loading="lazy" />' +
-          '<div class="card-body">' +
-            '<h3 class="card-title">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h3>' +
-            '<p class="card-text" style="margin:0;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-    }
-    renderLiveStats('upasana-stats');
-    renderCampaigns('upasana-campaigns');
+  function renderEventRows(targetId, limit) {
+    const wrap = document.getElementById(targetId);
+    if (!wrap || !Array.isArray(C.events)) return;
+    const list = limit ? C.events.slice(0, limit) : C.events;
+    wrap.innerHTML = list.map(function (ev) {
+      const link = safeUrl(ev.url);
+      const dp = splitDateParts(ev.date);
+      return '<div class="event-row">' +
+        '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
+        '<div class="event-info">' +
+          '<div class="card-meta" style="margin-bottom:2px;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
+          '<h3>' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
+          '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
+        '</div>' +
+        (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा →', 'Join →') + '</a>' : '') +
+      '</div>';
+    }).join('');
   }
 
   function renderLiveStats(targetId) {
     const el = document.getElementById(targetId);
     if (!el) return;
-    if (!liveProgress || !liveProgress.totals) {
-      el.innerHTML =
-        '<div class="kpi-card"><div class="kpi-val">—</div><div class="kpi-lbl">' + t('सहभागी साधक', 'Participants') + '</div></div>' +
-        '<div class="kpi-card"><div class="kpi-val">—</div><div class="kpi-lbl">' + t('श्री ललिता सहस्त्रनाम', 'Shri Lalita Sahasranama') + '</div></div>' +
-        '<div class="kpi-card"><div class="kpi-val">—</div><div class="kpi-lbl">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र', 'Shri Durga Saptashloki') + '</div></div>' +
-        '<div class="kpi-card"><div class="kpi-val">—</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
-      return;
-    }
-    const tot = liveProgress.totals;
+    const tot = liveProgress && liveProgress.totals ? liveProgress.totals : null;
+    const v = function (val) { return tot ? val : '—'; };
     el.innerHTML =
-      '<div class="kpi-card"><div class="kpi-val">' + tot.sadhaks + '</div><div class="kpi-lbl">' + t('सहभागी साधक', 'Participants') + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-val">' + tot.lsTotal + '</div><div class="kpi-lbl">' + t('श्री ललिता सहस्त्रनाम', 'Shri Lalita Sahasranama') + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-val">' + tot.durgaTotal + '</div><div class="kpi-lbl">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र', 'Shri Durga Saptashloki') + '</div></div>' +
-      '<div class="kpi-card"><div class="kpi-val">' + tot.mahamantraYes + '</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
+      '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.sadhaks) + '</div><div class="kpi-lbl">' + t('सहभागी साधक', 'Participants') + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.lsTotal) + '</div><div class="kpi-lbl">' + t('श्री ललिता सहस्त्रनाम', 'Shri Lalita Sahasranama') + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.durgaTotal) + '</div><div class="kpi-lbl">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र', 'Shri Durga Saptashloki') + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.mahamantraYes) + '</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
   }
 
   function renderCampaigns(targetId) {
@@ -306,34 +286,27 @@
           '<span class="badge">' + escapeHtml(c.status === 'active' ? t('सुरू आहे', 'Active') : (c.status === 'upcoming' ? t('आगामी', 'Upcoming') : t('पूर्ण', 'Completed'))) + '</span>' +
         '</div>' +
         '<div class="card-meta">' + escapeHtml(fmtDate(c.startDate) + ' – ' + fmtDate(c.endDate)) + '</div>' +
-        (c.lsTarget > 0 ? '<div style="font-size:0.84rem;">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<b>' + c.lsTotal + ' / ' + c.lsTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
-        (c.durgaTarget > 0 ? '<div style="font-size:0.84rem;margin-top:8px;">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<b>' + c.durgaTotal + ' / ' + c.durgaTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
-        (link ? '<div style="margin-top:12px;"><a class="btn btn-gold" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + t('अधिक माहिती ↗', 'More Info ↗') + '</a></div>' : '') +
+        (c.lsTarget > 0 ? '<div style="font-size:0.86rem;">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<b>' + c.lsTotal + ' / ' + c.lsTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
+        (c.durgaTarget > 0 ? '<div style="font-size:0.86rem;margin-top:8px;">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<b>' + c.durgaTotal + ' / ' + c.durgaTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
+        (link ? '<div style="margin-top:14px;"><a class="btn btn-gold" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + t('अधिक माहिती ↗', 'More Info ↗') + '</a></div>' : '') +
       '</div></div>';
     }).join('') + '</div>';
   }
 
-  function renderEvents() {
-    const el = document.getElementById('events-grid');
-    if (!el || !Array.isArray(C.events)) return;
-    el.innerHTML = C.events.map(function (ev) {
-      const link = safeUrl(ev.url);
-      return '<div class="card"><div class="card-body">' +
-        '<div class="card-meta">' + escapeHtml(fmtDate(ev.date)) + ' · ' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
-        '<h3 class="card-title">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
-        '<p class="card-text">' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
-        (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा / अधिक माहिती', 'Participate / Details') + '</a>' : '') +
-      '</div></div>';
-    }).join('');
+  function makeExcerpt(text, maxLen) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= maxLen) return clean;
+    const cut = clean.slice(0, maxLen);
+    const lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut) + '…';
   }
 
   function blogCardHtml(p) {
     const title = t(p.titleMr, p.titleEn);
-    const body = t(p.bodyMr, p.bodyEn);
-    const excerpt = body.replace(/\n+/g, ' ').slice(0, 130) + (body.length > 130 ? '…' : '');
+    const excerpt = makeExcerpt(t(p.bodyMr, p.bodyEn), 130);
     const img = safeUrl(p.image) || './assets/images/temple-altar.jpg';
     return '<article class="card">' +
-      '<img class="card-img" src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" />' +
+      '<img class="card-img" src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
       '<div class="card-body">' +
         '<div class="card-meta"><span class="badge">' + escapeHtml(p.category || 'Article') + '</span> · ' + escapeHtml(fmtDate(p.date)) + '</div>' +
         '<h3 class="card-title">' + escapeHtml(title) + '</h3>' +
@@ -358,7 +331,7 @@
       modal = document.createElement('div');
       modal.id = 'site-blog-modal';
       modal.className = 'modal-backdrop';
-      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
       document.body.appendChild(modal);
     }
     const title = t(post.titleMr, post.titleEn);
@@ -380,40 +353,200 @@
           paragraphs +
         '</div>' +
       '</div>';
-    modal.querySelector('.modal-close').addEventListener('click', function () { modal.classList.add('hidden'); });
-    modal.classList.remove('hidden');
+    modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
+    openModal(modal);
+  }
+
+  function renderDailyQuote() {
+    const bar = document.getElementById('daily-quote-bar');
+    const txt = document.getElementById('daily-quote-text');
+    const list = Array.isArray(C.dailyQuotes) ? C.dailyQuotes : [];
+    if (!bar || !txt || !list.length) return;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    const q = list[dayOfYear % list.length];
+    txt.textContent = t(q.mr, q.en);
+    bar.classList.remove('hidden');
+  }
+
+  function skeletonCardsHtml(count) {
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      out += '<div class="skeleton-card" aria-hidden="true">' +
+        '<div class="skeleton-shimmer skeleton-img"></div>' +
+        '<div class="skeleton-shimmer skeleton-line short"></div>' +
+        '<div class="skeleton-shimmer skeleton-line med"></div>' +
+        '<div class="skeleton-shimmer skeleton-line"></div>' +
+      '</div>';
+    }
+    return out;
+  }
+
+  function renderHome() {
+    renderDailyQuote();
+    renderLiveStats('home-stats');
+    renderEventRows('home-events', 3);
+    const blogWrap = document.getElementById('home-blogs');
+    if (blogWrap) {
+      blogWrap.innerHTML = liveBlogs.slice(0, 2).map(blogCardHtml).join('');
+      bindBlogCards(blogWrap);
+    }
+  }
+
+  function renderAbout() {
+    const intro = document.getElementById('about-intro');
+    if (intro) intro.textContent = t(C.about.introMr, C.about.introEn);
+    const pillarsEl = document.getElementById('about-pillars');
+    if (pillarsEl && Array.isArray(C.about.pillars)) {
+      pillarsEl.innerHTML = C.about.pillars.map(function (p, i) {
+        return '<div class="card stotra-card"><div class="card-body">' +
+          '<div class="eyebrow">0' + (i + 1) + '</div>' +
+          '<h3 class="card-title">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h3>' +
+          '<p class="card-text" style="margin:0;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
+        '</div></div>';
+      }).join('');
+    }
+  }
+
+  function renderGuruParampara() {
+    const gp = C.guruParampara || {};
+    const intro = document.getElementById('guru-intro');
+    if (intro) intro.textContent = t(gp.introMr || '', gp.introEn || '');
+    const wrap = document.getElementById('guru-timeline');
+    if (!wrap || !Array.isArray(gp.lineage)) return;
+    wrap.innerHTML = gp.lineage.map(function (g, i) {
+      const img = safeUrl(g.image) || './assets/images/sri-yantra.jpg';
+      const period = t(g.periodMr || '', g.periodEn || '');
+      return '<article class="lineage-node" data-order="' + escapeHtml(String(g.order || (i + 1))) + '">' +
+        '<img class="lineage-thumb" src="' + escapeHtml(img) + '" alt="' + escapeHtml(t(g.nameMr, g.nameEn)) + '" loading="lazy" />' +
+        '<div>' +
+          (period ? '<div class="eyebrow" style="margin-bottom:4px;">' + escapeHtml(period) + '</div>' : '') +
+          '<h3 class="card-title">' + escapeHtml(t(g.nameMr, g.nameEn)) + '</h3>' +
+          '<p class="card-text" style="margin:0;">' + escapeHtml(t(g.descMr, g.descEn)) + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderUpasana() {
+    const wrap = document.getElementById('upasana-rows');
+    if (wrap && Array.isArray(C.upasanaPractices)) {
+      wrap.innerHTML = C.upasanaPractices.map(function (p, i) {
+        const rev = i % 2 === 1 ? ' reverse' : '';
+        return '<div class="split-grid' + rev + '" style="margin-bottom:54px;">' +
+          '<div class="art-frame"><img src="' + escapeHtml(safeUrl(p.image)) + '" alt="' + escapeHtml(t(p.titleMr, p.titleEn)) + '" loading="lazy" /></div>' +
+          '<div>' +
+            '<span class="eyebrow">0' + (i + 1) + ' · ' + t('नित्य साधना', 'Daily Practice') + '</span>' +
+            '<h2 class="display-title" style="font-size:1.7rem;">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h2>' +
+            '<p class="lead-copy" style="margin-bottom:18px;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
+            '<a href="./counter.html" class="text-link">' + t('दैनंदिन नोंद करा →', 'Record Daily Entry →') + '</a>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    renderLiveStats('upasana-stats');
+    renderCampaigns('upasana-campaigns');
+  }
+
+  function renderEvents() {
+    renderEventRows('events-list', 0);
+  }
+
+  function calcReadTime(text) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 180));
+    return currentLang === 'en' ? (mins + ' min read') : (mins + ' मिनिट वाचन');
   }
 
   let selectedBlogCat = 'All';
   function renderBlogPage() {
+    const feat = document.getElementById('blog-featured');
     const grid = document.getElementById('blog-grid');
     const catsEl = document.getElementById('blog-cats');
     const searchEl = document.getElementById('blog-search');
     if (!grid) return;
 
+    const counts = { All: liveBlogs.length };
     const cats = ['All'];
-    liveBlogs.forEach(function (p) { if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category); });
+    liveBlogs.forEach(function (p) {
+      const cat = p.category || 'Article';
+      if (cats.indexOf(cat) === -1) cats.push(cat);
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
     if (catsEl) {
       catsEl.innerHTML = cats.map(function (c) {
-        return '<button type="button" class="pill-btn' + (selectedBlogCat === c ? ' active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c === 'All' ? t('सर्व', 'All') : c) + '</button>';
+        const label = c === 'All' ? t('सर्व लेख', 'All Posts') : c;
+        return '<button type="button" class="mag-theme-item' + (selectedBlogCat === c ? ' active' : '') + '" data-cat="' + escapeHtml(c) + '">' +
+          '<span>' + escapeHtml(label) + '</span>' +
+          '<span class="mag-theme-count">' + counts[c] + '</span>' +
+        '</button>';
       }).join('');
-      catsEl.querySelectorAll('.pill-btn').forEach(function (btn) {
+      catsEl.querySelectorAll('.mag-theme-item').forEach(function (btn) {
         btn.addEventListener('click', function () { selectedBlogCat = btn.dataset.cat; renderBlogPage(); });
       });
     }
 
     const q = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
     const filtered = liveBlogs.filter(function (p) {
-      if (selectedBlogCat !== 'All' && p.category !== selectedBlogCat) return false;
+      const cat = p.category || 'Article';
+      if (selectedBlogCat !== 'All' && cat !== selectedBlogCat) return false;
       if (!q) return true;
       return (p.titleMr + ' ' + p.titleEn + ' ' + p.bodyMr + ' ' + p.bodyEn).toLowerCase().indexOf(q) !== -1;
     });
 
+    const useFeatured = selectedBlogCat === 'All' && !q && filtered.length >= 1;
+    if (feat) {
+      if (useFeatured) {
+        const p = filtered[0];
+        const title = t(p.titleMr, p.titleEn);
+        const rawBody = t(p.bodyMr, p.bodyEn);
+        const body = makeExcerpt(rawBody, 240);
+        const img = safeUrl(p.image) || './assets/images/temple-altar.jpg';
+        feat.innerHTML =
+          '<div class="mag-feat-media">' +
+            '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
+            '<span class="mag-feat-tag">' + t('मुख्य लेख', 'Featured Story') + '</span>' +
+          '</div>' +
+          '<div class="mag-feat-body">' +
+            '<span class="eyebrow">' + escapeHtml(p.category || 'Article') + '</span>' +
+            '<h2 class="mag-feat-title">' + escapeHtml(title) + '</h2>' +
+            '<p class="mag-feat-excerpt">' + escapeHtml(body) + '</p>' +
+            '<div class="mag-meta-line">' + escapeHtml(fmtDate(p.date)) + ' &nbsp;/&nbsp; ' + escapeHtml(calcReadTime(rawBody)) + '</div>' +
+            '<button type="button" class="mag-read-btn read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
+          '</div>';
+        feat.classList.remove('hidden');
+        bindBlogCards(feat);
+      } else {
+        feat.innerHTML = '';
+        feat.classList.add('hidden');
+      }
+    }
+
+    const rest = useFeatured ? filtered.slice(1) : filtered;
     if (!filtered.length) {
-      grid.innerHTML = '<div class="info-note">' + (blogsReady ? t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') : t('लेख लोड होत आहेत...', 'Loading articles...')) + '</div>';
+      if (!blogsReady) {
+        grid.innerHTML = skeletonCardsHtml(2);
+      } else {
+        grid.innerHTML = '<div class="info-note">' + t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') + '</div>';
+      }
       return;
     }
-    grid.innerHTML = filtered.map(blogCardHtml).join('');
+    grid.innerHTML = rest.map(function (p) {
+      const title = t(p.titleMr, p.titleEn);
+      const rawBody = t(p.bodyMr, p.bodyEn);
+      const excerpt = makeExcerpt(rawBody, 130);
+      const img = safeUrl(p.image) || './assets/images/temple-altar.jpg';
+      return '<article class="mag-card">' +
+        '<div class="mag-card-media">' +
+          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
+        '</div>' +
+        '<div class="mag-meta-line" style="margin-bottom:4px;">' + escapeHtml(fmtDate(p.date)) + ' &nbsp;/&nbsp; ' + escapeHtml(p.category || 'Article') + '</div>' +
+        '<h3 class="mag-card-title">' + escapeHtml(title) + '</h3>' +
+        '<p class="mag-card-excerpt">' + escapeHtml(excerpt) + '</p>' +
+        '<button type="button" class="mag-read-btn read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
+      '</article>';
+    }).join('');
     bindBlogCards(grid);
     if (searchEl && !searchEl.dataset.bound) {
       searchEl.dataset.bound = '1';
@@ -446,24 +579,28 @@
 
     const filtered = liveGallery.filter(function (g) { return selectedGalCat === 'All' || g.category === selectedGalCat; });
     if (!filtered.length) {
-      grid.innerHTML = '<div class="info-note">' + (galleryReady ? t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') : t('छायाचित्रे लोड होत आहेत...', 'Loading photos...')) + '</div>';
+      grid.innerHTML = galleryReady
+        ? '<div class="info-note">' + t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') + '</div>'
+        : skeletonCardsHtml(3);
       return;
     }
     grid.innerHTML = filtered.map(function (g) {
       const cap = t(g.captionMr, g.captionEn);
-      return '<figure class="card gallery-item" data-gal-id="' + escapeHtml(g.id) + '">' +
-        '<img src="' + escapeHtml(safeUrl(g.image)) + '" alt="' + escapeHtml(cap) + '" loading="lazy" />' +
+      return '<figure class="card gallery-item" data-gal-id="' + escapeHtml(g.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(cap) + '">' +
+        '<div style="overflow:hidden;"><img src="' + escapeHtml(safeUrl(g.image)) + '" alt="' + escapeHtml(cap) + '" loading="lazy" /></div>' +
         '<figcaption class="gallery-caption">' +
           '<div class="card-meta"><span class="badge">' + escapeHtml(g.category || 'Darshan') + '</span> · ' + escapeHtml(fmtDate(g.date)) + '</div>' +
-          '<div style="font-weight:600;color:var(--maroon);font-size:0.92rem;">' + escapeHtml(cap) + '</div>' +
+          '<div style="font-weight:700;color:var(--maroon-deep);font-size:0.95rem;">' + escapeHtml(cap) + '</div>' +
         '</figcaption>' +
       '</figure>';
     }).join('');
     grid.querySelectorAll('.gallery-item').forEach(function (fig) {
-      fig.addEventListener('click', function () {
+      const open = function () {
         const item = liveGallery.find(function (x) { return x.id === fig.dataset.galId; });
         if (item) openLightbox(item);
-      });
+      };
+      fig.addEventListener('click', open);
+      fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
   }
 
@@ -473,48 +610,30 @@
       modal = document.createElement('div');
       modal.id = 'site-lightbox';
       modal.className = 'modal-backdrop';
-      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
       document.body.appendChild(modal);
     }
     const cap = t(item.captionMr, item.captionEn);
     modal.innerHTML =
-      '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:860px;">' +
+      '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:880px;">' +
         '<div class="modal-head">' +
           '<div><div class="card-title" style="margin:0;">' + escapeHtml(cap) + '</div><div class="card-meta" style="margin:2px 0 0;">' + escapeHtml(fmtDate(item.date)) + '</div></div>' +
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
-        '<div class="modal-body" style="padding:14px;">' +
-          '<img class="lightbox-img" src="' + escapeHtml(safeUrl(item.image)) + '" alt="' + escapeHtml(cap) + '" />' +
+        '<div class="modal-body" style="padding:14px;" oncontextmenu="return false">' +
+          '<div class="lightbox-stage">' +
+            '<img class="lightbox-img" src="' + escapeHtml(safeUrl(item.image)) + '" alt="' + escapeHtml(cap) + '" />' +
+            '<span class="lightbox-watermark">' + escapeHtml(t((C.brand || {}).nameMr || 'CVP', (C.brand || {}).nameEn || 'CVP')) + '</span>' +
+          '</div>' +
         '</div>' +
       '</div>';
-    modal.querySelector('.modal-close').addEventListener('click', function () { modal.classList.add('hidden'); });
-    modal.classList.remove('hidden');
-  }
-
-  function renderGuruParampara() {
-    const gp = C.guruParampara || {};
-    const intro = document.getElementById('guru-intro');
-    if (intro) intro.textContent = t(gp.introMr || '', gp.introEn || '');
-    const grid = document.getElementById('guru-grid');
-    if (!grid || !Array.isArray(gp.lineage)) return;
-    grid.innerHTML = gp.lineage.map(function (g, i) {
-      const img = safeUrl(g.image) || './assets/images/sri-yantra.jpg';
-      const period = t(g.periodMr || '', g.periodEn || '');
-      return '<article class="card">' +
-        '<img class="card-img" src="' + escapeHtml(img) + '" alt="' + escapeHtml(t(g.nameMr, g.nameEn)) + '" loading="lazy" />' +
-        '<div class="card-body">' +
-          '<div class="card-meta"><span class="badge">' + escapeHtml(String(g.order || (i + 1))) + '</span>' + (period ? ' · ' + escapeHtml(period) : '') + '</div>' +
-          '<h3 class="card-title">' + escapeHtml(t(g.nameMr, g.nameEn)) + '</h3>' +
-          '<p class="card-text" style="margin:0;">' + escapeHtml(t(g.descMr, g.descEn)) + '</p>' +
-        '</div>' +
-      '</article>';
-    }).join('');
+    modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
+    openModal(modal);
   }
 
   function toEmbedPdfUrl(raw) {
     const clean = safeUrl(raw);
     if (!clean) return '';
-    // Convert Google Drive share links to /preview so PDF renders inline without the download UI
     const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
       clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
     if (driveMatch) return 'https://drive.google.com/file/d/' + driveMatch[1] + '/preview';
@@ -530,33 +649,63 @@
       modal = document.createElement('div');
       modal.id = 'site-pdf-modal';
       modal.className = 'modal-backdrop';
-      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
       document.body.appendChild(modal);
     }
     modal.innerHTML =
       '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:960px;width:96%;height:88vh;display:flex;flex-direction:column;">' +
         '<div class="modal-head">' +
-          '<div>' +
-            '<h2 class="card-title" style="font-size:1.1rem;margin:0;">' + escapeHtml(title) + '</h2>' +
-            '<div class="card-meta" style="margin:2px 0 0;">' + t('केवळ वाचनासाठी (डाउनलोड बंद)', 'View-only reading mode') + '</div>' +
-          '</div>' +
+          '<h2 class="card-title" style="font-size:1.12rem;margin:0;">' + escapeHtml(title) + '</h2>' +
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
         '<div class="modal-body" style="padding:0;flex:1;overflow:hidden;" oncontextmenu="return false">' +
           '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(title) + '" style="width:100%;height:100%;border:0;background:#fff;" allow="autoplay" referrerpolicy="no-referrer"></iframe>' +
         '</div>' +
       '</div>';
-    modal.querySelector('.modal-close').addEventListener('click', function () {
-      const fr = modal.querySelector('iframe');
-      if (fr) fr.src = 'about:blank';
-      modal.classList.add('hidden');
-    });
-    modal.classList.remove('hidden');
+    modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
+    openModal(modal);
   }
 
+  let activeStotraIdx = -1;
   function renderResources() {
+    const readerWrap = document.getElementById('stotra-reader');
+    const tabsEl = document.getElementById('stotra-tabs');
+    const frameBox = document.getElementById('stotra-frame-box');
     const grid = document.getElementById('resources-grid');
     if (!grid || !Array.isArray(C.resources)) return;
+
+    const pdfItems = C.resources.map(function (r, idx) { return { r: r, idx: idx }; })
+      .filter(function (x) { return Object.prototype.hasOwnProperty.call(x.r, 'pdf'); });
+
+    if (readerWrap && tabsEl && frameBox && pdfItems.length) {
+      if (activeStotraIdx === -1) {
+        const firstReady = pdfItems.find(function (x) { return !!safeUrl(x.r.pdf); });
+        activeStotraIdx = firstReady ? firstReady.idx : pdfItems[0].idx;
+      }
+      tabsEl.innerHTML = pdfItems.map(function (x) {
+        const isAct = x.idx === activeStotraIdx;
+        return '<button type="button" class="stotra-tab' + (isAct ? ' active' : '') + '" data-stotra-idx="' + x.idx + '">' +
+          escapeHtml(t(x.r.titleMr, x.r.titleEn)) +
+        '</button>';
+      }).join('');
+      const current = C.resources[activeStotraIdx];
+      const currentUrl = current ? toEmbedPdfUrl(current.pdf) : '';
+      if (currentUrl) {
+        frameBox.innerHTML = '<iframe src="' + escapeHtml(currentUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn)) + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
+      } else {
+        frameBox.innerHTML = '<div class="stotra-empty-state"><strong style="color:var(--maroon-deep);font-family:var(--font-serif);font-size:1.2rem;">' +
+          escapeHtml(current ? t(current.titleMr, current.titleEn) : '') + '</strong><span>' +
+          t('लवकरच उपलब्ध होईल.', 'Coming soon.') + '</span></div>';
+      }
+      tabsEl.querySelectorAll('.stotra-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeStotraIdx = parseInt(btn.dataset.stotraIdx, 10);
+          renderResources();
+        });
+      });
+      readerWrap.classList.remove('hidden');
+    }
+
     grid.innerHTML = C.resources.map(function (r, idx) {
       const hasPdf = Object.prototype.hasOwnProperty.call(r, 'pdf');
       const pdfUrl = safeUrl(r.pdf);
@@ -569,17 +718,25 @@
       } else if (link) {
         actionHtml = '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('उघडा →', 'Open →') + '</a>';
       }
-      return '<div class="card"><div class="card-body">' +
+      const desc = t(r.descMr || '', r.descEn || '');
+      return '<div class="card stotra-card"><div class="card-body">' +
         '<div class="card-meta"><span class="badge">' + escapeHtml(r.category) + '</span></div>' +
         '<h3 class="card-title">' + escapeHtml(t(r.titleMr, r.titleEn)) + '</h3>' +
-        '<p class="card-text">' + escapeHtml(t(r.descMr, r.descEn)) + '</p>' +
+        (desc ? '<p class="card-text">' + escapeHtml(desc) + '</p>' : '<div style="flex:1;margin-bottom:14px;"></div>') +
         actionHtml +
       '</div></div>';
     }).join('');
     grid.querySelectorAll('.open-pdf-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const item = C.resources[parseInt(btn.dataset.resIdx, 10)];
-        if (item && item.pdf) openPdfModal(t(item.titleMr, item.titleEn), item.pdf);
+        const idx = parseInt(btn.dataset.resIdx, 10);
+        if (readerWrap) {
+          activeStotraIdx = idx;
+          renderResources();
+          readerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          const item = C.resources[idx];
+          if (item && item.pdf) openPdfModal(t(item.titleMr, item.titleEn), item.pdf);
+        }
       });
     });
   }
@@ -587,16 +744,12 @@
   function renderContact() {
     const ct = C.contact || {};
     const b = C.brand || {};
+    const soc = C.social || {};
     const set = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('ct-address', t(b.addressMr, b.addressEn));
     set('ct-phone', ct.phone || '');
     set('ct-email', ct.email || '');
     set('ct-hours', t(ct.hoursMr, ct.hoursEn));
-    const wa = document.getElementById('ct-whatsapp');
-    if (wa && ct.whatsappNumber) wa.href = 'https://wa.me/' + encodeURIComponent(ct.whatsappNumber);
-    const map = document.getElementById('ct-map');
-    if (map && ct.mapUrl) map.href = safeUrl(ct.mapUrl) || '#';
-    const soc = C.social || {};
     const bindHref = function (id, url) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -604,6 +757,8 @@
       if (clean) { el.href = clean; el.style.display = ''; }
       else el.style.display = 'none';
     };
+    bindHref('ct-whatsapp', ct.whatsappNumber ? 'https://wa.me/' + encodeURIComponent(ct.whatsappNumber) : '');
+    bindHref('ct-map', ct.mapUrl);
     bindHref('ct-facebook', soc.facebook);
     bindHref('ct-instagram', soc.instagram);
     bindHref('ct-messenger', soc.messenger);
@@ -613,8 +768,63 @@
     const frame = document.getElementById('counter-iframe');
     const link = document.getElementById('counter-direct-link');
     const url = safeUrl(C.counterUrl) || './app/index.html';
-    if (frame && !frame.getAttribute('src')) frame.setAttribute('src', url);
+    const embedUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed=1';
+    if (frame && !frame.getAttribute('src')) frame.setAttribute('src', embedUrl);
     if (link) link.href = url;
+  }
+
+  function renderPageContent() {
+    const page = activePage();
+    if (page === 'index.html' || page === '') renderHome();
+    else if (page === 'about.html') renderAbout();
+    else if (page === 'guru-parampara.html') renderGuruParampara();
+    else if (page === 'upasana.html') renderUpasana();
+    else if (page === 'events.html') renderEvents();
+    else if (page === 'blog.html') renderBlogPage();
+    else if (page === 'gallery.html') renderGalleryPage();
+    else if (page === 'resources.html') renderResources();
+    else if (page === 'contact.html') renderContact();
+    else if (page === 'counter.html') renderCounter();
+  }
+
+  function initMotion() {
+    if (!document.getElementById('v2-scroll-progress')) {
+      const bar = document.createElement('div');
+      bar.id = 'v2-scroll-progress';
+      bar.className = 'v2-scroll-progress';
+      document.body.appendChild(bar);
+
+      const topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'v2-top-btn';
+      topBtn.className = 'v2-top-btn';
+      topBtn.setAttribute('aria-label', 'Back to top');
+      topBtn.textContent = '↑';
+      topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      document.body.appendChild(topBtn);
+
+      window.addEventListener('scroll', function () {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
+        bar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
+        topBtn.classList.toggle('show', window.scrollY > 360);
+      }, { passive: true });
+    }
+
+    const targets = document.querySelectorAll('.section-head, .split-grid, .hero-strip, .quote-band, .event-row, .lineage-node, .card');
+    if (typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    targets.forEach(function (el) {
+      el.classList.add('v2-reveal');
+      io.observe(el);
+    });
   }
 
   function hydrateLiveData() {
@@ -684,58 +894,32 @@
     }
   }
 
-  function initV2Motion() {
-    if (!document.body.classList.contains('v2-editorial')) return;
-    if (!document.getElementById('v2-scroll-progress')) {
-      const bar = document.createElement('div');
-      bar.id = 'v2-scroll-progress';
-      bar.className = 'v2-scroll-progress';
+  function renderMobileQuickBar() {
+    let bar = document.getElementById('mobile-quickbar');
+    if (!bar) {
+      bar = document.createElement('nav');
+      bar.id = 'mobile-quickbar';
+      bar.className = 'mobile-quickbar';
+      bar.setAttribute('aria-label', 'Quick actions');
       document.body.appendChild(bar);
-
-      const topBtn = document.createElement('button');
-      topBtn.type = 'button';
-      topBtn.id = 'v2-top-btn';
-      topBtn.className = 'v2-top-btn';
-      topBtn.setAttribute('aria-label', 'Back to top');
-      topBtn.textContent = '↑';
-      topBtn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-      document.body.appendChild(topBtn);
-
-      window.addEventListener('scroll', function () {
-        const doc = document.documentElement;
-        const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
-        bar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
-        topBtn.classList.toggle('show', window.scrollY > 360);
-      }, { passive: true });
     }
-
-    const targets = document.querySelectorAll('.v2-section-head, .v2-split, .v2-banner-card, .v2-path-card, .v2-quote-inner, .v2-event-row, .card');
-    if (typeof IntersectionObserver !== 'function') {
-      targets.forEach(function (el) { el.classList.add('is-visible'); });
-      return;
-    }
-    const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    targets.forEach(function (el) {
-      el.classList.add('v2-reveal');
-      io.observe(el);
-    });
+    const page = activePage();
+    const icCounter = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+    const icBook = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+    const icPhone = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    bar.innerHTML =
+      '<a href="./counter.html"' + (page === 'counter.html' ? ' class="active"' : '') + '>' + icCounter + '<span>' + t('उपासना नोंद', 'Entry') + '</span></a>' +
+      '<a href="./resources.html"' + (page === 'resources.html' ? ' class="active"' : '') + '>' + icBook + '<span>' + t('स्तोत्र संग्रह', 'Stotras') + '</span></a>' +
+      '<a href="./contact.html"' + (page === 'contact.html' ? ' class="active"' : '') + '>' + icPhone + '<span>' + t('संपर्क', 'Contact') + '</span></a>';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     if (safeGet(FONT_KEY) === '1') document.body.classList.add('large-text');
     applyStaticDataEn();
     renderChrome();
+    renderMobileQuickBar();
     renderPageContent();
-    initV2Motion();
+    initMotion();
     hydrateLiveData();
   });
 })();

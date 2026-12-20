@@ -2659,6 +2659,19 @@
       border-color: #7dd3fc;
     }
 
+    body.embed-mode {
+      background: #f4ece0;
+      padding: 8px 10px 16px;
+    }
+
+    body.embed-mode #public-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    body.embed-mode .header-utility-bar {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -3688,6 +3701,9 @@
   <script>
     (function () {
       const INITIAL_OPEN_ADMIN = /(?:^|[?&])admin=1(?:&|$)/.test(String(window.location && window.location.search || ''));
+      if (/(?:^|[?&])embed=1(?:&|$)/.test(String(window.location && window.location.search || ''))) {
+        document.body.classList.add('embed-mode');
+      }
       const BOOT = {};
       const API_URL = String((typeof window !== 'undefined' && window.CVP_API_URL) || '').trim();
       const MOBILE_STORAGE_KEY = 'cvp_saved_mobile';

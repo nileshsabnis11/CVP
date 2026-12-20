@@ -46,6 +46,17 @@ window.CVP_SITE_CONTENT = {
     mapUrl: 'https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505'
   },
 
+  // Daily rotating devotional quotes (changes automatically each day on homepage)
+  dailyQuotes: [
+    { mr: '॥ श्री मात्रे नमः ॥ नियमित उपासना हेच शांत व स्थिर जीवनाचे मूलमंत्र आहे.', en: '॥ Shri Matre Namah ॥ Consistent daily devotion is the foundation of a calm life.' },
+    { mr: 'श्रद्धा, सातत्य आणि शांत मन — या तीन गोष्टी उपासनेला पूर्णत्व देतात.', en: 'Faith, consistency, and a calm mind bring daily sadhana to fulfillment.' },
+    { mr: 'ज्या घरात नामस्मरण आणि स्तोत्रपठण नित्य होते, तेथे सकारात्मक ऊर्जा सदैव नांदते.', en: 'Where chanting and stotra recitation dwell daily, positive grace flows continuously.' },
+    { mr: 'गुरुकृपेने केलेली प्रत्येक साधना अंतर्मनात प्रकाश आणि आत्मविश्वास जागवते.', en: 'Every practice guided by Guru grace awakens inner clarity and quiet strength.' },
+    { mr: 'संकल्प जेव्हा सामूहिक होतो, तेव्हा त्याचे पुण्य व सकारात्मक ऊर्जा अनेकपटींनी वाढते.', en: 'When a sacred Sankalpa is shared together, its harmony multiplies manifold.' },
+    { mr: 'काळ कितीही धावपळीचा असो, दिवसातील काही मिनिटे देवीस्मरणासाठी राखीव ठेवा.', en: 'No matter how busy the day, reserve a few quiet minutes for sacred remembrance.' },
+    { mr: 'नम्रता, सेवा आणि भक्ती — हीच श्री विद्या साधनेची तीन दिव्य पुष्पे आहेत.', en: 'Humility, seva, and devotion are the three sacred flowers of Shri Vidya sadhana.' }
+  ],
+
   social: {
     facebook: 'https://www.facebook.com/Shricvp',
     facebookAlbums: 'https://www.facebook.com/Shricvp/photos_albums',
@@ -55,7 +66,7 @@ window.CVP_SITE_CONTENT = {
 
   // Editable About page content (replace placeholders with your exact Peetham history & lineage)
   about: {
-    introMr: 'श्री चित्कला विमर्शन पीठम्, वाशीम हे श्री ललिता त्रिपुरसुंदरी व श्री विद्या उपासनेसाठी समर्पित आध्यात्मिक केंद्र आहे. दैनंदिन पारायण, महामंत्र नामस्मरण आणि सामूहिक संकल्प साधनेच्या माध्यमातून साधकांना एकत्र जोडणे हा पीठम् चा मुख्य हेतू आहे.',
+    introMr: 'श्री चित्कला विमर्शन पीठम्, वाशीम हे श्री ललिता त्रिपुरसुंदरी व श्री विद्या उपासनेसाठी समर्पित आध्यात्मिक केंद्र आहे. दैनंदिन पारायण, महामंत्र नामस्मरण आणि सामूहिक संकल्प साधनेच्या माध्यमातून साधकांना एकत्र जोडणे हा पीठाचा मुख्य हेतू आहे.',
     introEn: 'Shri Chitkala Vimarshan Peetham, Washim is a spiritual center dedicated to Shri Lalita Tripurasundari and Shri Vidya Upasana. Our mission is to unite seekers through daily Parayan, Mahamantra chanting, and collective Sankalpa practice.',
     pillars: [
       {
@@ -132,7 +143,7 @@ window.CVP_SITE_CONTENT = {
 
   // Editable Guru Parampara page (replace placeholders with your exact lineage details & photos)
   guruParampara: {
-    introMr: 'श्री विद्या उपासना परंपरेत गुरुकृपेचे अनन्यसाधारण महत्त्व आहे. गुरुंपासून प्राप्त झालेल्या मंत्र, ज्ञान आणि संस्कारांनीच साधकाचा आध्यात्मिक प्रवास प्रकाशमान होतो. येथे तुमच्या पीठम् ची पावन गुरु परंपरा `site/data/content.js` मधून अद्ययावत करता येईल.',
+    introMr: 'श्री विद्या उपासना परंपरेत गुरुकृपेचे अनन्यसाधारण महत्त्व आहे. गुरुंपासून प्राप्त झालेल्या मंत्र, ज्ञान आणि संस्कारांनीच साधकाचा आध्यात्मिक प्रवास प्रकाशमान होतो.',
     introEn: 'In the Shri Vidya tradition, the grace of the Guru is the foundation of all sadhana. Update your Peetham\'s sacred lineage names, periods, descriptions, and photos anytime inside `site/data/content.js`.',
     lineage: [
       {
@@ -141,7 +152,7 @@ window.CVP_SITE_CONTENT = {
         nameEn: 'Adi Guru (Add Name)',
         periodMr: 'परंपरा / काळ (ऐच्छिक)',
         periodEn: 'Lineage / Period (Optional)',
-        descMr: 'गुरुजींचे कार्य, साधना व पीठम् मधील योगदान येथे संक्षिप्तपणे लिहा.',
+        descMr: 'गुरुजींचे कार्य, साधना व पीठातील योगदान येथे संक्षिप्तपणे लिहा.',
         descEn: 'Add a brief introduction about the Guru\'s teachings, sadhana, and blessings.',
         image: './assets/images/sri-yantra.jpg'
       },
@@ -161,7 +172,7 @@ window.CVP_SITE_CONTENT = {
         nameEn: 'Shri Guru (Add Name)',
         periodMr: 'सद्य गुरु / मार्गदर्शक',
         periodEn: 'Guiding Guru',
-        descMr: 'श्री चित्कला विमर्शन पीठम् मधील नित्य उपासना व सामूहिक संकल्पाचे प्रेरणास्थान.',
+        descMr: 'श्री चित्कला विमर्शन पीठामधील नित्य उपासना व सामूहिक संकल्पाचे प्रेरणास्थान.',
         descEn: 'The guiding light behind daily upasana, collective Sankalpa, and seva at the Peetham.',
         image: './assets/images/lalitambika-hero.jpg'
       }
@@ -194,14 +205,6 @@ window.CVP_SITE_CONTENT = {
       descMr: '',
       descEn: '',
       pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing'
-    },
-    {
-      category: 'Portal',
-      titleMr: 'दैनंदिन उपासना पारायण नोंद पोर्टल',
-      titleEn: 'Daily Upasana Parayan Counter',
-      descMr: 'पारायण संख्या नोंदवा, सलग दिवस पहा आणि सामुदायिक प्रगती अहवाल तपासा.',
-      descEn: 'Submit daily Parayan counts, track streaks, and view the live collective progress report.',
-      url: './counter.html'
     }
   ],
 
@@ -214,7 +217,7 @@ window.CVP_SITE_CONTENT = {
       titleMr: 'दैनंदिन उपासनेतील सातत्याचे महत्त्व',
       titleEn: 'The Power of Consistency in Daily Upasana',
       image: './assets/images/temple-altar.jpg',
-      bodyMr: 'आध्यात्मिक प्रगतीसाठी संख्येपेक्षा नियमितता अधिक महत्त्वाची आहे. दररोज श्रद्धेने केलेले एक श्री ललिता सहस्त्रनाम पारायण किंवा काही मिनिटांचे महामंत्र नामस्मरण मनाला अखंड शांती आणि स्थिरता देते.\n\nपीठम् मधील सर्व साधकांनी दररोज एक ठराविक वेळ निवडून उपासना करावी आणि आपल्या प्रगतीची नोंद न विसरता ठेवावी.',
+      bodyMr: 'आध्यात्मिक प्रगतीसाठी संख्येपेक्षा नियमितता अधिक महत्त्वाची आहे. दररोज श्रद्धेने केलेले एक श्री ललिता सहस्त्रनाम पारायण किंवा काही मिनिटांचे महामंत्र नामस्मरण मनाला अखंड शांती आणि स्थिरता देते.\n\nपीठामधील सर्व साधकांनी दररोज एक ठराविक वेळ निवडून उपासना करावी आणि आपल्या प्रगतीची नोंद न विसरता ठेवावी.',
       bodyEn: 'In spiritual practice, consistency matters far more than sheer volume. A single recitation of Shri Lalita Sahasranama or a few quiet minutes of Mahamantra chanting performed daily with devotion brings lasting steadiness and peace.\n\nWe encourage every seeker at the Peetham to fix a quiet daily time for sadhana and keep recording their daily practice regularly.'
     },
     {

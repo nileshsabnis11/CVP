@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>उपासना नोंद | Daily Counter — CVP Washim</title>
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body class="v2-editorial">
+<body>
   <header id="site-header" class="site-header"></header>
   <main>
-    <section class="section" style="padding-top:24px;">
+    <section class="section-compact section-sand">
       <div class="container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-          <h1 style="font-size:1.35rem;color:var(--maroon);" data-en="Daily Upasana Parayan Counter">दैनंदिन उपासना पारायण नोंद</h1>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+          <div>
+            <span class="eyebrow" style="margin-bottom:2px;" data-en="Daily Sadhana Portal">दैनंदिन साधना पोर्टल</span>
+            <h1 class="display-title" style="font-size:1.55rem;margin:0;" data-en="Daily Upasana Parayan Counter">दैनंदिन उपासना पारायण नोंद</h1>
+          </div>
           <a id="counter-direct-link" href="./app/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-gold" data-en="Open Fullscreen ↗">स्वतंत्र टॅबमध्ये उघडा ↗</a>
         </div>
-        <iframe id="counter-iframe" class="counter-frame" src="./app/index.html" title="CVP Upasana Counter" loading="lazy"></iframe>
+        <iframe id="counter-iframe" class="counter-frame" src="./app/index.html?embed=1" title="CVP Upasana Counter" loading="lazy"></iframe>
       </div>
     </section>
   </main>
