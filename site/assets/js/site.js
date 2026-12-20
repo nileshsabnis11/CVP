@@ -511,7 +511,7 @@
   function renderCounter() {
     const frame = document.getElementById('counter-iframe');
     const link = document.getElementById('counter-direct-link');
-    const url = safeUrl(C.counterUrl) || 'https://nileshsabnis11.github.io/CVP/';
+    const url = safeUrl(C.counterUrl) || './app/';
     if (frame && !frame.getAttribute('src')) frame.setAttribute('src', url);
     if (link) link.href = url;
   }

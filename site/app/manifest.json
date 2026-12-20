@@ -1,0 +1,19 @@
+{
+  "name": "श्री चित्कला विमर्शन पीठम् - उपासना नोंद",
+  "short_name": "CVP उपासना",
+  "description": "श्री चित्कला विमर्शन पीठम्, वाशीम — दैनंदिन उपासना व पारायण नोंद अ‍ॅप",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f3e7",
+  "theme_color": "#7b1113",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png",
+      "sizes": "2048x2048",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -17,8 +17,8 @@ window.CVP_SITE_CONTENT = {
   // Live Google Apps Script Web App URL (powers announcements, Sankalpa, campaigns, blogs & gallery)
   apiUrl: 'https://script.google.com/macros/s/AKfycbynJ4Hh-LmncudL379Dftkhg1zYJIdWhw0yMFWc86Ga7f-0LxoZqYFmZD06wzvR9uwO/exec',
 
-  // Live Upasana Counter URL (embedded on counter.html & linked from CTAs)
-  counterUrl: 'https://nileshsabnis11.github.io/CVP/',
+  // Live Upasana Counter URL (hosted same-origin under /app/, embedded on counter.html)
+  counterUrl: './app/',
 
   // Official Peetham branding assets
   bannerUrl: 'https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png',
