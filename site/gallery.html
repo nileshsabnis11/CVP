@@ -4,27 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>छायाचित्रे | Gallery — CVP Washim</title>
+  <meta name="description" content="पवित्र कलाकृती, उत्सव क्षण आणि पीठ दर्शन छायाचित्रे." />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body>
+<body class="has-overlay-hero">
   <header id="site-header" class="site-header"></header>
-  <main>
-    <section class="page-hero">
-      <div class="container">
-        <h1 data-en="Photo Gallery">छायाचित्र दालन</h1>
-        <p data-en="Sacred artworks, festival moments, and Peetham darshan photos. Tap any image to zoom.">पवित्र कलाकृती, उत्सव क्षण आणि पीठम् दर्शन छायाचित्रे. मोठे पाहण्यासाठी चित्रावर क्लिक करा.</p>
+  <main id="main-content">
+    <section class="page-hero-photo">
+      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/gallery-hero.jpg');" aria-hidden="true"></div>
+      <div class="page-hero-photo-scrim" aria-hidden="true"></div>
+      <div class="container page-hero-photo-inner">
+        <div class="page-hero-photo-copy">
+          <h1 data-en="Photo gallery">छायाचित्र दालन</h1>
+          <p data-en="Sacred artworks, festival moments, and Peetham darshan photos. Tap any image to view larger.">पवित्र कलाकृती, उत्सव क्षण आणि पीठ दर्शन छायाचित्रे. मोठे पाहण्यासाठी चित्रावर क्लिक करा.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section section-sand">
+    <section class="section surface-white">
       <div class="container">
         <div class="toolbar">
           <div id="gallery-cats" class="filter-pills"></div>
-          <a id="gallery-fb-albums" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="display:none;" data-en="Facebook Albums ↗">Facebook अल्बम ↗</a>
+          <a id="gallery-fb-albums" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="display:none;" data-en="Facebook albums">Facebook अल्बम</a>
         </div>
         <div id="gallery-grid" class="grid-3"></div>
       </div>

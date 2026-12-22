@@ -3,35 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>लेख / ब्लॉग | Blog — CVP Washim</title>
+  <title>लेख / ब्लॉग | Posts and Updates — CVP Washim</title>
+  <meta name="description" content="आध्यात्मिक चिंतन, श्री विद्या मार्गदर्शन आणि पीठाच्या ताज्या घोषणा." />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body>
+<body class="has-overlay-hero">
   <header id="site-header" class="site-header"></header>
-  <main>
-    <section class="page-hero">
-      <div class="container">
-        <h1 data-en="Daily &amp; Weekly Blog">दैनिक / साप्ताहिक लेख</h1>
-        <p data-en="Spiritual reflections, Shri Vidya teachings, and Peetham announcements.">आध्यात्मिक चिंतन, श्री विद्या मार्गदर्शन आणि पीठम् च्या ताज्या घोषणा.</p>
+  <main id="main-content">
+    <section class="page-hero-photo">
+      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/blog-hero.jpg');" aria-hidden="true"></div>
+      <div class="page-hero-photo-scrim" aria-hidden="true"></div>
+      <div class="container page-hero-photo-inner">
+        <div class="page-hero-photo-copy">
+          <h1 data-en="Posts &amp; Reflections">लेख व चिंतन</h1>
+          <p data-en="Spiritual reflections, Shri Vidya teachings, and Peetham announcements.">आध्यात्मिक चिंतन, श्री विद्या मार्गदर्शन आणि पीठाच्या ताज्या घोषणा.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section section-white" style="padding-top:44px;">
+    <section class="section surface-white">
       <div class="container">
         <article id="blog-featured" class="mag-featured hidden"></article>
         <div class="mag-layout">
-          <div class="mag-main">
+          <div>
             <div id="blog-grid" class="mag-grid"></div>
           </div>
-          <aside class="mag-sidebar" aria-label="Explore by theme">
+          <aside aria-label="Explore by theme">
             <div class="mag-side-box">
-              <label for="blog-search" class="mag-side-title" data-en="SEARCH ARTICLES">लेख शोधा</label>
-              <input type="search" id="blog-search" class="search-input" style="width:100%;min-width:0;margin-bottom:26px;" placeholder="लेख शोधा..." data-en-placeholder="Search articles..." />
-              <div class="mag-side-title" data-en="EXPLORE BY THEME">विषयानुसार पहा</div>
+              <label for="blog-search" class="overline" style="display:block;margin-bottom:8px;" data-en="Search articles">लेख शोधा</label>
+              <input type="search" id="blog-search" class="input" style="margin-bottom:24px;" placeholder="लेख शोधा..." data-en-placeholder="Search articles..." />
+              <div class="overline" style="margin-bottom:8px;" data-en="Explore by theme">विषयानुसार पहा</div>
               <div id="blog-cats" class="mag-theme-list"></div>
             </div>
           </aside>

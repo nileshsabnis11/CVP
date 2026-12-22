@@ -61,6 +61,11 @@
     return '';
   }
 
+  function isRealEmail(email) {
+    const e = String(email || '').trim().toLowerCase();
+    return !!e && e !== 'info@example.org';
+  }
+
   function activePage() {
     let p = (window.location.pathname || '').split('/').pop() || 'index.html';
     p = p.toLowerCase();
@@ -68,15 +73,34 @@
     return p;
   }
 
+  function makeExcerpt(text, maxLen) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= maxLen) return clean;
+    const cut = clean.slice(0, maxLen);
+    const lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut) + '…';
+  }
+
+  function calcReadTime(text) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 180));
+    return currentLang === 'en' ? (mins + ' min read') : (mins + ' मिनिट वाचन');
+  }
+
+  const ICON_FB = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg>';
+  const ICON_IG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+  const ICON_MSG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.91 1.454 5.504 3.727 7.197V22l3.405-1.869c.909.252 1.871.387 2.868.387 5.523 0 10-4.145 10-9.275S17.523 2 12 2Zm1.06 12.44-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z"/></svg>';
+  const ICON_MENU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
   const NAV_ITEMS = [
     { href: 'index.html', mr: 'मुख्यपृष्ठ', en: 'Home' },
     { href: 'about.html', mr: 'पीठम् बद्दल', en: 'About' },
     { href: 'guru-parampara.html', mr: 'गुरु परंपरा', en: 'Guru Parampara' },
     { href: 'upasana.html', mr: 'उपासना व संकल्प', en: 'Upasana' },
     { href: 'events.html', mr: 'उत्सव', en: 'Events' },
-    { href: 'blog.html', mr: 'लेख / ब्लॉग', en: 'Blog' },
+    { href: 'blog.html', mr: 'लेख / ब्लॉग', en: 'Posts' },
     { href: 'gallery.html', mr: 'छायाचित्रे', en: 'Gallery' },
-    { href: 'resources.html', mr: 'स्तोत्र संग्रह', en: 'Stotra Sangraha' },
+    { href: 'resources.html', mr: 'स्तोत्र संग्रह', en: 'Stotras' },
     { href: 'contact.html', mr: 'संपर्क', en: 'Contact' }
   ];
 
@@ -90,41 +114,51 @@
 
     if (header) {
       const linksHtml = NAV_ITEMS.map(function (it) {
-        const cls = page === it.href ? 'nav-link active' : 'nav-link';
-        return '<a href="./' + it.href + '" class="' + cls + '">' + t(it.mr, it.en) + '</a>';
-      }).join('') + '<a href="./counter.html" class="nav-link nav-cta">' + t('उपासना नोंद', 'Daily Entry') + '</a>';
+        const cur = page === it.href ? ' aria-current="page"' : '';
+        return '<a href="./' + it.href + '" class="nav-link"' + cur + '>' + t(it.mr, it.en) + '</a>';
+      }).join('') + '<a href="./counter.html" class="nav-cta"' + (page === 'counter.html' ? ' aria-current="page"' : '') + '>' + t('उपासना नोंद', 'Daily Entry') + '</a>';
+
+      const topSoc = [
+        soc.instagram ? '<a href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer" aria-label="Instagram">' + ICON_IG + '</a>' : '',
+        soc.facebook ? '<a href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + ICON_FB + '</a>' : '',
+        soc.messenger ? '<a href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer" aria-label="Messenger">' + ICON_MSG + '</a>' : ''
+      ].join('');
 
       const largeOn = document.body.classList.contains('large-text');
       header.innerHTML =
-        '<div class="topbar-dark">' +
+        '<a href="#main-content" class="skip-link">' + t('मुख्य भागावर जा', 'Skip to content') + '</a>' +
+        '<div class="topbar">' +
           '<div class="container topbar-inner">' +
-            '<span class="utility-invocation">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
+            '<div class="topbar-left">' +
+              '<span class="topbar-invocation">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
+              (topSoc ? '<div class="topbar-social">' + topSoc + '</div>' : '') +
+            '</div>' +
             '<div class="utility-tools">' +
               '<button type="button" id="site-font-btn" class="tool-btn" aria-pressed="' + (largeOn ? 'true' : 'false') + '">' +
                 t(largeOn ? 'अ- सामान्य' : 'अ+ मोठे अक्षर', largeOn ? 'A- Normal' : 'A+ Larger') +
               '</button>' +
               '<div class="lang-seg" role="group" aria-label="Language">' +
-                '<button type="button" id="site-lang-mr" class="lang-seg-btn' + (currentLang === 'mr' ? ' active' : '') + '">मराठी</button>' +
-                '<button type="button" id="site-lang-en" class="lang-seg-btn' + (currentLang === 'en' ? ' active' : '') + '">EN</button>' +
+                '<button type="button" id="site-lang-mr" class="lang-seg-btn' + (currentLang === 'mr' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'mr' ? 'true' : 'false') + '">मराठी</button>' +
+                '<button type="button" id="site-lang-en" class="lang-seg-btn' + (currentLang === 'en' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'en' ? 'true' : 'false') + '">EN</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="navbar-white">' +
+        '<div class="navbar-wrap">' +
           '<div class="container nav-row">' +
             '<a href="./index.html" class="brand-link">' +
-              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/sri-yantra.jpg') + '" alt="CVP" />' +
+              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/sri-yantra.jpg') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/sri-yantra.jpg\';" />' +
               '<div>' +
                 '<div class="brand-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
                 '<div class="brand-sub">' + escapeHtml(t(b.cityMr || '', b.cityEn || '')) + '</div>' +
               '</div>' +
             '</a>' +
-            '<button type="button" id="site-menu-btn" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-links">☰</button>' +
+            '<button type="button" id="site-menu-btn" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-links">' + ICON_MENU + '</button>' +
             '<nav id="site-nav-links" class="nav-links" aria-label="Main navigation">' + linksHtml + '</nav>' +
           '</div>' +
         '</div>' +
         '<div id="site-announce" class="announce-bar' + (liveAnnouncement ? '' : ' hidden') + '">' +
-          '<div class="container"><span class="badge" style="margin-right:8px;">' + t('सूचना', 'Notice') + '</span>' + escapeHtml(liveAnnouncement) + '</div>' +
+          '<div class="container"><span class="chip" style="margin-right:8px;">' + t('सूचना', 'Notice') + '</span>' + escapeHtml(liveAnnouncement) + '</div>' +
         '</div>';
 
       const menuBtn = document.getElementById('site-menu-btn');
@@ -147,21 +181,19 @@
     }
 
     if (footer) {
-      const iconFb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg>';
-      const iconIg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
-      const iconMsg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.91 1.454 5.504 3.727 7.197V22l3.405-1.869c.909.252 1.871.387 2.868.387 5.523 0 10-4.145 10-9.275S17.523 2 12 2Zm1.06 12.44-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z"/></svg>';
-      const socPills = [
-        soc.facebook ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer">' + iconFb + ' Facebook</a>' : '',
-        soc.instagram ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer">' + iconIg + ' Instagram</a>' : '',
-        soc.messenger ? '<a class="footer-soc-pill" href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer">' + iconMsg + ' Messenger</a>' : ''
+      const phoneClean = String(ct.phone || '').replace(/[^\d+]/g, '');
+      const socBtns = [
+        soc.instagram ? '<a class="footer-soc-btn" href="' + escapeHtml(safeUrl(soc.instagram)) + '" target="_blank" rel="noopener noreferrer">' + ICON_IG + ' Instagram</a>' : '',
+        soc.facebook ? '<a class="footer-soc-btn" href="' + escapeHtml(safeUrl(soc.facebook)) + '" target="_blank" rel="noopener noreferrer">' + ICON_FB + ' Facebook</a>' : '',
+        soc.messenger ? '<a class="footer-soc-btn" href="' + escapeHtml(safeUrl(soc.messenger)) + '" target="_blank" rel="noopener noreferrer">' + ICON_MSG + ' Messenger</a>' : ''
       ].join('');
       footer.innerHTML =
         '<div class="container">' +
           '<div class="footer-grid">' +
             '<div>' +
               '<div class="footer-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
-              '<p style="font-size:0.9rem;opacity:0.9;max-width:360px;">' + escapeHtml(t(b.addressMr || '', b.addressEn || '')) + '</p>' +
-              (socPills ? '<div class="footer-social-row">' + socPills + '</div>' : '') +
+              '<p class="body-md" style="color:var(--color-on-surface-muted);max-width:360px;">' + escapeHtml(t(b.addressMr || '', b.addressEn || '')) + '</p>' +
+              (socBtns ? '<div class="footer-social">' + socBtns + '</div>' : '') +
             '</div>' +
             '<div>' +
               '<div class="footer-title">' + t('द्रुत दुवे', 'Quick Links') + '</div>' +
@@ -170,16 +202,17 @@
                 '<li><a href="./guru-parampara.html">' + t('गुरु परंपरा', 'Guru Parampara') + '</a></li>' +
                 '<li><a href="./upasana.html">' + t('उपासना व संकल्प', 'Upasana & Sankalpa') + '</a></li>' +
                 '<li><a href="./resources.html">' + t('स्तोत्र संग्रह', 'Stotra Sangraha') + '</a></li>' +
-                '<li><a href="./blog.html">' + t('लेख / ब्लॉग', 'Articles / Blog') + '</a></li>' +
+                '<li><a href="./blog.html">' + t('लेख / ब्लॉग', 'Posts & Updates') + '</a></li>' +
                 '<li><a href="./gallery.html">' + t('छायाचित्रे', 'Photo Gallery') + '</a></li>' +
               '</ul>' +
             '</div>' +
             '<div>' +
               '<div class="footer-title">' + t('संपर्क', 'Contact') + '</div>' +
               '<ul class="footer-links">' +
-                '<li>' + escapeHtml(ct.phone || '') + '</li>' +
-                '<li>' + escapeHtml(ct.email || '') + '</li>' +
-                '<li><a href="./counter.html">' + t('दैनंदिन उपासना नोंद →', 'Open Upasana Counter →') + '</a></li>' +
+                (ct.phone ? '<li><a href="tel:' + escapeHtml(phoneClean) + '">' + escapeHtml(ct.phone) + '</a></li>' : '') +
+                (isRealEmail(ct.email) ? '<li><a href="mailto:' + escapeHtml(ct.email) + '">' + escapeHtml(ct.email) + '</a></li>' : '') +
+                '<li><a href="./contact.html">' + t('संपर्क व संवाद →', 'Connect With Us →') + '</a></li>' +
+                '<li><a href="./counter.html">' + t('दैनंदिन उपासना नोंद →', 'Daily Upasana Entry →') + '</a></li>' +
               '</ul>' +
             '</div>' +
           '</div>' +
@@ -188,6 +221,25 @@
           '</div>' +
         '</div>';
     }
+  }
+
+  function renderMobileQuickBar() {
+    let bar = document.getElementById('mobile-quickbar');
+    if (!bar) {
+      bar = document.createElement('nav');
+      bar.id = 'mobile-quickbar';
+      bar.className = 'mobile-quickbar';
+      bar.setAttribute('aria-label', 'Quick actions');
+      document.body.appendChild(bar);
+    }
+    const page = activePage();
+    const icCounter = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+    const icBook = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+    const icPhone = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    bar.innerHTML =
+      '<a href="./counter.html"' + (page === 'counter.html' ? ' aria-current="page"' : '') + '>' + icCounter + '<span>' + t('उपासना नोंद', 'Entry') + '</span></a>' +
+      '<a href="./resources.html"' + (page === 'resources.html' ? ' aria-current="page"' : '') + '>' + icBook + '<span>' + t('स्तोत्र संग्रह', 'Stotras') + '</span></a>' +
+      '<a href="./contact.html"' + (page === 'contact.html' ? ' aria-current="page"' : '') + '>' + icPhone + '<span>' + t('संपर्क', 'Contact') + '</span></a>';
   }
 
   function applyStaticDataEn() {
@@ -237,23 +289,27 @@
     if (openModals.length) closeModal(openModals[openModals.length - 1]);
   });
 
-  function renderEventRows(targetId, limit) {
-    const wrap = document.getElementById(targetId);
-    if (!wrap || !Array.isArray(C.events)) return;
-    const list = limit ? C.events.slice(0, limit) : C.events;
-    wrap.innerHTML = list.map(function (ev) {
-      const link = safeUrl(ev.url);
-      const dp = splitDateParts(ev.date);
-      return '<div class="event-row">' +
-        '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
-        '<div class="event-info">' +
-          '<div class="card-meta" style="margin-bottom:2px;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
-          '<h3>' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
-          '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
-        '</div>' +
-        (link ? '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा →', 'Join →') + '</a>' : '') +
+  function skeletonCardsHtml(count) {
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      out += '<div class="skeleton-card" aria-hidden="true">' +
+        '<div class="sk-box"></div><div class="sk-line short"></div><div class="sk-line"></div>' +
       '</div>';
-    }).join('');
+    }
+    return out;
+  }
+
+  function renderDailyQuote() {
+    const bar = document.getElementById('daily-quote-bar');
+    const txt = document.getElementById('daily-quote-text');
+    const list = Array.isArray(C.dailyQuotes) ? C.dailyQuotes : [];
+    if (!bar || !txt || !list.length) return;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    const q = list[dayOfYear % list.length];
+    txt.textContent = t(q.mr, q.en);
+    bar.classList.remove('hidden');
   }
 
   function renderLiveStats(targetId) {
@@ -268,52 +324,23 @@
       '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.mahamantraYes) + '</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
   }
 
-  function renderCampaigns(targetId) {
-    const el = document.getElementById(targetId);
-    if (!el) return;
-    const list = liveProgress && Array.isArray(liveProgress.campaigns) ? liveProgress.campaigns : [];
-    if (!list.length) {
-      el.innerHTML = '<div class="info-note">' + t('सध्या कोणताही विशेष उत्सव संकल्प सुरू नाही. नियमित दैनंदिन उपासना सुरू ठेवा.', 'No special festival campaign is active right now. Continue daily upasana.') + '</div>';
-      return;
-    }
-    el.innerHTML = '<div class="grid-2">' + list.map(function (c) {
-      const lsPct = c.lsTarget > 0 ? Math.min(100, Math.round((c.lsTotal / c.lsTarget) * 100)) : 0;
-      const dPct = c.durgaTarget > 0 ? Math.min(100, Math.round((c.durgaTotal / c.durgaTarget) * 100)) : 0;
-      const link = safeUrl(c.url);
-      return '<div class="card"><div class="card-body">' +
-        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;">' +
-          '<h3 class="card-title" style="margin:0;">' + escapeHtml(c.title) + '</h3>' +
-          '<span class="badge">' + escapeHtml(c.status === 'active' ? t('सुरू आहे', 'Active') : (c.status === 'upcoming' ? t('आगामी', 'Upcoming') : t('पूर्ण', 'Completed'))) + '</span>' +
+  function renderEventRows(targetId, limit) {
+    const wrap = document.getElementById(targetId);
+    if (!wrap || !Array.isArray(C.events)) return;
+    const list = limit ? C.events.slice(0, limit) : C.events;
+    wrap.innerHTML = list.map(function (ev) {
+      const link = safeUrl(ev.url);
+      const dp = splitDateParts(ev.date);
+      return '<div class="event-row">' +
+        '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
+        '<div class="event-info">' +
+          '<div class="body-sm" style="color:var(--color-primary-ink);font-weight:600;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
+          '<h3 class="headline-md">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
+          '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
         '</div>' +
-        '<div class="card-meta">' + escapeHtml(fmtDate(c.startDate) + ' – ' + fmtDate(c.endDate)) + '</div>' +
-        (c.lsTarget > 0 ? '<div style="font-size:0.86rem;">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<b>' + c.lsTotal + ' / ' + c.lsTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
-        (c.durgaTarget > 0 ? '<div style="font-size:0.86rem;margin-top:8px;">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<b>' + c.durgaTotal + ' / ' + c.durgaTarget + '</b></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
-        (link ? '<div style="margin-top:14px;"><a class="btn btn-gold" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + t('अधिक माहिती ↗', 'More Info ↗') + '</a></div>' : '') +
-      '</div></div>';
-    }).join('') + '</div>';
-  }
-
-  function makeExcerpt(text, maxLen) {
-    const clean = String(text || '').replace(/\s+/g, ' ').trim();
-    if (clean.length <= maxLen) return clean;
-    const cut = clean.slice(0, maxLen);
-    const lastSpace = cut.lastIndexOf(' ');
-    return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut) + '…';
-  }
-
-  function blogCardHtml(p) {
-    const title = t(p.titleMr, p.titleEn);
-    const excerpt = makeExcerpt(t(p.bodyMr, p.bodyEn), 130);
-    const img = safeUrl(p.image) || './assets/images/temple-altar.jpg';
-    return '<article class="card">' +
-      '<img class="card-img" src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
-      '<div class="card-body">' +
-        '<div class="card-meta"><span class="badge">' + escapeHtml(p.category || 'Article') + '</span> · ' + escapeHtml(fmtDate(p.date)) + '</div>' +
-        '<h3 class="card-title">' + escapeHtml(title) + '</h3>' +
-        '<p class="card-text">' + escapeHtml(excerpt) + '</p>' +
-        '<button type="button" class="btn btn-gold read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा', 'Read Full Article') + '</button>' +
-      '</div>' +
-    '</article>';
+        (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा', 'Join') + '</a>' : '') +
+      '</div>';
+    }).join('');
   }
 
   function bindBlogCards(root) {
@@ -343,44 +370,21 @@
       '<div class="modal-box" role="dialog" aria-modal="true">' +
         '<div class="modal-head">' +
           '<div>' +
-            '<div class="card-meta"><span class="badge">' + escapeHtml(post.category || 'Article') + '</span> · ' + escapeHtml(fmtDate(post.date)) + '</div>' +
-            '<h2 class="card-title" style="font-size:1.25rem;margin:4px 0 0;">' + escapeHtml(title) + '</h2>' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<span class="chip">' + escapeHtml(post.category || 'Article') + '</span>' +
+              '<span class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(post.date)) + '</span>' +
+            '</div>' +
+            '<h2 class="headline-md">' + escapeHtml(title) + '</h2>' +
           '</div>' +
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
         '<div class="modal-body">' +
-          (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;height:auto;max-height:70vh;object-fit:contain;background:#fff8ea;border-radius:10px;margin-bottom:16px;" />' : '') +
+          (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;height:auto;max-height:70vh;object-fit:contain;background:var(--color-surface);border:1px solid var(--color-muted);border-radius:var(--radius-md);margin-bottom:20px;" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' : '') +
           paragraphs +
         '</div>' +
       '</div>';
     modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
     openModal(modal);
-  }
-
-  function renderDailyQuote() {
-    const bar = document.getElementById('daily-quote-bar');
-    const txt = document.getElementById('daily-quote-text');
-    const list = Array.isArray(C.dailyQuotes) ? C.dailyQuotes : [];
-    if (!bar || !txt || !list.length) return;
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 0);
-    const dayOfYear = Math.floor((now - start) / 86400000);
-    const q = list[dayOfYear % list.length];
-    txt.textContent = t(q.mr, q.en);
-    bar.classList.remove('hidden');
-  }
-
-  function skeletonCardsHtml(count) {
-    let out = '';
-    for (let i = 0; i < count; i++) {
-      out += '<div class="skeleton-card" aria-hidden="true">' +
-        '<div class="skeleton-shimmer skeleton-img"></div>' +
-        '<div class="skeleton-shimmer skeleton-line short"></div>' +
-        '<div class="skeleton-shimmer skeleton-line med"></div>' +
-        '<div class="skeleton-shimmer skeleton-line"></div>' +
-      '</div>';
-    }
-    return out;
   }
 
   function renderHome() {
@@ -389,7 +393,20 @@
     renderEventRows('home-events', 3);
     const blogWrap = document.getElementById('home-blogs');
     if (blogWrap) {
-      blogWrap.innerHTML = liveBlogs.slice(0, 2).map(blogCardHtml).join('');
+      blogWrap.innerHTML = liveBlogs.slice(0, 2).map(function (p) {
+        const title = t(p.titleMr, p.titleEn);
+        const excerpt = makeExcerpt(t(p.bodyMr, p.bodyEn), 130);
+        const img = safeUrl(p.image) || './assets/images/temple-altar.jpg';
+        return '<article class="card card-flush">' +
+          '<div class="card-media"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" /></div>' +
+          '<div class="card-body">' +
+            '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(p.category || 'Article') + '</div>' +
+            '<h3 class="headline-md">' + escapeHtml(title) + '</h3>' +
+            '<p class="body-md" style="color:var(--color-on-surface-muted);flex:1;">' + escapeHtml(excerpt) + '</p>' +
+            '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button></div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
       bindBlogCards(blogWrap);
     }
   }
@@ -400,11 +417,11 @@
     const pillarsEl = document.getElementById('about-pillars');
     if (pillarsEl && Array.isArray(C.about.pillars)) {
       pillarsEl.innerHTML = C.about.pillars.map(function (p, i) {
-        return '<div class="card stotra-card"><div class="card-body">' +
-          '<div class="eyebrow">0' + (i + 1) + '</div>' +
-          '<h3 class="card-title">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h3>' +
-          '<p class="card-text" style="margin:0;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
-        '</div></div>';
+        return '<div class="card">' +
+          '<span class="overline">0' + (i + 1) + '</span>' +
+          '<h3 class="headline-md">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h3>' +
+          '<p class="body-md" style="color:var(--color-on-surface-muted);">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
+        '</div>';
       }).join('');
     }
   }
@@ -421,9 +438,9 @@
       return '<article class="lineage-node" data-order="' + escapeHtml(String(g.order || (i + 1))) + '">' +
         '<img class="lineage-thumb" src="' + escapeHtml(img) + '" alt="' + escapeHtml(t(g.nameMr, g.nameEn)) + '" loading="lazy" />' +
         '<div>' +
-          (period ? '<div class="eyebrow" style="margin-bottom:4px;">' + escapeHtml(period) + '</div>' : '') +
-          '<h3 class="card-title">' + escapeHtml(t(g.nameMr, g.nameEn)) + '</h3>' +
-          '<p class="card-text" style="margin:0;">' + escapeHtml(t(g.descMr, g.descEn)) + '</p>' +
+          (period ? '<span class="overline">' + escapeHtml(period) + '</span>' : '') +
+          '<h3 class="headline-md" style="margin-bottom:6px;">' + escapeHtml(t(g.nameMr, g.nameEn)) + '</h3>' +
+          '<p class="body-md" style="color:var(--color-on-surface-muted);">' + escapeHtml(t(g.descMr, g.descEn)) + '</p>' +
         '</div>' +
       '</article>';
     }).join('');
@@ -434,30 +451,43 @@
     if (wrap && Array.isArray(C.upasanaPractices)) {
       wrap.innerHTML = C.upasanaPractices.map(function (p, i) {
         const rev = i % 2 === 1 ? ' reverse' : '';
-        return '<div class="split-grid' + rev + '" style="margin-bottom:54px;">' +
-          '<div class="art-frame"><img src="' + escapeHtml(safeUrl(p.image)) + '" alt="' + escapeHtml(t(p.titleMr, p.titleEn)) + '" loading="lazy" /></div>' +
+        return '<div class="split' + rev + '" style="margin-bottom:56px;">' +
+          '<div class="split-frame"><img src="' + escapeHtml(safeUrl(p.image)) + '" alt="' + escapeHtml(t(p.titleMr, p.titleEn)) + '" loading="lazy" /></div>' +
           '<div>' +
-            '<span class="eyebrow">0' + (i + 1) + ' · ' + t('नित्य साधना', 'Daily Practice') + '</span>' +
-            '<h2 class="display-title" style="font-size:1.7rem;">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h2>' +
-            '<p class="lead-copy" style="margin-bottom:18px;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
-            '<a href="./counter.html" class="text-link">' + t('दैनंदिन नोंद करा →', 'Record Daily Entry →') + '</a>' +
+            '<span class="overline">0' + (i + 1) + ' · ' + t('नित्य साधना', 'Daily Practice') + '</span>' +
+            '<h2 class="headline-lg" style="margin-bottom:14px;">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h2>' +
+            '<p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:20px;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
+            '<a href="./counter.html" class="btn-link">' + t('दैनंदिन नोंद करा →', 'Record daily entry →') + '</a>' +
           '</div>' +
         '</div>';
       }).join('');
     }
     renderLiveStats('upasana-stats');
-    renderCampaigns('upasana-campaigns');
+    const campEl = document.getElementById('upasana-campaigns');
+    if (!campEl) return;
+    const list = liveProgress && Array.isArray(liveProgress.campaigns) ? liveProgress.campaigns : [];
+    if (!list.length) {
+      campEl.innerHTML = '<div class="notice-box">' + t('सध्या कोणताही विशेष उत्सव संकल्प सुरू नाही. नियमित दैनंदिन उपासना सुरू ठेवा.', 'No special festival campaign is active right now. Continue daily upasana.') + '</div>';
+      return;
+    }
+    campEl.innerHTML = '<div class="grid-2">' + list.map(function (c) {
+      const lsPct = c.lsTarget > 0 ? Math.min(100, Math.round((c.lsTotal / c.lsTarget) * 100)) : 0;
+      const dPct = c.durgaTarget > 0 ? Math.min(100, Math.round((c.durgaTotal / c.durgaTarget) * 100)) : 0;
+      const link = safeUrl(c.url);
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
+          '<h3 class="headline-md">' + escapeHtml(c.title) + '</h3>' +
+          '<span class="chip">' + escapeHtml(c.status === 'active' ? t('सुरू आहे', 'Active') : (c.status === 'upcoming' ? t('आगामी', 'Upcoming') : t('पूर्ण', 'Completed'))) + '</span>' +
+        '</div>' +
+        '<div class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(c.startDate) + ' – ' + fmtDate(c.endDate)) + '</div>' +
+        (c.lsTarget > 0 ? '<div class="body-md">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<strong>' + c.lsTotal + ' / ' + c.lsTarget + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
+        (c.durgaTarget > 0 ? '<div class="body-md">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<strong>' + c.durgaTotal + ' / ' + c.durgaTarget + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
+        (link ? '<div><a class="btn btn-secondary" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + t('अधिक माहिती', 'More info') + '</a></div>' : '') +
+      '</div>';
+    }).join('') + '</div>';
   }
 
-  function renderEvents() {
-    renderEventRows('events-list', 0);
-  }
-
-  function calcReadTime(text) {
-    const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
-    const mins = Math.max(1, Math.round(words / 180));
-    return currentLang === 'en' ? (mins + ' min read') : (mins + ' मिनिट वाचन');
-  }
+  function renderEvents() { renderEventRows('events-list', 0); }
 
   let selectedBlogCat = 'All';
   function renderBlogPage() {
@@ -508,12 +538,12 @@
             '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
             '<span class="mag-feat-tag">' + t('मुख्य लेख', 'Featured Story') + '</span>' +
           '</div>' +
-          '<div class="mag-feat-body">' +
-            '<span class="eyebrow">' + escapeHtml(p.category || 'Article') + '</span>' +
-            '<h2 class="mag-feat-title">' + escapeHtml(title) + '</h2>' +
-            '<p class="mag-feat-excerpt">' + escapeHtml(body) + '</p>' +
-            '<div class="mag-meta-line">' + escapeHtml(fmtDate(p.date)) + ' &nbsp;/&nbsp; ' + escapeHtml(calcReadTime(rawBody)) + '</div>' +
-            '<button type="button" class="mag-read-btn read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
+          '<div>' +
+            '<span class="overline">' + escapeHtml(p.category || 'Article') + '</span>' +
+            '<h2 class="headline-lg" style="margin-bottom:14px;">' + escapeHtml(title) + '</h2>' +
+            '<p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:16px;">' + escapeHtml(body) + '</p>' +
+            '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(calcReadTime(rawBody)) + '</div>' +
+            '<button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
           '</div>';
         feat.classList.remove('hidden');
         bindBlogCards(feat);
@@ -525,11 +555,7 @@
 
     const rest = useFeatured ? filtered.slice(1) : filtered;
     if (!filtered.length) {
-      if (!blogsReady) {
-        grid.innerHTML = skeletonCardsHtml(2);
-      } else {
-        grid.innerHTML = '<div class="info-note">' + t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') + '</div>';
-      }
+      grid.innerHTML = !blogsReady ? skeletonCardsHtml(2) : '<div class="notice-box">' + t('जुळणारे लेख आढळले नाहीत.', 'No matching articles found.') + '</div>';
       return;
     }
     grid.innerHTML = rest.map(function (p) {
@@ -541,10 +567,10 @@
         '<div class="mag-card-media">' +
           '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
         '</div>' +
-        '<div class="mag-meta-line" style="margin-bottom:4px;">' + escapeHtml(fmtDate(p.date)) + ' &nbsp;/&nbsp; ' + escapeHtml(p.category || 'Article') + '</div>' +
-        '<h3 class="mag-card-title">' + escapeHtml(title) + '</h3>' +
-        '<p class="mag-card-excerpt">' + escapeHtml(excerpt) + '</p>' +
-        '<button type="button" class="mag-read-btn read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
+        '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(p.category || 'Article') + '</div>' +
+        '<h3 class="headline-md">' + escapeHtml(title) + '</h3>' +
+        '<p>' + escapeHtml(excerpt) + '</p>' +
+        '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button></div>' +
       '</article>';
     }).join('');
     bindBlogCards(grid);
@@ -580,17 +606,17 @@
     const filtered = liveGallery.filter(function (g) { return selectedGalCat === 'All' || g.category === selectedGalCat; });
     if (!filtered.length) {
       grid.innerHTML = galleryReady
-        ? '<div class="info-note">' + t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') + '</div>'
+        ? '<div class="notice-box">' + t('या विभागात सध्या छायाचित्रे नाहीत.', 'No photos in this category yet.') + '</div>'
         : skeletonCardsHtml(3);
       return;
     }
     grid.innerHTML = filtered.map(function (g) {
       const cap = t(g.captionMr, g.captionEn);
-      return '<figure class="card gallery-item" data-gal-id="' + escapeHtml(g.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(cap) + '">' +
-        '<div style="overflow:hidden;"><img src="' + escapeHtml(safeUrl(g.image)) + '" alt="' + escapeHtml(cap) + '" loading="lazy" /></div>' +
-        '<figcaption class="gallery-caption">' +
-          '<div class="card-meta"><span class="badge">' + escapeHtml(g.category || 'Darshan') + '</span> · ' + escapeHtml(fmtDate(g.date)) + '</div>' +
-          '<div style="font-weight:700;color:var(--maroon-deep);font-size:0.95rem;">' + escapeHtml(cap) + '</div>' +
+      return '<figure class="card card-flush gallery-item" data-gal-id="' + escapeHtml(g.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(cap) + '">' +
+        '<img src="' + escapeHtml(safeUrl(g.image)) + '" alt="' + escapeHtml(cap) + '" loading="lazy" />' +
+        '<figcaption class="card-body">' +
+          '<div style="display:flex;align-items:center;gap:8px;"><span class="chip">' + escapeHtml(g.category || 'Darshan') + '</span><span class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(g.date)) + '</span></div>' +
+          '<div class="headline-sm">' + escapeHtml(cap) + '</div>' +
         '</figcaption>' +
       '</figure>';
     }).join('');
@@ -617,10 +643,10 @@
     modal.innerHTML =
       '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:880px;">' +
         '<div class="modal-head">' +
-          '<div><div class="card-title" style="margin:0;">' + escapeHtml(cap) + '</div><div class="card-meta" style="margin:2px 0 0;">' + escapeHtml(fmtDate(item.date)) + '</div></div>' +
+          '<div><h2 class="headline-md">' + escapeHtml(cap) + '</h2><div class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(item.date)) + '</div></div>' +
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
-        '<div class="modal-body" style="padding:14px;" oncontextmenu="return false">' +
+        '<div class="modal-body" oncontextmenu="return false">' +
           '<div class="lightbox-stage">' +
             '<img class="lightbox-img" src="' + escapeHtml(safeUrl(item.image)) + '" alt="' + escapeHtml(cap) + '" />' +
             '<span class="lightbox-watermark">' + escapeHtml(t((C.brand || {}).nameMr || 'CVP', (C.brand || {}).nameEn || 'CVP')) + '</span>' +
@@ -641,31 +667,6 @@
     return clean;
   }
 
-  function openPdfModal(title, rawPdfUrl) {
-    const embed = toEmbedPdfUrl(rawPdfUrl);
-    if (!embed) return;
-    let modal = document.getElementById('site-pdf-modal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'site-pdf-modal';
-      modal.className = 'modal-backdrop';
-      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
-      document.body.appendChild(modal);
-    }
-    modal.innerHTML =
-      '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:960px;width:96%;height:88vh;display:flex;flex-direction:column;">' +
-        '<div class="modal-head">' +
-          '<h2 class="card-title" style="font-size:1.12rem;margin:0;">' + escapeHtml(title) + '</h2>' +
-          '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
-        '</div>' +
-        '<div class="modal-body" style="padding:0;flex:1;overflow:hidden;" oncontextmenu="return false">' +
-          '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(title) + '" style="width:100%;height:100%;border:0;background:#fff;" allow="autoplay" referrerpolicy="no-referrer"></iframe>' +
-        '</div>' +
-      '</div>';
-    modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
-    openModal(modal);
-  }
-
   let activeStotraIdx = -1;
   function renderResources() {
     const readerWrap = document.getElementById('stotra-reader');
@@ -684,7 +685,7 @@
       }
       tabsEl.innerHTML = pdfItems.map(function (x) {
         const isAct = x.idx === activeStotraIdx;
-        return '<button type="button" class="stotra-tab' + (isAct ? ' active' : '') + '" data-stotra-idx="' + x.idx + '">' +
+        return '<button type="button" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" class="stotra-tab' + (isAct ? ' active' : '') + '" data-stotra-idx="' + x.idx + '">' +
           escapeHtml(t(x.r.titleMr, x.r.titleEn)) +
         '</button>';
       }).join('');
@@ -693,7 +694,7 @@
       if (currentUrl) {
         frameBox.innerHTML = '<iframe src="' + escapeHtml(currentUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn)) + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
       } else {
-        frameBox.innerHTML = '<div class="stotra-empty-state"><strong style="color:var(--maroon-deep);font-family:var(--font-serif);font-size:1.2rem;">' +
+        frameBox.innerHTML = '<div class="stotra-empty"><strong class="headline-md">' +
           escapeHtml(current ? t(current.titleMr, current.titleEn) : '') + '</strong><span>' +
           t('लवकरच उपलब्ध होईल.', 'Coming soon.') + '</span></div>';
       }
@@ -707,36 +708,22 @@
     }
 
     grid.innerHTML = C.resources.map(function (r, idx) {
-      const hasPdf = Object.prototype.hasOwnProperty.call(r, 'pdf');
       const pdfUrl = safeUrl(r.pdf);
-      const link = safeUrl(r.url);
-      let actionHtml = '';
-      if (pdfUrl) {
-        actionHtml = '<button type="button" class="btn btn-primary open-pdf-btn" data-res-idx="' + idx + '">' + t('वाचा (PDF)', 'Read PDF') + '</button>';
-      } else if (hasPdf) {
-        actionHtml = '<button type="button" class="btn btn-gold" disabled style="opacity:0.65;cursor:not-allowed;">' + t('लवकरच उपलब्ध', 'Coming Soon') + '</button>';
-      } else if (link) {
-        actionHtml = '<a class="btn btn-gold" href="' + escapeHtml(link) + '">' + t('उघडा →', 'Open →') + '</a>';
-      }
-      const desc = t(r.descMr || '', r.descEn || '');
-      return '<div class="card stotra-card"><div class="card-body">' +
-        '<div class="card-meta"><span class="badge">' + escapeHtml(r.category) + '</span></div>' +
-        '<h3 class="card-title">' + escapeHtml(t(r.titleMr, r.titleEn)) + '</h3>' +
-        (desc ? '<p class="card-text">' + escapeHtml(desc) + '</p>' : '<div style="flex:1;margin-bottom:14px;"></div>') +
-        actionHtml +
-      '</div></div>';
+      const hasPdf = Object.prototype.hasOwnProperty.call(r, 'pdf');
+      return '<div class="card">' +
+        '<div><span class="chip">' + escapeHtml(r.category) + '</span></div>' +
+        '<h3 class="headline-md">' + escapeHtml(t(r.titleMr, r.titleEn)) + '</h3>' +
+        (t(r.descMr || '', r.descEn || '') ? '<p class="body-md" style="color:var(--color-on-surface-muted);flex:1;">' + escapeHtml(t(r.descMr || '', r.descEn || '')) + '</p>' : '<div style="flex:1;"></div>') +
+        (pdfUrl
+          ? '<button type="button" class="btn btn-primary open-pdf-btn" data-res-idx="' + idx + '">' + t('वाचा (PDF)', 'Read PDF') + '</button>'
+          : (hasPdf ? '<button type="button" class="btn btn-secondary" disabled>' + t('लवकरच उपलब्ध', 'Coming Soon') + '</button>' : '')) +
+      '</div>';
     }).join('');
     grid.querySelectorAll('.open-pdf-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const idx = parseInt(btn.dataset.resIdx, 10);
-        if (readerWrap) {
-          activeStotraIdx = idx;
-          renderResources();
-          readerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          const item = C.resources[idx];
-          if (item && item.pdf) openPdfModal(t(item.titleMr, item.titleEn), item.pdf);
-        }
+        activeStotraIdx = parseInt(btn.dataset.resIdx, 10);
+        renderResources();
+        if (readerWrap) readerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
   }
@@ -744,24 +731,30 @@
   function renderContact() {
     const ct = C.contact || {};
     const b = C.brand || {};
-    const soc = C.social || {};
     const set = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('ct-address', t(b.addressMr, b.addressEn));
-    set('ct-phone', ct.phone || '');
-    set('ct-email', ct.email || '');
     set('ct-hours', t(ct.hoursMr, ct.hoursEn));
-    const bindHref = function (id, url) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const clean = safeUrl(url);
-      if (clean) { el.href = clean; el.style.display = ''; }
-      else el.style.display = 'none';
-    };
-    bindHref('ct-whatsapp', ct.whatsappNumber ? 'https://wa.me/' + encodeURIComponent(ct.whatsappNumber) : '');
-    bindHref('ct-map', ct.mapUrl);
-    bindHref('ct-facebook', soc.facebook);
-    bindHref('ct-instagram', soc.instagram);
-    bindHref('ct-messenger', soc.messenger);
+    const phoneEl = document.getElementById('ct-phone');
+    if (phoneEl && ct.phone) {
+      const phoneClean = String(ct.phone).replace(/[^\d+]/g, '');
+      phoneEl.innerHTML = '<a href="tel:' + escapeHtml(phoneClean) + '">' + escapeHtml(ct.phone) + '</a>';
+    }
+    const emailRow = document.getElementById('ct-email-row');
+    const emailEl = document.getElementById('ct-email');
+    if (isRealEmail(ct.email)) {
+      if (emailEl) emailEl.innerHTML = '<a href="mailto:' + escapeHtml(ct.email) + '">' + escapeHtml(ct.email) + '</a>';
+      if (emailRow) emailRow.classList.remove('hidden');
+    } else if (emailRow) {
+      emailRow.classList.add('hidden');
+    }
+    const map = document.getElementById('ct-map');
+    if (map && ct.mapUrl) map.href = safeUrl(ct.mapUrl) || '#';
+    const wa = document.getElementById('ct-whatsapp');
+    if (wa) {
+      const num = String(ct.whatsappNumber || '').trim();
+      if (num && !/^910+$/.test(num)) { wa.href = 'https://wa.me/' + encodeURIComponent(num); wa.classList.remove('hidden'); }
+      else wa.classList.add('hidden');
+    }
   }
 
   function renderCounter() {
@@ -788,41 +781,53 @@
   }
 
   function initMotion() {
-    if (!document.getElementById('v2-scroll-progress')) {
+    if (!document.getElementById('scroll-progress')) {
       const bar = document.createElement('div');
-      bar.id = 'v2-scroll-progress';
-      bar.className = 'v2-scroll-progress';
+      bar.id = 'scroll-progress';
+      bar.className = 'scroll-progress';
       document.body.appendChild(bar);
 
       const topBtn = document.createElement('button');
       topBtn.type = 'button';
-      topBtn.id = 'v2-top-btn';
-      topBtn.className = 'v2-top-btn';
+      topBtn.id = 'top-btn';
+      topBtn.className = 'top-btn';
       topBtn.setAttribute('aria-label', 'Back to top');
       topBtn.textContent = '↑';
       topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
       document.body.appendChild(topBtn);
 
+      let ticking = false;
       window.addEventListener('scroll', function () {
-        const doc = document.documentElement;
-        const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
-        bar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
-        topBtn.classList.toggle('show', window.scrollY > 360);
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          const doc = document.documentElement;
+          const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
+          bar.style.transform = 'scaleX(' + Math.min(1, window.scrollY / max) + ')';
+          topBtn.classList.toggle('show', window.scrollY > 320);
+          document.body.classList.toggle('scrolled', window.scrollY > 56);
+          ticking = false;
+        });
       }, { passive: true });
     }
 
-    const targets = document.querySelectorAll('.section-head, .split-grid, .hero-strip, .quote-band, .event-row, .lineage-node, .card');
     if (typeof IntersectionObserver !== 'function') return;
+    document.documentElement.classList.add('motion-ready');
+    const targets = document.querySelectorAll('.section-head, .split, .pathway-card, .kpi-card, .quote-block, .event-row, .lineage-node, .social-card, .card');
     const io = new IntersectionObserver(function (entries) {
+      let idx = 0;
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
+          const el = entry.target;
+          el.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
+          idx++;
+          el.classList.add('is-visible');
+          io.unobserve(el);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     targets.forEach(function (el) {
-      el.classList.add('v2-reveal');
+      el.classList.add('reveal');
       io.observe(el);
     });
   }
@@ -892,25 +897,6 @@
           renderPageContent();
         });
     }
-  }
-
-  function renderMobileQuickBar() {
-    let bar = document.getElementById('mobile-quickbar');
-    if (!bar) {
-      bar = document.createElement('nav');
-      bar.id = 'mobile-quickbar';
-      bar.className = 'mobile-quickbar';
-      bar.setAttribute('aria-label', 'Quick actions');
-      document.body.appendChild(bar);
-    }
-    const page = activePage();
-    const icCounter = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
-    const icBook = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
-    const icPhone = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-    bar.innerHTML =
-      '<a href="./counter.html"' + (page === 'counter.html' ? ' class="active"' : '') + '>' + icCounter + '<span>' + t('उपासना नोंद', 'Entry') + '</span></a>' +
-      '<a href="./resources.html"' + (page === 'resources.html' ? ' class="active"' : '') + '>' + icBook + '<span>' + t('स्तोत्र संग्रह', 'Stotras') + '</span></a>' +
-      '<a href="./contact.html"' + (page === 'contact.html' ? ' class="active"' : '') + '>' + icPhone + '<span>' + t('संपर्क', 'Contact') + '</span></a>';
   }
 
   document.addEventListener('DOMContentLoaded', function () {

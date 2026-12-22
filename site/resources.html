@@ -4,25 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>स्तोत्र संग्रह | Stotra Sangraha — CVP Washim</title>
+  <meta name="description" content="श्री ललिता सहस्त्रनाम स्तोत्र, श्री दुर्गा सप्तश्लोकी स्तोत्र व महामंत्र नामस्मरण वाचन कक्ष." />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body>
+<body class="has-overlay-hero">
   <header id="site-header" class="site-header"></header>
-  <main>
-    <section class="page-hero">
-      <div class="container">
-        <h1 data-en="Stotra Sangraha">स्तोत्र संग्रह</h1>
-        <p data-en="Read Shri Lalita Sahasranama, Durga Saptashloki, and Mahamantra inside our clean embedded reader.">डाउनलोड न करता थेट वाचता येणारे स्तोत्र संग्रह व उपासना नोंद पोर्टल.</p>
+  <main id="main-content">
+    <section class="page-hero-photo">
+      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/stotra-hero.jpg');" aria-hidden="true"></div>
+      <div class="page-hero-photo-scrim" aria-hidden="true"></div>
+      <div class="container page-hero-photo-inner">
+        <div class="page-hero-photo-copy">
+          <h1 data-en="Stotra Sangraha">स्तोत्र संग्रह</h1>
+          <p data-en="Read Shri Lalita Sahasranama, Durga Saptashloki, and Mahamantra inside our quiet embedded reader.">डाउनलोड न करता थेट वाचता येणारा स्तोत्र संग्रह वाचन कक्ष.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section section-sand">
+    <section class="section surface-white">
       <div class="container">
-        <div id="stotra-reader" class="stotra-reader-wrap hidden">
+        <div id="stotra-reader" class="stotra-reader hidden">
           <div id="stotra-tabs" class="stotra-tabs" role="tablist"></div>
           <div id="stotra-frame-box" class="stotra-frame-box" oncontextmenu="return false"></div>
         </div>
@@ -30,11 +35,11 @@
       </div>
     </section>
 
-    <section class="cta-band">
-      <div class="container" style="max-width:680px;">
-        <h2 class="display-title" data-en="Finished Today's Recitation?">आजचे पारायण पूर्ण झाले?</h2>
-        <p class="section-sub" style="margin-bottom:22px;" data-en="Record your daily count and keep your Upasana streak going.">आपली दैनंदिन उपासना संख्या नोंदवून सातत्य टिकवून ठेवा.</p>
-        <a href="./counter.html" class="btn btn-primary" data-en="Record Daily Entry →">आजची उपासना नोंद करा →</a>
+    <section class="section surface-neutral">
+      <div class="container" style="max-width:640px;text-align:center;">
+        <h2 class="headline-lg" style="margin-bottom:12px;" data-en="Finished today's recitation?">आजचे पारायण पूर्ण झाले?</h2>
+        <p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:24px;" data-en="Record your daily count and keep your Upasana streak steady.">आपली दैनंदिन उपासना संख्या नोंदवून सातत्य टिकवून ठेवा.</p>
+        <a href="./counter.html" class="btn btn-primary" data-en="Record daily entry">आजची उपासना नोंद करा</a>
       </div>
     </section>
   </main>
