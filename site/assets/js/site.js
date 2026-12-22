@@ -147,7 +147,7 @@
         '<div class="navbar-wrap">' +
           '<div class="container nav-row">' +
             '<a href="./index.html" class="brand-link">' +
-              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/sri-yantra.jpg') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/sri-yantra.jpg\';" />' +
+              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/brand/logo-mark.png') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/brand/logo-emblem-transparent.png\';" />' +
               '<div>' +
                 '<div class="brand-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
                 '<div class="brand-sub">' + escapeHtml(t(b.cityMr || '', b.cityEn || '')) + '</div>' +
@@ -191,7 +191,7 @@
         '<div class="container">' +
           '<div class="footer-grid">' +
             '<div>' +
-              '<div class="footer-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
+              '<img class="footer-brand-logo" src="' + escapeHtml(C.logoFullUrl || './assets/images/brand/logo-full-transparent.png') + '" alt="' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '" onerror="this.style.display=\'none\';" />' +
               '<p class="body-md" style="color:var(--color-on-surface-muted);max-width:360px;">' + escapeHtml(t(b.addressMr || '', b.addressEn || '')) + '</p>' +
               (socBtns ? '<div class="footer-social">' + socBtns + '</div>' : '') +
             '</div>' +

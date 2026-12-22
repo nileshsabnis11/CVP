@@ -1,9 +1,11 @@
-const CACHE_NAME = 'cvp-upasana-v4';
+const CACHE_NAME = 'cvp-upasana-v5';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './config.js'
+  './config.js',
+  './favicon-32x32.png',
+  './icon-192.png'
 ];
 
 self.addEventListener('install', function (event) {

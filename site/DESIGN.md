@@ -4,6 +4,7 @@ name: Satsang Foundation (CVP Washim Edition)
 description: A serene, editorial light system with warm earth-toned accents and a contemplative, humanist voice.
 colors:
   primary: "#a86538"
+  brand-crimson: "#830e10"
   primary-ink: "#8c512a"
   secondary: "#cccccc"
   tertiary: "#040404"
@@ -109,3 +110,13 @@ Serene, devotional, editorial light system using exact Satsang Foundation tokens
 - **Contrast note:** `#a86538` on `#ffffff` measures `4.58:1` (passes WCAG AA). On `#f7efe4` parchment, `#a86538` measures `4.02:1`, so small `12px` chip and overline text on parchment uses `--color-primary-ink: #8c512a` to keep normal text readable while preserving the exact camel-brown hue.
 - **No flashy gradients or sharp corners:** Flat tonal layering (`#ffffff` surface, `#f7efe4` parchment, `#e8dfd0` 1px borders), soft rounded containers (`16px`), inputs (`8px`), and full-pill buttons (`9999px`, `44px` height).
 - **Motion:** Progressive reveal (`.motion-ready` on `<html>` only after `IntersectionObserver` is active; visible by default), `cubic-bezier(0.16, 1, 0.3, 1)` entrances, `prefers-reduced-motion` renders final state immediately.
+
+## Official Brand Identity Assets
+
+Derived pixel-accurately from the official crimson (`#830e10`) crest with clean anti-aliased alpha extraction (no AI redrawing of sacred symbols or Devanagari text).
+
+- **Navbar emblem:** `./assets/images/brand/logo-mark.png` (`256×256`, white rounded badge, ~37 KB — replaces legacy 5.07 MB GitHub image)
+- **Transparent emblem variants:** `./assets/images/brand/logo-emblem-transparent.png` (crimson) & `./assets/images/brand/logo-emblem-light.png` (white for dark surfaces)
+- **Full lockup (crest + wordmark):** `./assets/images/brand/logo-full-transparent.png` (footer) & `./assets/images/brand/logo-full-white.png`
+- **Social share preview (`og:image`):** `./assets/images/brand/og-image.png` (`1200×630` parchment editorial card)
+- **Favicons & PWA icons** (in `site/`, `docs/`, and synced to `site/app/`): `favicon.ico` (`16/32/48` rounded squircle), `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (`180×180`), `icon-192.png`, `icon-512.png`. `Index.html` embeds the `32×32` PNG inline as a data URI for instant Apps Script loading.

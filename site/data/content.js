@@ -20,9 +20,11 @@ window.CVP_SITE_CONTENT = {
   // Live Upasana Counter URL (hosted same-origin under /app/index.html, embedded on counter.html)
   counterUrl: './app/index.html',
 
-  // Official Peetham branding assets
+  // Official Peetham branding assets (local fast PNGs built from the official crest)
   bannerUrl: 'https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png',
-  faviconUrl: 'https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/Gemini_Generated_Image.png',
+  faviconUrl: './assets/images/brand/logo-mark.png',
+  logoFullUrl: './assets/images/brand/logo-full-transparent.png',
+  logoLightUrl: './assets/images/brand/logo-emblem-light.png',
 
   brand: {
     invocation: '॥ श्री मात्रे नमः ॥',

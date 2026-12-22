@@ -6,6 +6,7 @@
 
 :root {
   /* Palette tokens */
+  --color-brand-crimson: #830e10; /* Official Peetham crest crimson */
   --color-primary: #a86538;
   --color-primary-hover: #91552d;
   --color-primary-ink: #8c512a; /* AA-safe camel-brown for small text on #f7efe4 */
@@ -362,10 +363,16 @@ body.has-overlay-hero.scrolled .navbar-wrap {
 .brand-logo {
   width: 44px;
   height: 44px;
+  padding: 2px;
   border-radius: var(--radius-md);
-  object-fit: cover;
+  object-fit: contain;
   border: 1px solid var(--color-muted);
   background: var(--color-surface);
+  transition: box-shadow 0.24s var(--ease-calm), border-color 0.24s var(--ease-calm);
+}
+body.has-overlay-hero:not(.scrolled) .brand-logo {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
 }
 
 .brand-title {
@@ -1653,6 +1660,13 @@ main { flex: 1; }
   margin-bottom: var(--space-md);
 }
 @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; } }
+
+.footer-brand-logo {
+  width: 152px;
+  height: auto;
+  display: block;
+  margin-bottom: 14px;
+}
 
 .footer-title {
   font-family: var(--font-serif);
