@@ -9,24 +9,32 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="theme-color" content="#a86538" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta property="og:image" content="https://chitkalavimarshan.in/assets/images/brand/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body>
+<body class="has-overlay-hero">
   <header id="site-header" class="site-header"></header>
   <main id="main-content">
-    <section class="section-compact surface-neutral">
-      <div class="container">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
-          <div>
-            <span class="overline" style="margin-bottom:2px;" data-en="Daily sadhana portal">दैनंदिन साधना पोर्टल</span>
-            <h1 class="headline-lg" data-en="Daily Upasana Parayan Counter">दैनंदिन उपासना पारायण नोंद</h1>
-          </div>
-          <a id="counter-direct-link" href="./app/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-en="Open fullscreen">स्वतंत्र टॅबमध्ये उघडा</a>
+    <section class="page-hero-photo page-hero-photo--compact page-hero-photo--luminous">
+      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/counter-hero.jpg');background-position:center 68%;--hero-br:1.12;" aria-hidden="true"></div>
+      <div class="page-hero-photo-scrim" aria-hidden="true"></div>
+      <div class="container page-hero-photo-inner">
+        <div class="page-hero-photo-copy">
+          <h1 data-en="Daily Upasana Entry">दैनंदिन उपासना नोंद</h1>
+          <p data-en="Record today's Parayan count, track your streak, and follow collective progress.">नित्य पारायण संख्या नोंदवा, सलग दिवस पहा आणि सामुदायिक प्रगती अनुभवा.</p>
         </div>
-        <iframe id="counter-iframe" class="counter-frame" src="./app/index.html?embed=1" title="CVP Upasana Counter" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section class="counter-section surface-neutral">
+      <div class="container counter-container">
+        <iframe id="counter-iframe" class="counter-frame counter-frame--seamless" src="./app/index.html?embed=1" title="CVP Upasana Counter" scrolling="no"></iframe>
       </div>
     </section>
   </main>

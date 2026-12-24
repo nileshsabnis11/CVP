@@ -11,16 +11,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="theme-color" content="#a86538" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <meta property="og:image" content="https://chitkalavimarshan.in/assets/images/brand/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body class="has-overlay-hero">
+<body class="has-overlay-hero home-v2">
   <header id="site-header" class="site-header"></header>
   <main id="main-content">
-    <!-- Full-Bleed Immersive Hero (Satsang Foundation style) -->
+    <!-- 1. Full-Bleed Sanctuary Hero (golden shikhar clearly visible) -->
     <section class="hero-immersive">
       <div class="hero-immersive-bg" style="background-image:url('./assets/images/lalitambika-hero.jpg');" aria-hidden="true"></div>
       <div class="hero-immersive-scrim" aria-hidden="true"></div>
@@ -35,83 +38,123 @@
           </div>
         </div>
       </div>
+      <a href="#daily-quote-bar" class="hero-scroll-cue" aria-label="Scroll down">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
     </section>
 
-    <!-- Daily Rotating Reflection -->
-    <div id="daily-quote-bar" class="reflection-strip hidden">
+    <!-- 2. Daily Rotating Reflection Ribbon -->
+    <div id="daily-quote-bar" class="reflection-strip home-v2-reflection hidden">
       <div class="container reflection-inner">
         <span class="chip" data-en="Today's Reflection">आजचे चिंतन</span>
         <span id="daily-quote-text"></span>
       </div>
     </div>
 
-    <!-- Welcome Split -->
-    <section class="section surface-white">
+    <!-- 3. Heritage Welcome Split (arch-framed Sri Yantra folio + 3 anchor pillars) -->
+    <section class="section surface-white home-v2-welcome">
       <div class="container">
-        <div class="split">
-          <div class="split-frame">
-            <img src="./assets/images/sri-yantra.jpg" alt="Sri Yantra sacred geometric diagram" />
-          </div>
-          <div>
+        <div class="home-v2-split">
+          <figure class="home-v2-folio">
+            <div class="home-v2-folio-frame">
+              <img src="./assets/images/sri-yantra.jpg" alt="Sri Yantra sacred geometric diagram" loading="lazy" />
+            </div>
+            <figcaption data-en="Shri Chakra · Sacred Geometry">॥ श्री चक्र · पावन उपासना प्रतीक ॥</figcaption>
+          </figure>
+          <div class="home-v2-welcome-copy">
             <span class="overline" data-en="Welcome">स्वागतम्</span>
-            <h2 class="headline-lg" style="margin-bottom:16px;" data-en="Stillness, devotion, and collective sadhana">श्रद्धा, साधना आणि सामूहिक उपासना</h2>
-            <p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:24px;" data-en="Shri Chitkala Vimarshan Peetham brings seekers together through daily recitation of Shri Lalita Sahasranama, Shri Durga Saptashloki Stotra, and Mahamantra chanting—cultivating steadiness and peace in everyday life.">श्री चित्कला विमर्शन पीठम्, वाशीम येथे दररोज श्री ललिता सहस्त्रनाम, श्री दुर्गा सप्तश्लोकी स्तोत्र आणि महामंत्र नामस्मरणाच्या माध्यमातून सर्व साधक एकत्र जोडले जातात. सातत्यपूर्ण उपासनेतून मनाला शांती आणि स्थिरता प्राप्त होते.</p>
-            <a href="./about.html" class="btn-link" data-en="Read our tradition →">आमची परंपरा जाणून घ्या →</a>
+            <h2 class="headline-lg home-v2-heading" data-en="Stillness, devotion, and collective sadhana">श्रद्धा, साधना आणि सामूहिक उपासना</h2>
+            <p class="body-lg home-v2-prose" data-en="Shri Chitkala Vimarshan Peetham brings seekers together through daily recitation of Shri Lalita Sahasranama, Shri Durga Saptashloki Stotra, and Mahamantra chanting—cultivating steadiness and peace in everyday life.">श्री चित्कला विमर्शन पीठम्, वाशीम येथे दररोज श्री ललिता सहस्त्रनाम, श्री दुर्गा सप्तश्लोकी स्तोत्र आणि महामंत्र नामस्मरणाच्या माध्यमातून सर्व साधक एकत्र जोडले जातात. सातत्यपूर्ण उपासनेतून मनाला शांती आणि स्थिरता प्राप्त होते.</p>
+            <div class="home-v2-facts">
+              <div>
+                <strong data-en="Washim">वाशीम</strong>
+                <span data-en="Dedicated center">साधना केंद्र</span>
+              </div>
+              <div>
+                <strong data-en="Daily">नित्य</strong>
+                <span data-en="Collective Parayan">सामूहिक पारायण</span>
+              </div>
+              <div>
+                <strong data-en="Parampara">परंपरा</strong>
+                <span data-en="Guided lineage">गुरु मार्गदर्शित</span>
+              </div>
+            </div>
+            <a href="./about.html" class="btn-link" data-en="Read our tradition">आमची परंपरा जाणून घ्या</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3 Quiet Pathways -->
-    <section class="section surface-neutral">
+    <!-- 4. Photo-Backed Editorial Pathway Trio -->
+    <section class="section surface-neutral home-v2-pathways">
       <div class="container">
-        <div class="section-head">
-          <span class="overline" data-en="Pathways">उपासना मार्ग</span>
-          <h2 class="headline-lg" data-en="Explore the Peetham">पीठातील प्रमुख विभाग</h2>
+        <div class="home-v2-section-head">
+          <div>
+            <span class="overline" data-en="Pathways">उपासना मार्ग</span>
+            <h2 class="headline-lg" data-en="Explore the Peetham">पीठातील प्रमुख विभाग</h2>
+          </div>
           <p data-en="Daily practice, sacred lineage, and stotra texts gathered in one calm place.">नित्य उपासना, पावन गुरु परंपरा आणि स्तोत्र संग्रह एकाच शांत ठिकाणी.</p>
         </div>
-        <div class="grid-3">
-          <a href="./upasana.html" class="pathway-card">
-            <span class="overline">01</span>
-            <h3 class="headline-md" data-en="Upasana &amp; Sankalpa">उपासना व संकल्प</h3>
-            <p data-en="Guidance for Lalita Sahasranama, Durga Saptashloki, and Mahamantra chanting.">ललिता सहस्त्रनाम, दुर्गा सप्तश्लोकी आणि महामंत्र मार्गदर्शन.</p>
-            <span class="btn-link" data-en="Open →">पहा →</span>
+        <div class="home-v2-media-grid">
+          <a href="./upasana.html" class="home-v2-media-card">
+            <div class="home-v2-media-thumb">
+              <img src="./assets/images/upasana-hero.jpg" alt="Shri Lalitambika Upasana" style="object-position:center 10%;" loading="lazy" />
+              <span class="home-v2-num">01</span>
+            </div>
+            <div class="home-v2-media-body">
+              <h3 class="headline-md" data-en="Upasana &amp; Sankalpa">उपासना व संकल्प</h3>
+              <p data-en="Guidance for Shri Lalita Sahasranama, Shri Durga Saptashloki Stotra, and Mahamantra chanting.">श्री ललिता सहस्त्रनाम, श्री दुर्गा सप्तश्लोकी स्तोत्र आणि महामंत्र मार्गदर्शन.</p>
+              <span class="btn-link" data-en="Explore">पहा</span>
+            </div>
           </a>
-          <a href="./guru-parampara.html" class="pathway-card">
-            <span class="overline">02</span>
-            <h3 class="headline-md" data-en="Guru Parampara">गुरु परंपरा</h3>
-            <p data-en="The sacred lineage and spiritual heritage guiding the Peetham.">पीठाला मार्गदर्शन करणारी पावन गुरु परंपरा.</p>
-            <span class="btn-link" data-en="Open →">पहा →</span>
+          <a href="./guru-parampara.html" class="home-v2-media-card">
+            <div class="home-v2-media-thumb">
+              <img src="./assets/images/guru-parampara-hero.jpg" alt="Sacred Guru Paduka" style="object-position:center 68%;" loading="lazy" />
+              <span class="home-v2-num">02</span>
+            </div>
+            <div class="home-v2-media-body">
+              <h3 class="headline-md" data-en="Guru Parampara">गुरु परंपरा</h3>
+              <p data-en="The sacred lineage and spiritual heritage guiding the Peetham.">पीठाला मार्गदर्शन करणारी पावन गुरु परंपरा व संस्कार.</p>
+              <span class="btn-link" data-en="Explore">पहा</span>
+            </div>
           </a>
-          <a href="./resources.html" class="pathway-card">
-            <span class="overline">03</span>
-            <h3 class="headline-md" data-en="Stotra Sangraha">स्तोत्र संग्रह</h3>
-            <p data-en="Read Stotras and Mahamantra directly inside our clean viewer.">डाउनलोड न करता थेट येथे वाचा.</p>
-            <span class="btn-link" data-en="Read →">वाचा →</span>
+          <a href="./resources.html" class="home-v2-media-card">
+            <div class="home-v2-media-thumb">
+              <img src="./assets/images/stotra-hero.jpg" alt="Stotra Sangraha manuscripts" style="object-position:center 58%;" loading="lazy" />
+              <span class="home-v2-num">03</span>
+            </div>
+            <div class="home-v2-media-body">
+              <h3 class="headline-md" data-en="Stotra Sangraha">स्तोत्र संग्रह</h3>
+              <p data-en="Read Stotras and Mahamantra directly inside our quiet embedded viewer.">डाउनलोड न करता शांतपणे थेट येथे वाचा.</p>
+              <span class="btn-link" data-en="Read">वाचा</span>
+            </div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Live Collective Progress -->
-    <section class="section surface-white">
+    <!-- 5. Contemplative Dark Sanctuary Band — Live Collective Progress -->
+    <section class="section home-v2-sanctuary">
       <div class="container">
-        <div class="section-head">
-          <span class="overline" data-en="Live Totals">थेट सामूहिक प्रगती</span>
+        <div class="home-v2-sanctuary-head">
+          <img class="home-v2-crest-light" src="./assets/images/brand/logo-emblem-light.png" alt="" loading="lazy" onerror="this.style.display='none';" />
+          <span class="home-v2-sanctuary-kicker" data-en="Live Totals">थेट सामूहिक प्रगती</span>
           <h2 class="headline-lg" data-en="Together in sadhana">सामूहिक उपासना एकूण संख्या</h2>
-          <p data-en="Updated live from our daily Upasana Counter.">दैनंदिन उपासना पारायण नोंद पोर्टलवरून थेट अद्ययावत माहिती.</p>
+          <p data-en="Updated live from our daily Upasana Counter.">दैनंदिन उपासना पारायण नोंद पोर्टलवरून थेट नवीनतम माहिती.</p>
         </div>
-        <div id="home-stats" class="kpi-grid"></div>
-        <div style="text-align:center;margin-top:32px;">
-          <a href="./upasana.html" class="btn btn-secondary" data-en="View active Sankalpa">संकल्प प्रगती पहा</a>
+        <div id="home-stats" class="kpi-grid home-v2-kpis"></div>
+        <div class="home-v2-sanctuary-cta">
+          <a href="./upasana.html" class="btn btn-primary" data-en="View active Sankalpa">संकल्प प्रगती पहा</a>
+          <a href="./counter.html" class="btn btn-hero-ghost" data-en="Record today's entry">आजची नोंद करा</a>
         </div>
       </div>
     </section>
 
-    <!-- Contemplative Quote -->
-    <section class="section surface-neutral">
+    <!-- 6. Sacred Reflection Quote with Official Crest -->
+    <section class="section surface-neutral home-v2-quote-sec">
       <div class="container">
-        <div class="quote-block">
+        <div class="quote-block home-v2-quote">
+          <img class="home-v2-crest-dark" src="./assets/images/brand/logo-emblem-transparent.png" alt="" loading="lazy" onerror="this.style.display='none';" />
           <hr class="divider" />
           <blockquote data-en="“Consistent devotion performed daily with a calm mind brings quiet grace into ordinary life.”">“नियमित, श्रद्धेने आणि शांत मनाने केलेली दैनंदिन उपासना जीवनाला स्थिरता आणि शांती प्रदान करते.”</blockquote>
           <cite data-en="— Shri Chitkala Vimarshan Peetham, Washim">— श्री चित्कला विमर्शन पीठम्, वाशीम</cite>
@@ -120,43 +163,45 @@
       </div>
     </section>
 
-    <!-- Upcoming Events -->
+    <!-- 7. Upcoming Events (editorial split header) -->
     <section class="section surface-white">
       <div class="container">
-        <div class="section-head">
-          <span class="overline" data-en="Gatherings">आगामी कार्यक्रम</span>
-          <h2 class="headline-lg" data-en="Events and festivals">उत्सव व सामूहिक पारायण</h2>
+        <div class="home-v2-row-head">
+          <div>
+            <span class="overline" data-en="Gatherings">आगामी कार्यक्रम</span>
+            <h2 class="headline-lg" data-en="Events and festivals">उत्सव व सामूहिक पारायण</h2>
+          </div>
+          <a href="./events.html" class="btn-link" data-en="View all events">सर्व उत्सव पहा</a>
         </div>
         <div id="home-events" class="event-list"></div>
-        <div style="text-align:center;margin-top:32px;">
-          <a href="./events.html" class="btn-link" data-en="View all events →">सर्व उत्सव पहा →</a>
-        </div>
       </div>
     </section>
 
-    <!-- Latest Posts -->
+    <!-- 8. Latest Reflections (editorial split header) -->
     <section class="section surface-neutral">
       <div class="container">
-        <div class="section-head">
-          <span class="overline" data-en="Posts &amp; Reflections">लेख व चिंतन</span>
-          <h2 class="headline-lg" data-en="Latest reflections">नवीन लेख व चिंतन</h2>
+        <div class="home-v2-row-head">
+          <div>
+            <span class="overline" data-en="Posts &amp; Reflections">लेख व चिंतन</span>
+            <h2 class="headline-lg" data-en="Latest reflections">नवीन लेख व चिंतन</h2>
+          </div>
+          <a href="./blog.html" class="btn btn-secondary" data-en="Read all posts">सर्व लेख वाचा</a>
         </div>
         <div id="home-blogs" class="grid-2"></div>
-        <div style="text-align:center;margin-top:32px;">
-          <a href="./blog.html" class="btn btn-primary" data-en="Read all posts">सर्व लेख वाचा</a>
-        </div>
       </div>
     </section>
 
-    <!-- Calm Closing CTA -->
-    <section class="section surface-white">
-      <div class="container" style="max-width:680px;text-align:center;">
-        <span class="overline" data-en="Stay connected">संपर्क</span>
-        <h2 class="headline-lg" style="margin-bottom:12px;" data-en="Stay connected with the Peetham">पीठाशी सदैव जोडलेले राहा</h2>
-        <p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:28px;" data-en="Record your daily Upasana, browse stotra texts, or reach out for participation details.">दररोजची उपासना नोंदवा, स्तोत्र संग्रह पहा किंवा मार्गदर्शनासाठी आमच्याशी संपर्क साधा.</p>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+    <!-- 9. Sunlit Courtyard Photo-Backed Closing Invitation -->
+    <section class="home-v2-closing">
+      <div class="home-v2-closing-bg" style="background-image:url('./assets/images/contact-hero.jpg');" aria-hidden="true"></div>
+      <div class="home-v2-closing-scrim" aria-hidden="true"></div>
+      <div class="container home-v2-closing-inner">
+        <img class="home-v2-crest-light" src="./assets/images/brand/logo-emblem-light.png" alt="" loading="lazy" onerror="this.style.display='none';" />
+        <h2 class="headline-lg" data-en="Stay connected with the Peetham">पीठाशी सदैव जोडलेले राहा</h2>
+        <p data-en="Record your daily Upasana, browse stotra texts, or reach out for participation details.">दररोजची उपासना नोंदवा, स्तोत्र संग्रह पहा किंवा मार्गदर्शनासाठी आमच्याशी संपर्क साधा.</p>
+        <div class="home-v2-closing-actions">
           <a href="./counter.html" class="btn btn-primary" data-en="Daily Upasana Entry">दैनंदिन उपासना नोंद</a>
-          <a href="./contact.html" class="btn btn-secondary" data-en="Connect with us">संपर्क व संवाद</a>
+          <a href="./contact.html" class="btn btn-hero-ghost" data-en="Connect with us">संपर्क व संवाद</a>
         </div>
       </div>
     </section>

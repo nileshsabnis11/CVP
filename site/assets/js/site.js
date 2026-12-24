@@ -173,6 +173,7 @@
         document.body.classList.toggle('large-text', next);
         safeSet(FONT_KEY, next ? '1' : '0');
         renderChrome();
+        syncCounterPrefs();
       });
       const mrBtn = document.getElementById('site-lang-mr');
       const enBtn = document.getElementById('site-lang-en');
@@ -217,9 +218,26 @@
             '</div>' +
           '</div>' +
           '<div class="footer-bottom">' +
-            escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + ' · © ' + new Date().getFullYear() + ' ' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) +
+            '<span id="footer-secret-trigger" style="user-select:none;-webkit-tap-highlight-color:transparent;">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span> · © ' + new Date().getFullYear() + ' ' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) +
           '</div>' +
         '</div>';
+      const secretEl = document.getElementById('footer-secret-trigger');
+      if (secretEl) {
+        let tapCount = 0;
+        let tapTimer = 0;
+        secretEl.addEventListener('click', function () {
+          tapCount++;
+          clearTimeout(tapTimer);
+          if (tapCount >= 3) {
+            tapCount = 0;
+            const url = safeUrl(C.counterUrl) || './app/index.html';
+            const backPage = /^[a-z0-9-]+\.html$/i.test(page) ? page : 'counter.html';
+            window.location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + 'admin=1&back=' + encodeURIComponent(backPage);
+            return;
+          }
+          tapTimer = setTimeout(function () { tapCount = 0; }, 1200);
+        });
+      }
     }
   }
 
@@ -261,6 +279,7 @@
     renderChrome();
     renderMobileQuickBar();
     renderPageContent();
+    syncCounterPrefs();
   }
 
   function openModal(modal) {
@@ -403,7 +422,7 @@
             '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(p.category || 'Article') + '</div>' +
             '<h3 class="headline-md">' + escapeHtml(title) + '</h3>' +
             '<p class="body-md" style="color:var(--color-on-surface-muted);flex:1;">' + escapeHtml(excerpt) + '</p>' +
-            '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button></div>' +
+            '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा', 'Read the story') + '</button></div>' +
           '</div>' +
         '</article>';
       }).join('');
@@ -457,7 +476,7 @@
             '<span class="overline">0' + (i + 1) + ' · ' + t('नित्य साधना', 'Daily Practice') + '</span>' +
             '<h2 class="headline-lg" style="margin-bottom:14px;">' + escapeHtml(t(p.titleMr, p.titleEn)) + '</h2>' +
             '<p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:20px;">' + escapeHtml(t(p.descMr, p.descEn)) + '</p>' +
-            '<a href="./counter.html" class="btn-link">' + t('दैनंदिन नोंद करा →', 'Record daily entry →') + '</a>' +
+            '<a href="./counter.html" class="btn-link">' + t('दैनंदिन नोंद करा', 'Record daily entry') + '</a>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -543,7 +562,7 @@
             '<h2 class="headline-lg" style="margin-bottom:14px;">' + escapeHtml(title) + '</h2>' +
             '<p class="body-lg" style="color:var(--color-on-surface-muted);margin-bottom:16px;">' + escapeHtml(body) + '</p>' +
             '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(calcReadTime(rawBody)) + '</div>' +
-            '<button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button>' +
+            '<button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा', 'Read the story') + '</button>' +
           '</div>';
         feat.classList.remove('hidden');
         bindBlogCards(feat);
@@ -570,7 +589,7 @@
         '<div class="mag-meta">' + escapeHtml(fmtDate(p.date)) + ' / ' + escapeHtml(p.category || 'Article') + '</div>' +
         '<h3 class="headline-md">' + escapeHtml(title) + '</h3>' +
         '<p>' + escapeHtml(excerpt) + '</p>' +
-        '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा →', 'Read the story →') + '</button></div>' +
+        '<div><button type="button" class="btn-link read-blog-btn" data-blog-id="' + escapeHtml(p.id) + '">' + t('पूर्ण लेख वाचा', 'Read the story') + '</button></div>' +
       '</article>';
     }).join('');
     bindBlogCards(grid);
@@ -678,7 +697,8 @@
     const pdfItems = C.resources.map(function (r, idx) { return { r: r, idx: idx }; })
       .filter(function (x) { return Object.prototype.hasOwnProperty.call(x.r, 'pdf'); });
 
-    if (readerWrap && tabsEl && frameBox && pdfItems.length) {
+    const readerActive = !!(readerWrap && tabsEl && frameBox && pdfItems.length);
+    if (readerActive) {
       if (activeStotraIdx === -1) {
         const firstReady = pdfItems.find(function (x) { return !!safeUrl(x.r.pdf); });
         activeStotraIdx = firstReady ? firstReady.idx : pdfItems[0].idx;
@@ -707,7 +727,19 @@
       readerWrap.classList.remove('hidden');
     }
 
-    grid.innerHTML = C.resources.map(function (r, idx) {
+    const gridItems = C.resources
+      .map(function (r, idx) { return { r: r, idx: idx }; })
+      .filter(function (x) { return !readerActive || !Object.prototype.hasOwnProperty.call(x.r, 'pdf'); });
+
+    if (!gridItems.length) {
+      grid.innerHTML = '';
+      grid.classList.add('hidden');
+      return;
+    }
+    grid.classList.remove('hidden');
+    grid.innerHTML = gridItems.map(function (x) {
+      const r = x.r;
+      const idx = x.idx;
       const pdfUrl = safeUrl(r.pdf);
       const hasPdf = Object.prototype.hasOwnProperty.call(r, 'pdf');
       return '<div class="card">' +
@@ -728,11 +760,13 @@
     });
   }
 
+  let contactFormBound = false;
   function renderContact() {
     const ct = C.contact || {};
     const b = C.brand || {};
     const set = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
-    set('ct-address', t(b.addressMr, b.addressEn));
+    const addr = String(t(b.addressMr, b.addressEn) || '').replace(/ :\s*/g, '\u00a0:\u00a0');
+    set('ct-address', addr);
     set('ct-hours', t(ct.hoursMr, ct.hoursEn));
     const phoneEl = document.getElementById('ct-phone');
     if (phoneEl && ct.phone) {
@@ -755,8 +789,109 @@
       if (num && !/^910+$/.test(num)) { wa.href = 'https://wa.me/' + encodeURIComponent(num); wa.classList.remove('hidden'); }
       else wa.classList.add('hidden');
     }
+
+    const form = document.getElementById('contact-form');
+    if (form && !contactFormBound) {
+      contactFormBound = true;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const statusEl = document.getElementById('cf-status');
+        const submitBtn = document.getElementById('cf-submit-btn');
+        const showStatus = function (msg, kind) {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.className = 'contact-status ' + (kind === 'ok' ? 'ok' : 'err');
+        };
+        const name = (document.getElementById('cf-name') || {}).value || '';
+        const mobile = (document.getElementById('cf-mobile') || {}).value || '';
+        const email = (document.getElementById('cf-email') || {}).value || '';
+        const topic = (document.getElementById('cf-topic') || {}).value || 'General';
+        const message = (document.getElementById('cf-message') || {}).value || '';
+        const website = (document.getElementById('cf-website') || {}).value || '';
+        const digits = mobile.replace(/\D+/g, '');
+
+        if (name.trim().length < 2) {
+          showStatus(t('कृपया आपले पूर्ण नाव प्रविष्ट करा.', 'Please enter your full name.'), 'err');
+          return;
+        }
+        if (digits.length < 10 || digits.length > 15) {
+          showStatus(t('कृपया वैध १०–१५ अंकी मोबाईल क्रमांक प्रविष्ट करा.', 'Please enter a valid 10–15 digit mobile number.'), 'err');
+          return;
+        }
+        if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+          showStatus(t('कृपया वैध ईमेल पत्ता प्रविष्ट करा किंवा रिकामा सोडा.', 'Please enter a valid email address or leave it blank.'), 'err');
+          return;
+        }
+        if (message.trim().length < 5) {
+          showStatus(t('कृपया आपला संदेश लिहा (किमान ५ अक्षरे).', 'Please enter a message (at least 5 characters).'), 'err');
+          return;
+        }
+        if (!C.apiUrl) {
+          showStatus(t('संपर्क सर्व्हर उपलब्ध नाही.', 'Contact server is not configured.'), 'err');
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = t('पाठवत आहे...', 'Sending...');
+        }
+        fetch(C.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            fn: 'submitContactMessage',
+            args: [{
+              name: name.trim(),
+              mobile: mobile.trim(),
+              email: email.trim(),
+              topic: topic,
+              message: message.trim(),
+              website: website
+            }]
+          }),
+          redirect: 'follow'
+        }).then(function (r) { return r.json(); })
+          .then(function (env) {
+            const res = env && env.result ? env.result : env;
+            if (res && res.success) {
+              form.reset();
+              showStatus(
+                currentLang === 'en' ? (res.message || 'Thank you! Your message has been received.') : (res.messageMr || res.message || 'धन्यवाद! आपला संदेश प्राप्त झाला आहे.'),
+                'ok'
+              );
+            } else {
+              showStatus(
+                currentLang === 'en' ? ((res && res.message) || 'Could not send message.') : ((res && res.messageMr) || (res && res.message) || 'संदेश पाठवता आला नाही.'),
+                'err'
+              );
+            }
+          }).catch(function () {
+            showStatus(t('तांत्रिक त्रुटी आली. कृपया पुन्हा प्रयत्न करा.', 'Network error. Please try again.'), 'err');
+          }).finally(function () {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = t('संदेश पाठवा', 'Send Message');
+            }
+          });
+      });
+    }
   }
 
+  function syncCounterPrefs() {
+    const frame = document.getElementById('counter-iframe');
+    if (!frame || !frame.contentWindow) return;
+    const targetOrigin = /^https?:/i.test(window.location && window.location.origin || '')
+      ? window.location.origin
+      : '*';
+    try {
+      frame.contentWindow.postMessage({
+        type: 'cvp-prefs',
+        lang: currentLang,
+        largeText: document.body.classList.contains('large-text')
+      }, targetOrigin);
+    } catch (e) {}
+  }
+
+  let counterBound = false;
   function renderCounter() {
     const frame = document.getElementById('counter-iframe');
     const link = document.getElementById('counter-direct-link');
@@ -764,6 +899,25 @@
     const embedUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed=1';
     if (frame && !frame.getAttribute('src')) frame.setAttribute('src', embedUrl);
     if (link) link.href = url;
+    if (frame && !counterBound) {
+      counterBound = true;
+      frame.addEventListener('load', syncCounterPrefs);
+      window.addEventListener('message', function (ev) {
+        if (!ev || ev.source !== frame.contentWindow || !ev.data) return;
+        const myOrigin = (window.location && window.location.origin) || '';
+        if (/^https?:/i.test(myOrigin) && ev.origin !== myOrigin) return;
+        if (ev.data.type === 'cvp-embed-height') {
+          const h = parseInt(ev.data.height, 10);
+          if (!isNaN(h) && h > 0) {
+            frame.style.height = Math.min(14000, Math.max(480, h)) + 'px';
+          }
+        } else if (ev.data.type === 'cvp-scroll-top') {
+          const top = Math.max(0, frame.getBoundingClientRect().top + window.scrollY - 96);
+          window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+      });
+    }
+    syncCounterPrefs();
   }
 
   function renderPageContent() {
@@ -907,5 +1061,10 @@
     renderPageContent();
     initMotion();
     hydrateLiveData();
+    if ('serviceWorker' in navigator && /^https?:/i.test(window.location.protocol || '')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   });
 })();

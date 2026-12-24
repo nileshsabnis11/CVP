@@ -1,0 +1,62 @@
+const CACHE_NAME = 'cvp-site-v1';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './counter.html',
+  './manifest.json',
+  './assets/css/style.css',
+  './assets/js/site.js',
+  './data/content.js',
+  './favicon-32x32.png',
+  './icon-192.png'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(APP_SHELL);
+    }).catch(function () {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.map(function (k) {
+          return k === CACHE_NAME ? Promise.resolve() : caches.delete(k);
+        })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', function (event) {
+  if (!event.request || event.request.method !== 'GET') return;
+  let url;
+  try { url = new URL(event.request.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first so content & code updates appear immediately, with offline fallback.
+  event.respondWith(
+    fetch(event.request)
+      .then(function (resp) {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(event.request, copy);
+          }).catch(function () {});
+        }
+        return resp;
+      })
+      .catch(function () {
+        return caches.match(event.request).then(function (cached) {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') return caches.match('./counter.html');
+          return new Response('', { status: 504, statusText: 'Offline' });
+        });
+      })
+  );
+});

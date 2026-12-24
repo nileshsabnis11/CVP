@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --maroon: #7b1113;
@@ -1188,17 +1188,18 @@
     }
 
     table.history-table thead th {
-      background: #fae7b9;
-      color: var(--maroon);
-      padding: 7px 8px;
-      font-weight: 700;
+      background: var(--canvas);
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 8px;
+      font-weight: 600;
       text-align: center;
     }
 
     table.history-table tbody td {
-      padding: 7px 8px;
+      padding: 8px 8px;
       text-align: center;
-      border-bottom: 1px solid #f3e8cf;
+      border-bottom: 1px solid #f0e8dc;
     }
 
     table.history-table tbody tr:last-child td {
@@ -1415,31 +1416,86 @@
       color: var(--text-muted);
     }
 
-    /* Admin Console (Dedicated Full-Page View) */
+    /* Admin Console (Dedicated Full-Page View — Satsang Editorial Redesign) */
+    body:has(#admin-modal:not(.hidden)) {
+      background: #f7efe4;
+      padding: 20px 16px 36px;
+    }
+
     .admin-page {
+      --admin-primary: #a86538;
+      --admin-primary-hover: #91552d;
+      --admin-crimson: #830e10;
+      --admin-ink: #3b2b23;
+      --admin-muted: #6b5346;
+      --admin-parchment: #f7efe4;
+      --admin-border: #e8dfd0;
+      --admin-serif: 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif;
+      --admin-sans: 'Source Sans 3', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
       width: 100%;
       max-width: 1080px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: #fcfaf7;
+      border: 1px solid var(--admin-border);
+      border-top: 4px solid var(--admin-primary);
       border-radius: 16px;
-      box-shadow: var(--shadow-card);
-      overflow: visible;
-      margin: 8px 0 24px;
-      font-family: var(--font-admin);
+      box-shadow: 0 12px 40px rgba(59, 43, 35, 0.08);
+      overflow: clip;
+      margin: 4px auto 24px;
+      font-family: var(--admin-sans);
+      color: var(--admin-ink);
     }
 
     .admin-page input,
     .admin-page select,
     .admin-page textarea,
     .admin-page button {
-      font-family: var(--font-admin);
+      font-family: var(--admin-sans);
+    }
+
+    .admin-page input,
+    .admin-page select,
+    .admin-page textarea {
+      border-color: var(--admin-border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--admin-ink);
+    }
+
+    .admin-page input:focus,
+    .admin-page select:focus,
+    .admin-page textarea:focus {
+      border-color: var(--admin-primary);
+      outline: 2px solid rgba(168, 101, 56, 0.24);
+      outline-offset: 0;
+    }
+
+    .admin-page .btn-primary {
+      background: var(--admin-primary);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: none;
+      font-weight: 600;
+      min-height: 44px;
+    }
+
+    .admin-page .btn-primary:hover:not(:disabled) {
+      background: var(--admin-primary-hover);
+      box-shadow: 0 4px 14px rgba(59, 43, 35, 0.14);
+    }
+
+    .admin-page .btn-gold {
+      background: var(--admin-parchment);
+      color: var(--admin-ink);
+      border: 1px solid var(--admin-border);
+      border-radius: 9999px;
+    }
+
+    .admin-page .btn-gold:hover:not(:disabled) {
+      background: #eee3d3;
     }
 
     .admin-banner-bar {
-      background: linear-gradient(135deg, #fff9e8 0%, #fae9be 100%);
-      border-bottom: 1px solid var(--border);
-      border-radius: 16px 16px 0 0;
-      padding: 12px 18px;
+      display: none !important;
     }
 
     .admin-banner-slot {
@@ -1451,79 +1507,136 @@
       position: sticky;
       top: 0;
       z-index: 25;
-      background: rgba(255, 249, 232, 0.96);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--admin-border);
       border-radius: 0;
-      padding: 15px 24px;
+      padding: 16px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }
 
     .admin-page-brand {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .admin-brand-logo {
+      width: 44px;
+      height: 44px;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid var(--admin-border);
+      background: #ffffff;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .admin-brand-copy {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
     .admin-page-title {
-      color: var(--maroon);
-      font-size: 1.24rem;
-      font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      font-family: var(--admin-serif);
+      color: var(--admin-ink);
+      font-size: 1.38rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0;
     }
 
     .admin-page-subtitle {
-      color: var(--text-muted);
-      font-size: 0.84rem;
+      color: var(--admin-muted);
+      font-size: 0.85rem;
     }
 
     .admin-back-btn {
       background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--maroon);
-      padding: 9px 16px;
-      border-radius: 9px;
-      font-size: 0.88rem;
+      border: 1px solid var(--admin-border);
+      color: var(--admin-ink);
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s;
-      box-shadow: var(--shadow-sub);
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      box-shadow: none;
     }
 
     .admin-back-btn:hover {
-      background: var(--maroon);
-      border-color: var(--maroon);
-      color: #fff;
+      background: var(--admin-parchment);
+      border-color: var(--admin-primary);
+      color: var(--admin-primary-hover);
     }
 
     .admin-page-body {
-      padding: 22px 24px 26px;
+      padding: 28px 28px 34px;
     }
 
     @media (max-width: 600px) {
+      body:has(#admin-modal:not(.hidden)) {
+        padding: 10px 8px 24px;
+      }
+
+      .admin-page {
+        border-radius: 12px;
+      }
+
       .admin-page-header {
         padding: 14px 16px;
       }
 
       .admin-page-body {
-        padding: 16px;
+        padding: 18px 14px 24px;
       }
     }
 
     .admin-pin-card {
       max-width: 440px;
-      margin: 18px auto;
-      padding: 24px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sub);
+      margin: 28px auto 34px;
+      padding: 36px 32px 32px;
+      background: #ffffff;
+      border: 1px solid var(--admin-border);
+      border-radius: 16px;
+      box-shadow: 0 10px 34px rgba(59, 43, 35, 0.06);
+    }
+
+    .admin-pin-crest {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 14px;
+    }
+
+    .admin-pin-card .admin-subtitle {
+      font-family: var(--admin-serif);
+      font-size: 1.32rem;
+      font-weight: 600;
+      color: var(--admin-ink);
+      text-align: center;
+      border-bottom: 0;
+      padding-bottom: 0;
+      margin-bottom: 6px;
+    }
+
+    .admin-pin-hint {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--admin-muted);
+      margin-bottom: 22px;
+    }
+
+    .admin-pin-card .btn-primary {
+      margin-top: 6px;
     }
 
     /* Top KPI Summary Strip */
@@ -1549,7 +1662,7 @@
     .admin-cap-track {
       width: 100%;
       height: 6px;
-      background: #efe2c1;
+      background: var(--admin-border);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 6px;
@@ -1564,7 +1677,7 @@
     }
 
     .admin-cap-fill.warn {
-      background: #c9922b;
+      background: #a86538;
     }
 
     .admin-cap-fill.danger {
@@ -1585,26 +1698,26 @@
     }
 
     .admin-summary-card {
-      background: linear-gradient(180deg, #fffdf9 0%, #fff8eb 100%);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 14px;
-      box-shadow: var(--shadow-sub);
+      background: #ffffff;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: none;
     }
 
     .admin-summary-label {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 3px;
+      color: var(--admin-muted);
+      margin-bottom: 4px;
     }
 
     .admin-summary-val {
-      font-size: 0.96rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      color: var(--maroon);
+      color: var(--admin-crimson);
       font-variant-numeric: tabular-nums;
     }
 
@@ -1624,12 +1737,12 @@
     }
 
     .admin-section-card {
-      padding: 18px 20px;
+      padding: 22px 24px;
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sub);
+      border: 1px solid var(--admin-border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: none;
     }
 
     .admin-section-card:last-child {
@@ -1671,24 +1784,24 @@
         gap: 6px;
         position: sticky;
         top: 86px;
-        background: var(--surface-soft);
-        border: 1px solid var(--border);
-        border-radius: 12px;
+        background: var(--admin-parchment);
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
         padding: 10px;
       }
     }
 
     .admin-tab {
-      padding: 10px 12px;
-      font-family: var(--font-admin);
+      padding: 10px 14px;
+      font-family: var(--admin-sans);
       font-size: 0.88rem;
       font-weight: 600;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: #fffdf9;
-      color: var(--text-muted);
+      border: 1px solid var(--admin-border);
+      border-radius: 9999px;
+      background: #ffffff;
+      color: var(--admin-muted);
       cursor: pointer;
-      transition: all 0.18s;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
       text-align: center;
       display: flex;
       align-items: center;
@@ -1706,25 +1819,30 @@
     }
 
     .admin-tab::before {
-      font-size: 0.95rem;
-      opacity: 0.85;
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: currentColor;
+      opacity: 0.35;
+      flex-shrink: 0;
     }
 
-    .admin-tab[data-admin-tab="add"]::before { content: '👥'; }
-    .admin-tab[data-admin-tab="settings"]::before { content: '⚙'; }
-    .admin-tab[data-admin-tab="manage"]::before { content: '📊'; }
-
     .admin-tab:hover {
-      background: #fff3d6;
-      color: var(--maroon);
+      background: #eee3d3;
+      color: var(--admin-ink);
     }
 
     .admin-tab.active {
-      background: var(--maroon);
-      color: #fff;
-      border-color: var(--maroon);
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(123, 17, 19, 0.2);
+      background: var(--admin-primary);
+      color: #ffffff;
+      border-color: var(--admin-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(59, 43, 35, 0.12);
+    }
+
+    .admin-tab.active::before {
+      opacity: 0.9;
     }
 
     .admin-panel {
@@ -1902,17 +2020,18 @@
     table.admin-table thead th {
       position: sticky;
       top: 0;
-      background: #fae7b9;
-      color: var(--maroon);
-      padding: 7px 6px;
-      font-weight: 700;
+      background: var(--admin-parchment);
+      color: var(--admin-ink);
+      border-bottom: 1px solid var(--admin-border);
+      padding: 9px 8px;
+      font-weight: 600;
       text-align: center;
       white-space: nowrap;
     }
 
     table.admin-table tbody td {
-      padding: 8px 8px;
-      border-bottom: 1px solid #f3e8cf;
+      padding: 9px 8px;
+      border-bottom: 1px solid #f0e8dc;
       text-align: left;
       vertical-align: middle;
       font-variant-numeric: tabular-nums;
@@ -2213,16 +2332,17 @@
     }
 
     table.report-table thead th {
-      background: #fae7b9;
-      color: var(--maroon);
-      border: 1px solid #e5cf9a;
-      padding: 6px 8px;
+      background: #f7efe4;
+      color: #3b2b23;
+      border: 1px solid #e8dfd0;
+      padding: 8px 8px;
       text-align: center;
+      font-weight: 600;
     }
 
     table.report-table tbody td {
-      border: 1px solid #e5cf9a;
-      padding: 6px 8px;
+      border: 1px solid #e8dfd0;
+      padding: 7px 8px;
       text-align: left;
     }
 
@@ -2645,14 +2765,14 @@
 
     .admin-role-pill {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 4px;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: #fae7b9;
-      color: var(--maroon-dark);
-      border: 1px solid rgba(201, 146, 43, 0.55);
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--admin-parchment);
+      color: var(--admin-crimson);
+      border: 1px solid var(--admin-border);
     }
 
     .admin-role-pill.viewer {
@@ -2662,17 +2782,155 @@
     }
 
     body.embed-mode {
-      background: #f4ece0;
-      padding: 8px 10px 16px;
+      --maroon: #830e10;
+      --maroon-dark: #680b0d;
+      --gold: #a86538;
+      --gold-light: #f0e3d1;
+      --cream: #fcf8f2;
+      --canvas: #f7efe4;
+      --card-bg: #ffffff;
+      --surface-soft: #fcf8f2;
+      --text-main: #3b2b23;
+      --text-muted: #6b5346;
+      --border: #e8dfd0;
+      --border-hairline: rgba(168, 101, 56, 0.22);
+      --shadow-card: 0 4px 20px rgba(59, 43, 35, 0.06);
+      --shadow-sub: 0 1px 4px rgba(59, 43, 35, 0.04);
+      --font-main: 'Source Sans 3', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: #f7efe4;
+      padding: 4px 6px 20px;
+      margin: 0;
+      min-height: 0;
+      overflow-x: hidden;
     }
 
     body.embed-mode #public-shell {
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e8dfd0;
+      border-radius: 16px;
+      box-shadow: 0 6px 28px rgba(59, 43, 35, 0.05);
+      overflow: hidden;
     }
 
-    body.embed-mode .header-utility-bar {
+    body.embed-mode .header,
+    body.embed-mode .header-utility-bar,
+    body.embed-mode .footer {
       display: none !important;
+    }
+
+    body.embed-mode .nav-tabs {
+      margin: 18px 24px 0;
+      padding: 4px;
+      background: #f7efe4;
+      border: 1px solid #e8dfd0;
+      border-radius: 9999px;
+      gap: 4px;
+    }
+
+    body.embed-mode .nav-tab {
+      border-radius: 9999px;
+      padding: 10px 14px;
+      font-weight: 600;
+      color: #6b5346;
+    }
+
+    body.embed-mode .nav-tab:hover {
+      color: #830e10;
+    }
+
+    body.embed-mode .nav-tab.active {
+      background: #ffffff;
+      color: #830e10;
+      border-color: #e8dfd0;
+      box-shadow: 0 2px 8px rgba(59, 43, 35, 0.08);
+    }
+
+    body.embed-mode .content {
+      padding: 22px 24px 26px;
+    }
+
+    body.embed-mode .welcome-box {
+      background: #fcf8f2;
+      border: 1px solid #e8dfd0;
+      border-left: 3px solid #a86538;
+      border-radius: 10px;
+    }
+
+    body.embed-mode .btn-primary {
+      background: #a86538;
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: none;
+      font-weight: 600;
+      min-height: 46px;
+    }
+
+    body.embed-mode .btn-primary:hover:not(:disabled) {
+      background: #91552d;
+      box-shadow: 0 4px 14px rgba(59, 43, 35, 0.14);
+    }
+
+    body.embed-mode .btn-gold {
+      background: #f7efe4;
+      color: #3b2b23;
+      border: 1px solid #e8dfd0;
+      border-radius: 9999px;
+    }
+
+    body.embed-mode .btn-gold:hover:not(:disabled) {
+      background: #ede1cf;
+    }
+
+    body.embed-mode .btn-edit-subtle {
+      background: #fcf8f2;
+      color: #830e10;
+      border: 1.5px dashed rgba(168, 101, 56, 0.55);
+      border-radius: 9999px;
+    }
+
+    body.embed-mode input,
+    body.embed-mode select,
+    body.embed-mode textarea {
+      border-color: #e8dfd0;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #3b2b23;
+    }
+
+    body.embed-mode input:focus,
+    body.embed-mode select:focus,
+    body.embed-mode textarea:focus {
+      border-color: #a86538;
+      outline: 2px solid rgba(168, 101, 56, 0.25);
+      outline-offset: 0;
+    }
+
+    body.embed-mode .modal-backdrop {
+      align-items: flex-start;
+      padding-top: 20px;
+      border-radius: 16px;
+    }
+
+    body.embed-mode .modal-header {
+      background: #f7efe4;
+      border-bottom: 1px solid #e8dfd0;
+    }
+
+    @media (max-width: 640px) {
+      body.embed-mode {
+        padding: 4px 2px 16px;
+      }
+      body.embed-mode #public-shell {
+        border-radius: 12px;
+      }
+      body.embed-mode .nav-tabs {
+        margin: 12px 10px 0;
+      }
+      body.embed-mode .content {
+        padding: 14px 12px 18px;
+      }
     }
   </style>
 </head>
@@ -2948,7 +3206,7 @@
               <button type="button" id="repeat-last-btn" class="btn btn-gold hidden"></button>
               <div class="form-group">
                 <label class="field-label" for="ls-count" data-en="Shri Lalita Sahasranama Parayan Count (Optional)">
-                  श्री ललिता सहस्त्रनाम स्तोत्र ची पारायण संख्या / Parayana Count of LS
+                  श्री ललिता सहस्त्रनाम स्तोत्राची पारायण संख्या
                 </label>
                 <select id="ls-count">
                   <option value="" data-en="-- Optional : Select Count --">-- ऐच्छिक : संख्या निवडा --</option>
@@ -2958,7 +3216,7 @@
 
               <div class="form-group">
                 <label class="field-label" for="durga-count" data-en="Shri Durga Saptashloki Parayan Count (Optional)">
-                  श्री दुर्गा सप्तश्लोकी स्तोत्र ची पारायण संख्या / Parayana Count of Shri Durga Saptshloki stotra
+                  श्री दुर्गा सप्तश्लोकी स्तोत्राची पारायण संख्या
                 </label>
                 <select id="durga-count">
                   <option value="" data-en="-- Optional : Select Count --">-- ऐच्छिक : संख्या निवडा --</option>
@@ -2971,11 +3229,11 @@
                 <div class="radio-group" id="mahamantra-group">
                   <label class="radio-option" for="mm-yes">
                     <input type="radio" id="mm-yes" name="mahamantra" value="Yes" />
-                    <span data-en="Yes">होय (Yes)</span>
+                    <span data-en="Yes">होय</span>
                   </label>
                   <label class="radio-option" for="mm-no">
                     <input type="radio" id="mm-no" name="mahamantra" value="No" />
-                    <span data-en="No">नाही (No)</span>
+                    <span data-en="No">नाही</span>
                   </label>
                 </div>
               </div>
@@ -3180,18 +3438,23 @@
     </div>
     <header class="admin-page-header">
       <div class="admin-page-brand">
-        <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
-        <p class="admin-page-subtitle">Shri Chitkala Vimarshan Peetham · Coordinator &amp; System Settings</p>
+        <img class="admin-brand-logo" src="../assets/images/brand/logo-mark.png" alt="Shri Chitkala Vimarshan Peetham" onerror="this.onerror=null;this.src='./icon-192.png';" />
+        <div class="admin-brand-copy">
+          <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
+          <p class="admin-page-subtitle">Shri Chitkala Vimarshan Peetham · Coordinator &amp; System Settings</p>
+        </div>
         <span id="admin-role-badge" class="admin-role-pill hidden"></span>
       </div>
-      <button type="button" id="close-admin-btn" class="admin-back-btn" aria-label="Back to Sadhak App">&larr; Back to Sadhak App</button>
+      <button type="button" id="close-admin-btn" class="admin-back-btn" aria-label="Back to Website">&larr; Back to Website</button>
     </header>
     <main class="admin-page-body">
       <div id="admin-alert" class="alert" role="alert"></div>
 
       <!-- Step A: PIN Verification -->
       <form id="admin-pin-form" class="admin-pin-card" novalidate>
-        <div class="admin-subtitle">Administrator Sign In</div>
+        <img class="admin-pin-crest" src="../assets/images/brand/logo-emblem-transparent.png" alt="" onerror="this.style.display='none';" />
+        <div class="admin-subtitle">Coordinator Sign In</div>
+        <p class="admin-pin-hint">Enter your PIN to manage participants, reports, and website content.</p>
         <div class="form-group">
           <label class="field-label" for="admin-actor-input">Your Name (optional, shown in Audit Log):</label>
           <input type="text" id="admin-actor-input" maxlength="60" placeholder="e.g. Coordinator Name" autocomplete="off" />
@@ -3239,6 +3502,7 @@
           <button type="button" id="admin-tab-settings-btn" class="admin-tab" data-admin-tab="settings">Settings</button>
           <button type="button" id="admin-tab-manage-btn" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
           <button type="button" id="admin-tab-website-btn" class="admin-tab admin-write-only" data-admin-tab="website">Website Content</button>
+          <button type="button" id="admin-tab-messages-btn" class="admin-tab admin-write-only" data-admin-tab="messages">Messages</button>
         </div>
 
         <div>
@@ -3690,6 +3954,21 @@
               </div>
             </form>
             <div id="admin-gal-list" class="admin-results" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Contact Us Messages (_ContactMessages) -->
+        <div id="admin-panel-messages" class="admin-panel hidden">
+          <div class="admin-section-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+              <div>
+                <div class="admin-subtitle" style="margin:0;border:0;padding:0;">Website Contact Messages</div>
+                <p class="helper-text" style="margin-top:4px;">Inquiries submitted via the Contact Us page (stored in Google Sheet tab <code>_ContactMessages</code>).</p>
+              </div>
+              <button type="button" id="admin-msg-refresh-btn" class="btn btn-gold">Refresh Messages</button>
+            </div>
+            <div id="admin-msg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
+            <div id="admin-msg-list" class="admin-results"></div>
           </div>
         </div>
         </div>
@@ -4826,7 +5105,7 @@
           const mmEl = document.createElement('select');
           mmEl.className = 'batch-mm';
           mmEl.id = 'batch-mm-' + idx;
-          mmEl.innerHTML = '<option value="">' + t('-- निवडा --', '-- Select --') + '</option><option value="Yes">' + t('होय (Yes)', 'Yes') + '</option><option value="No">' + t('नाही (No)', 'No') + '</option>';
+          mmEl.innerHTML = '<option value="">' + t('-- निवडा --', '-- Select --') + '</option><option value="Yes">' + t('होय', 'Yes') + '</option><option value="No">' + t('नाही', 'No') + '</option>';
           mmWrap.appendChild(mmLbl);
           mmWrap.appendChild(mmEl);
 
@@ -6416,17 +6695,20 @@
       }
 
       function switchAdminTab(name) {
-        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website') ? 'manage' : name;
+        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website' || name === 'messages') ? 'manage' : name;
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage', 'website'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website', 'messages'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
         if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
           loadAdminBlogs();
           loadAdminGallery();
+        }
+        if (target === 'messages' && state.adminPin && state.adminRole === 'admin') {
+          loadAdminMessages();
         }
         hideAlert(adminAlert);
       }
@@ -6525,6 +6807,13 @@
         state.adminActor = '';
         applyAdminRoleUi('admin');
         if (adminRoleBadge) adminRoleBadge.classList.add('hidden');
+        // Inside website /app/, return cleanly to the main site instead of showing the legacy yellow shell
+        if (INITIAL_OPEN_ADMIN && !/script\.google\.com/i.test(String(window.location && window.location.hostname || ''))) {
+          const params = String(window.location && window.location.search || '');
+          const m = params.match(/[?&]back=([a-z0-9-]+\.html)(?:&|$)/i);
+          window.location.href = '../' + (m ? m[1] : 'counter.html');
+          return;
+        }
         adminModal.classList.add('hidden');
         if (publicShell) publicShell.classList.remove('hidden');
         if (document.documentElement) document.documentElement.lang = 'mr';
@@ -8544,19 +8833,19 @@
         reportTabBtn.addEventListener('click', function () {
           const printHtml =
             '<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><title>Monthly Report</title>' +
-            '<style>body{font-family:"Noto Sans Devanagari",sans-serif;padding:24px;color:#2d1b14;}' +
+            '<style>body{font-family:"Source Sans 3","Noto Sans Devanagari",sans-serif;padding:24px;color:#3b2b23;}' +
             '.report-banner-img{display:block;width:100%;max-width:680px;height:auto;max-height:150px;object-fit:contain;margin:0 auto 12px;border-radius:8px;}' +
-            '.report-top{text-align:center;color:#7b1113;font-weight:700;font-size:1.05rem;margin-bottom:4px;}' +
-            '.report-org{text-align:center;font-size:0.92rem;color:#6b5344;margin-bottom:10px;}' +
-            '.report-heading{text-align:center;color:#7b1113;font-size:1.3rem;margin-bottom:10px;}' +
+            '.report-top{text-align:center;color:#830e10;font-weight:700;font-size:1.05rem;margin-bottom:4px;}' +
+            '.report-org{text-align:center;font-size:0.92rem;color:#6b5346;margin-bottom:10px;}' +
+            '.report-heading{text-align:center;color:#3b2b23;font-size:1.3rem;margin-bottom:10px;}' +
             '.report-totals{font-size:0.86rem;margin-bottom:12px;text-align:center;}' +
             'table.report-table{width:100%;border-collapse:collapse;font-size:0.86rem;margin-bottom:14px;}' +
-            'table.report-table th{background:#fae7b9;color:#7b1113;border:1px solid #e5cf9a;padding:6px 8px;text-align:center;}' +
-            'table.report-table td{border:1px solid #e5cf9a;padding:6px 8px;}' +
-            '.report-foot{font-size:0.78rem;color:#6b5344;text-align:center;margin-top:14px;}' +
+            'table.report-table th{background:#f7efe4;color:#3b2b23;border:1px solid #e8dfd0;padding:7px 8px;text-align:center;font-weight:600;}' +
+            'table.report-table td{border:1px solid #e8dfd0;padding:6px 8px;}' +
+            '.report-foot{font-size:0.78rem;color:#6b5346;text-align:center;margin-top:14px;}' +
             '@media print{.no-print{display:none!important;}}</style></head><body>' +
             '<div class="no-print" style="text-align:right;margin-bottom:12px;">' +
-            '<button onclick="window.print()" style="padding:8px 16px;background:#7b1113;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Print / Save PDF</button></div>' +
+            '<button onclick="window.print()" style="padding:9px 20px;background:#a86538;color:#fff;border:0;border-radius:9999px;cursor:pointer;font-weight:600;">Print / Save PDF</button></div>' +
             monthlyReportArea.innerHTML +
             '<' + 'script>setTimeout(function(){try{window.print();}catch(e){}},250);</' + 'script></' + 'body></' + 'html>';
           const blob = new Blob([printHtml], { type: 'text/html;charset=utf-8' });
@@ -9343,6 +9632,149 @@
         });
       }
 
+      /* ==================== CONTACT MESSAGES ADMIN (_ContactMessages) ==================== */
+      const msgRefreshBtn = $('admin-msg-refresh-btn');
+      const msgSummaryEl = $('admin-msg-summary');
+      const msgListEl = $('admin-msg-list');
+
+      function renderAdminMessagesList(messages) {
+        if (!msgListEl) return;
+        msgListEl.innerHTML = '';
+        if (!Array.isArray(messages) || !messages.length) {
+          if (msgSummaryEl) msgSummaryEl.textContent = 'No messages yet.';
+          const empty = document.createElement('div');
+          empty.className = 'helper-text';
+          empty.textContent = 'Messages submitted from Contact Us will appear here.';
+          msgListEl.appendChild(empty);
+          return;
+        }
+        const newCount = messages.filter(function (m) { return m.status !== 'Resolved'; }).length;
+        if (msgSummaryEl) {
+          msgSummaryEl.textContent = messages.length + ' total · ' + newCount + ' new';
+        }
+        messages.forEach(function (m) {
+          const isResolved = m.status === 'Resolved';
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:10px;background:' + (isResolved ? '#fcfaf7' : '#ffffff') + ';';
+
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:220px;';
+
+          const head = document.createElement('div');
+          head.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;';
+          const nameEl = document.createElement('strong');
+          nameEl.textContent = m.name || '(No name)';
+          nameEl.style.color = '#3b2b23';
+          head.appendChild(nameEl);
+
+          const topicEl = document.createElement('span');
+          topicEl.textContent = m.topic || 'General';
+          topicEl.style.cssText = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#f7efe4;color:#8c512a;border:1px solid #e8dfd0;';
+          head.appendChild(topicEl);
+
+          const statusEl = document.createElement('span');
+          statusEl.textContent = isResolved ? 'Resolved' : 'New';
+          statusEl.style.cssText = isResolved
+            ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#edf7ed;color:#1e5631;'
+            : 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;background:#fcf1ee;color:#830e10;';
+          head.appendChild(statusEl);
+          info.appendChild(head);
+
+          const meta = document.createElement('div');
+          meta.className = 'helper-text';
+          meta.style.marginBottom = '6px';
+          if (m.mobile) {
+            const ph = document.createElement('a');
+            ph.href = 'tel:' + String(m.mobile).replace(/[^\d+]/g, '');
+            ph.textContent = m.mobile;
+            ph.style.cssText = 'color:#830e10;font-weight:600;text-decoration:none;';
+            meta.appendChild(ph);
+            meta.appendChild(document.createTextNode(' · '));
+          }
+          if (m.email) {
+            meta.appendChild(document.createTextNode(m.email + ' · '));
+          }
+          meta.appendChild(document.createTextNode(m.timestamp || ''));
+          info.appendChild(meta);
+
+          const body = document.createElement('div');
+          body.textContent = m.message || '';
+          body.style.cssText = 'font-size:14px;line-height:1.5;color:#3b2b23;white-space:pre-wrap;word-break:break-word;';
+          info.appendChild(body);
+
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'mini-btn';
+          toggleBtn.textContent = isResolved ? 'Reopen' : 'Mark Resolved';
+          toggleBtn.addEventListener('click', function () {
+            toggleBtn.disabled = true;
+            const nextStatus = isResolved ? 'New' : 'Resolved';
+            callServer('adminUpdateContactMessageStatus', [m.rowNumber, nextStatus, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                toggleBtn.disabled = false;
+                showAlert(adminAlert, (res && res.message) || 'Could not update status.', 'error');
+                return;
+              }
+              renderAdminMessagesList(res.messages || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () {
+              toggleBtn.disabled = false;
+              showAlert(adminAlert, 'Technical error while updating message.', 'error');
+            });
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', function () {
+            if (!window.confirm('Delete message from "' + (m.name || 'sender') + '"?')) return;
+            delBtn.disabled = true;
+            callServer('adminDeleteContactMessage', [m.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                delBtn.disabled = false;
+                showAlert(adminAlert, (res && res.message) || 'Could not delete message.', 'error');
+                return;
+              }
+              renderAdminMessagesList(res.messages || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () {
+              delBtn.disabled = false;
+              showAlert(adminAlert, 'Technical error while deleting message.', 'error');
+            });
+          });
+
+          acts.appendChild(toggleBtn);
+          acts.appendChild(delBtn);
+          row.appendChild(info);
+          row.appendChild(acts);
+          msgListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminMessages() {
+        if (!state.adminPin || !msgListEl) return;
+        msgListEl.innerHTML = '<div class="helper-text">Loading messages...</div>';
+        callServer('adminListContactMessages', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            msgListEl.innerHTML = '';
+            const errEl = document.createElement('div');
+            errEl.className = 'helper-text';
+            errEl.textContent = (res && res.message) || 'Could not load messages.';
+            msgListEl.appendChild(errEl);
+            return;
+          }
+          renderAdminMessagesList(res.messages || []);
+        }, function () {
+          msgListEl.innerHTML = '<div class="helper-text">Failed to load messages.</div>';
+        });
+      }
+
+      if (msgRefreshBtn) msgRefreshBtn.addEventListener('click', loadAdminMessages);
+
       /* ==================== INIT ==================== */
       resetBlogForm();
       resetGalForm();
@@ -9374,6 +9806,97 @@
 
       if (INITIAL_OPEN_ADMIN) {
         openAdminModal();
+      }
+
+      // Seamless embed bridge: auto-height + live language/font-size sync with parent site
+      if (document.body && document.body.classList.contains('embed-mode')) {
+        const postOrigin = /^https?:/i.test(window.location && window.location.origin || '')
+          ? window.location.origin
+          : '*';
+        let heightRaf = 0;
+        let lastSentH = 0;
+        const sendEmbedHeight = function (force) {
+          if (heightRaf && !force) return;
+          if (heightRaf) { window.cancelAnimationFrame(heightRaf); heightRaf = 0; }
+          heightRaf = window.requestAnimationFrame(function () {
+            heightRaf = 0;
+            const shell = $('public-shell');
+            if (!shell || !window.parent || window.parent === window) return;
+            const rectH = Math.ceil(shell.getBoundingClientRect().height);
+            const scrollH = Math.ceil(shell.scrollHeight || 0);
+            const h = Math.max(480, Math.max(rectH, scrollH) + 28);
+            if (!force && Math.abs(h - lastSentH) < 2) return;
+            lastSentH = h;
+            try {
+              window.parent.postMessage({ type: 'cvp-embed-height', height: h }, postOrigin);
+            } catch (e) {}
+          });
+        };
+        const shellEl = $('public-shell');
+        if (shellEl && typeof ResizeObserver === 'function') {
+          new ResizeObserver(function () { sendEmbedHeight(false); }).observe(shellEl);
+        }
+        if (shellEl && typeof MutationObserver === 'function') {
+          new MutationObserver(function () { sendEmbedHeight(false); }).observe(shellEl, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style']
+          });
+        }
+        if (shellEl) {
+          shellEl.addEventListener('click', function () {
+            setTimeout(function () { sendEmbedHeight(true); }, 60);
+            setTimeout(function () { sendEmbedHeight(true); }, 280);
+          });
+        }
+        window.addEventListener('resize', function () { sendEmbedHeight(true); });
+        window.addEventListener('load', function () { sendEmbedHeight(true); });
+        [100, 350, 900, 1800, 3200].forEach(function (ms) {
+          setTimeout(function () { sendEmbedHeight(true); }, ms);
+        });
+
+        window.addEventListener('message', function (ev) {
+          if (!ev || ev.source !== window.parent || !ev.data || ev.data.type !== 'cvp-prefs') return;
+          const myOrigin = (window.location && window.location.origin) || '';
+          if (/^https?:/i.test(myOrigin) && ev.origin !== myOrigin) return;
+          if (ev.data.lang === 'en' || ev.data.lang === 'mr') {
+            safeSet(LANG_STORAGE_KEY, ev.data.lang);
+            applyLanguage(ev.data.lang);
+          }
+          if (typeof ev.data.largeText === 'boolean') {
+            safeSet(FONT_STORAGE_KEY, ev.data.largeText ? '1' : '0');
+            applyFontSize(ev.data.largeText);
+          }
+          sendEmbedHeight(true);
+        });
+
+        // When any modal opens in embed mode (e.g. Certificate), scroll parent to top of frame
+        // and ensure iframe is tall enough so the modal renders cleanly in view.
+        if (typeof MutationObserver === 'function') {
+          document.querySelectorAll('.modal-backdrop').forEach(function (modalEl) {
+            let wasHidden = modalEl.classList.contains('hidden');
+            new MutationObserver(function () {
+              const isHidden = modalEl.classList.contains('hidden');
+              if (wasHidden && !isHidden) {
+                try {
+                  window.parent.postMessage({ type: 'cvp-scroll-top' }, postOrigin);
+                } catch (e) {}
+                setTimeout(function () {
+                  const card = modalEl.querySelector('.modal-card');
+                  const needH = card ? Math.ceil(card.getBoundingClientRect().height) + 64 : 760;
+                  const shellH = shellEl ? Math.ceil(shellEl.getBoundingClientRect().height) + 28 : 0;
+                  try {
+                    window.parent.postMessage({ type: 'cvp-embed-height', height: Math.max(needH, shellH, 680) }, postOrigin);
+                  } catch (e) {}
+                }, 60);
+              } else if (!wasHidden && isHidden) {
+                setTimeout(function () { sendEmbedHeight(true); }, 60);
+              }
+              wasHidden = isHidden;
+            }).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+          });
+        }
       }
     })();
   </script>

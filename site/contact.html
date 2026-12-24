@@ -9,6 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="theme-color" content="#a86538" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta property="og:image" content="https://chitkalavimarshan.in/assets/images/brand/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,8 +21,8 @@
 <body class="has-overlay-hero">
   <header id="site-header" class="site-header"></header>
   <main id="main-content">
-    <section class="page-hero-photo">
-      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/contact-hero.jpg');" aria-hidden="true"></div>
+    <section class="page-hero-photo page-hero-photo--luminous">
+      <div class="page-hero-photo-bg" style="background-image:url('./assets/images/contact-hero.jpg');background-position:center 12%;--hero-br:1.18;" aria-hidden="true"></div>
       <div class="page-hero-photo-scrim" aria-hidden="true"></div>
       <div class="container page-hero-photo-inner">
         <div class="page-hero-photo-copy">
@@ -37,7 +41,7 @@
             </span>
             <h2 class="headline-md">Instagram</h2>
             <p data-en="Follow @chitkalavimarshan for daily inspiration, event updates, and Peetham highlights.">दैनंदिन प्रेरणा, रील्स आणि विशेष क्षणांसाठी @chitkalavimarshan ला फॉलो करा.</p>
-            <span class="btn-link" data-en="Follow →">फॉलो करा →</span>
+            <span class="btn-link" data-en="Follow">फॉलो करा</span>
           </a>
           <a href="https://www.facebook.com/Shricvp" target="_blank" rel="noopener noreferrer" class="social-card">
             <span class="social-badge fb" aria-hidden="true">
@@ -45,7 +49,7 @@
             </span>
             <h2 class="headline-md">Facebook</h2>
             <p data-en="Read spiritual posts, festival announcements, and community updates.">आध्यात्मिक लेख, उत्सव घोषणा आणि इतर नवीन माहितीसाठी आमचे Facebook पेज पहा.</p>
-            <span class="btn-link" data-en="Visit page →">पेज पहा →</span>
+            <span class="btn-link" data-en="Visit page">पेज पहा</span>
           </a>
           <a href="https://www.facebook.com/messages/t/Shricvp/" target="_blank" rel="noopener noreferrer" class="social-card">
             <span class="social-badge msg" aria-hidden="true">
@@ -53,7 +57,7 @@
             </span>
             <h2 class="headline-md">Messenger</h2>
             <p data-en="Send a direct message for queries or participation guidance.">उपासना, नोंदणी किंवा कार्यक्रमांच्या मार्गदर्शनासाठी थेट संदेश पाठवा.</p>
-            <span class="btn-link" data-en="Send message →">संदेश पाठवा →</span>
+            <span class="btn-link" data-en="Send message">संदेश पाठवा</span>
           </a>
           <a href="https://www.facebook.com/Shricvp/photos_albums" target="_blank" rel="noopener noreferrer" class="social-card">
             <span class="social-badge alb" aria-hidden="true">
@@ -61,7 +65,7 @@
             </span>
             <h2 class="headline-md" data-en="Photo albums">Facebook अल्बम</h2>
             <p data-en="Browse all 19 public albums including Navratri, Shravan, Dhyan, and Upasana.">नवरात्र विशेष, श्रावण, ध्यान व उपासनेसह सर्व १९ सार्वजनिक अल्बम पहा.</p>
-            <span class="btn-link" data-en="Browse albums →">अल्बम पहा →</span>
+            <span class="btn-link" data-en="Browse albums">अल्बम पहा</span>
           </a>
         </div>
       </div>
@@ -69,26 +73,74 @@
 
     <section class="section surface-neutral">
       <div class="container">
-        <div class="grid-2" style="max-width:920px;margin:0 auto;">
-          <div class="card">
-            <span class="overline" data-en="Visit us">भेट द्या</span>
-            <h2 class="headline-md" data-en="Peetham address">पीठाचा पत्ता</h2>
-            <p id="ct-address" class="body-md" style="color:var(--color-on-surface-muted);"></p>
-            <hr class="divider" />
-            <h3 class="headline-sm" data-en="Visiting hours">दर्शनाच्या वेळा</h3>
-            <p id="ct-hours" class="body-md" style="color:var(--color-on-surface-muted);flex:1;"></p>
-            <div><a id="ct-map" href="https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-en="Open in Google Maps">Google Maps मध्ये पहा</a></div>
+        <div class="contact-split">
+          <div class="card contact-form-card">
+            <div>
+              <span class="overline" data-en="Write to us">संदेश पाठवा</span>
+              <h2 class="headline-lg" style="margin-bottom:6px;" data-en="Send us a message">आम्हाला संदेश पाठवा</h2>
+              <p class="body-md" style="color:var(--color-on-surface-muted);" data-en="Share your question about Upasana, festival participation, or new registration. Our coordinator will respond soon.">उपासना मार्गदर्शन, उत्सव सहभाग किंवा नवीन नोंदणीसाठी खालील फॉर्म भरा. आमचे समन्वयक लवकरच आपल्याशी संपर्क साधतील.</p>
+            </div>
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="contact-form-row">
+                <div class="contact-field">
+                  <label for="cf-name" data-en="Full Name *">पूर्ण नाव *</label>
+                  <input type="text" id="cf-name" name="name" class="input" maxlength="100" required placeholder="आपले पूर्ण नाव" data-en-placeholder="Your full name" />
+                </div>
+                <div class="contact-field">
+                  <label for="cf-mobile" data-en="Mobile Number *">मोबाईल क्रमांक *</label>
+                  <input type="tel" id="cf-mobile" name="mobile" class="input" inputmode="tel" maxlength="15" required placeholder="उदा. 9876543210" data-en-placeholder="e.g. 9876543210" />
+                </div>
+              </div>
+              <div class="contact-form-row">
+                <div class="contact-field">
+                  <label for="cf-email" data-en="Email (optional)">ईमेल (ऐच्छिक)</label>
+                  <input type="email" id="cf-email" name="email" class="input" maxlength="120" placeholder="you@example.com" data-en-placeholder="you@example.com" />
+                </div>
+                <div class="contact-field">
+                  <label for="cf-topic" data-en="Topic">विषय</label>
+                  <select id="cf-topic" name="topic" class="input">
+                    <option value="Upasana Guidance" data-en="Upasana Guidance">उपासना मार्गदर्शन</option>
+                    <option value="Events & Festivals" data-en="Events &amp; Festivals">उत्सव व कार्यक्रम</option>
+                    <option value="New Registration" data-en="New Registration">नवीन साधक नोंदणी</option>
+                    <option value="General" data-en="General Inquiry">इतर चौकशी</option>
+                  </select>
+                </div>
+              </div>
+              <div class="contact-field">
+                <label for="cf-message" data-en="Message *">संदेश *</label>
+                <textarea id="cf-message" name="message" class="input contact-textarea" rows="4" maxlength="2000" required placeholder="आपला प्रश्न किंवा संदेश येथे लिहा..." data-en-placeholder="Write your question or message here..."></textarea>
+              </div>
+              <div class="contact-hp" aria-hidden="true">
+                <label for="cf-website">Website</label>
+                <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <div id="cf-status" class="contact-status hidden" role="alert"></div>
+              <div>
+                <button type="submit" id="cf-submit-btn" class="btn btn-primary" data-en="Send Message">संदेश पाठवा</button>
+              </div>
+            </form>
           </div>
 
-          <div class="card">
-            <span class="overline" data-en="Coordinator">समन्वयक</span>
-            <h2 class="headline-md" data-en="Direct contact">थेट संपर्क</h2>
-            <p class="body-md"><strong data-en="Phone:">दूरध्वनी:</strong> <span id="ct-phone"></span></p>
-            <p id="ct-email-row" class="body-md hidden"><strong data-en="Email:">ईमेल:</strong> <span id="ct-email"></span></p>
-            <div style="flex:1;"></div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <a id="ct-whatsapp" href="https://wa.me/919766413525" target="_blank" rel="noopener noreferrer" class="btn btn-primary hidden" data-en="Message on WhatsApp">WhatsApp वर संपर्क</a>
-              <a href="./counter.html" class="btn btn-secondary" data-en="Daily Upasana Entry">उपासना नोंद</a>
+          <div class="contact-stack">
+            <div class="card">
+              <span class="overline" data-en="Visit us">भेट द्या</span>
+              <h2 class="headline-md" data-en="Peetham address">पीठाचा पत्ता</h2>
+              <p id="ct-address" class="body-md" style="color:var(--color-on-surface-muted);"></p>
+              <hr class="divider" />
+              <h3 class="headline-sm" data-en="Visiting hours">दर्शनाच्या वेळा</h3>
+              <p id="ct-hours" class="body-md" style="color:var(--color-on-surface-muted);"></p>
+              <div><a id="ct-map" href="https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-en="Open in Google Maps">Google Maps मध्ये पहा</a></div>
+            </div>
+
+            <div class="card">
+              <span class="overline" data-en="Coordinator">समन्वयक</span>
+              <h2 class="headline-md" data-en="Direct contact">थेट संपर्क</h2>
+              <p class="body-md"><strong data-en="Phone:">दूरध्वनी:</strong> <span id="ct-phone"></span></p>
+              <p id="ct-email-row" class="body-md hidden"><strong data-en="Email:">ईमेल:</strong> <span id="ct-email"></span></p>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+                <a id="ct-whatsapp" href="https://wa.me/919766413525" target="_blank" rel="noopener noreferrer" class="btn btn-primary hidden" data-en="Message on WhatsApp">WhatsApp वर संपर्क</a>
+                <a href="./counter.html" class="btn btn-secondary" data-en="Daily Upasana Entry">उपासना नोंद</a>
+              </div>
             </div>
           </div>
         </div>
