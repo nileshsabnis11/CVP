@@ -2298,3 +2298,290 @@ html.motion-ready .reveal.is-visible {
 @media (max-width: 560px) {
   .contact-form-row { grid-template-columns: 1fr; }
 }
+
+/* ---- Tabbed Registration & Contact Forms ---- */
+.form-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  background: var(--color-neutral);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-full);
+}
+.form-tab {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-surface-muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+.form-tab:hover { color: var(--color-brand-crimson); }
+.form-tab.active {
+  background: var(--color-surface);
+  color: var(--color-brand-crimson);
+  border-color: var(--color-muted);
+  box-shadow: var(--shadow-soft);
+}
+.contact-form-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field-lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+.chk-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.chk-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chk-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-md);
+  background: #fcfaf7;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+.chk-pill:hover { border-color: var(--color-primary); background: var(--color-neutral); }
+.chk-pill input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+.chk-pill:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-neutral);
+  color: var(--color-brand-crimson);
+}
+.notice-callout {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral);
+  border: 1px solid var(--color-muted);
+  border-left: 3px solid var(--color-primary);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-on-surface);
+}
+.notice-callout strong {
+  display: block;
+  color: var(--color-brand-crimson);
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.reg-wa-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: #edf7ed;
+  border: 1px solid #b7ddb8;
+  color: #1e5631;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.reg-wa-btn {
+  background: #1f9d55;
+  color: #ffffff;
+}
+.reg-wa-btn:hover { background: #188145; color: #ffffff; }
+@media (max-width: 720px) {
+  .contact-form-row--3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .form-tabs { grid-template-columns: 1fr; border-radius: var(--radius-lg); }
+}
+
+/* ---- Upgraded Parayan Registration Form Controls ---- */
+.rf-loc-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rf-hint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-on-surface-muted);
+  margin-top: 4px;
+}
+.rf-hint.ok { color: #1e5631; font-weight: 500; }
+.rf-hint.err { color: #830e10; }
+
+.rf-combo-wrap {
+  position: relative;
+}
+.rf-combo-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 224px;
+  overflow-y: auto;
+  margin-top: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 28px rgba(59, 43, 35, 0.14);
+}
+.rf-combo-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(232, 223, 208, 0.5);
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+}
+.rf-combo-item:last-child { border-bottom: 0; }
+.rf-combo-item:hover,
+.rf-combo-item:focus {
+  background: var(--color-neutral);
+  color: var(--color-primary-ink);
+  outline: none;
+}
+.rf-combo-item small {
+  color: var(--color-on-surface-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rf-combo-empty {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--color-on-surface-muted);
+}
+
+.rf-phone-group {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.rf-dial-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-muted);
+  background: var(--color-neutral);
+  color: var(--color-on-surface);
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.rf-dial-select {
+  width: 106px;
+  flex-shrink: 0;
+  padding-right: 6px;
+}
+.rf-dial-custom {
+  width: 74px;
+  flex-shrink: 0;
+}
+.rf-phone-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.rf-family-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral);
+  border: 1px dashed rgba(168, 101, 56, 0.36);
+}
+.rf-extra-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rf-member-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rf-member-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rf-member-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-primary-ink);
+}
+.rf-member-rm {
+  border: 1px solid #e7c5c5;
+  background: #fdecec;
+  color: #830e10;
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rf-add-member-btn {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 13px;
+}
+.rf-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.rf-privacy {
+  font-size: 12.5px;
+  color: var(--color-on-surface-muted);
+}
+.rf-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  border: 1px solid #b7ddb8;
+  color: #1e5631;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+@media (max-width: 520px) {
+  .rf-phone-group { flex-wrap: wrap; }
+  .rf-dial-select { flex: 1; min-width: 104px; }
+  .rf-phone-input { flex: 1 1 160px; }
+}

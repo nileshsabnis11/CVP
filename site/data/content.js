@@ -42,6 +42,7 @@ window.CVP_SITE_CONTENT = {
   contact: {
     phone: '+91 97664 13525',
     whatsappNumber: '910000000000',
+    parayanWhatsappGroupUrl: '', // Paste your WhatsApp Group invite link here (shown after Parayan registration)
     email: 'info@example.org',
     hoursMr: 'सकाळी ६:०० ते ९:०० · संध्याकाळी ६:०० ते ८:३० (दररोज)',
     hoursEn: '6:00 AM – 9:00 AM · 6:00 PM – 8:30 PM (Daily)',

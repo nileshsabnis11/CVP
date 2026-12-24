@@ -1436,7 +1436,6 @@
       max-width: 1080px;
       background: #fcfaf7;
       border: 1px solid var(--admin-border);
-      border-top: 4px solid var(--admin-primary);
       border-radius: 16px;
       box-shadow: 0 12px 40px rgba(59, 43, 35, 0.08);
       overflow: clip;
@@ -1504,18 +1503,78 @@
     }
 
     .admin-page-header {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--admin-border);
+      position: relative;
+      overflow: hidden;
+      min-height: 256px;
+      background: #3b2419;
+      border-bottom: 2px solid rgba(201, 146, 43, 0.48);
       border-radius: 0;
-      padding: 16px 28px;
+      padding: 20px 28px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .admin-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        url('../assets/images/temple-altar.jpg'),
+        radial-gradient(circle at 78% 24%, rgba(201, 146, 43, 0.36), transparent 56%),
+        linear-gradient(125deg, #3b2419 0%, #5c2b1e 56%, #830e10 100%);
+      background-size: cover;
+      background-position: center 36%;
+      filter: brightness(1.14) contrast(1.05) saturate(1.1);
+      transform-origin: center center;
+      animation: adminHeroDrift 28s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes adminHeroDrift {
+      0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.035) translate3d(-0.6%, -0.4%, 0); }
+    }
+
+    .admin-hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(24, 14, 9, 0.56) 0%, rgba(24, 14, 9, 0.24) 48%, rgba(24, 14, 9, 0.02) 100%),
+        linear-gradient(180deg, rgba(24, 14, 9, 0.22) 0%, rgba(24, 14, 9, 0.0) 38%, rgba(24, 14, 9, 0.56) 100%);
+    }
+
+    .admin-hero-topbar {
+      position: relative;
+      z-index: 2;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 248, 238, 0.16);
+      border: 1px solid rgba(255, 248, 238, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff8ee;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .admin-hero-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
     }
@@ -1525,15 +1584,17 @@
       flex-direction: row;
       align-items: center;
       gap: 14px;
+      flex-wrap: wrap;
     }
 
     .admin-brand-logo {
-      width: 44px;
-      height: 44px;
-      padding: 2px;
-      border-radius: 10px;
-      border: 1px solid var(--admin-border);
-      background: #ffffff;
+      width: 52px;
+      height: 52px;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 252, 247, 0.96);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -1541,47 +1602,57 @@
     .admin-brand-copy {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
 
     .admin-page-title {
       font-family: var(--admin-serif);
-      color: var(--admin-ink);
-      font-size: 1.38rem;
+      color: #ffffff;
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
       font-weight: 600;
-      line-height: 1.2;
+      line-height: 1.18;
       letter-spacing: 0;
+      text-wrap: balance;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.42);
     }
 
     .admin-page-subtitle {
-      color: var(--admin-muted);
-      font-size: 0.85rem;
+      color: rgba(255, 248, 238, 0.92);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
     }
 
     .admin-back-btn {
-      background: #ffffff;
-      border: 1px solid var(--admin-border);
+      background: rgba(255, 252, 247, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
       color: var(--admin-ink);
+      min-height: 44px;
       padding: 10px 20px;
       border-radius: 9999px;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.18s, border-color 0.18s, color 0.18s;
-      box-shadow: none;
+      transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s;
+      box-shadow: 0 4px 16px rgba(24, 14, 9, 0.18);
     }
 
     .admin-back-btn:hover {
-      background: var(--admin-parchment);
+      background: #ffffff;
       border-color: var(--admin-primary);
       color: var(--admin-primary-hover);
+      transform: translateY(-1px);
     }
 
     .admin-page-body {
+      position: relative;
+      z-index: 3;
       padding: 28px 28px 34px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       body:has(#admin-modal:not(.hidden)) {
         padding: 10px 8px 24px;
       }
@@ -1591,7 +1662,28 @@
       }
 
       .admin-page-header {
-        padding: 14px 16px;
+        min-height: 204px;
+        padding: 16px 16px 22px;
+        gap: 20px;
+      }
+
+      .admin-hero-scrim {
+        background:
+          linear-gradient(180deg, rgba(24, 14, 9, 0.36) 0%, rgba(24, 14, 9, 0.14) 38%, rgba(24, 14, 9, 0.74) 100%);
+      }
+
+      .admin-brand-logo {
+        width: 44px;
+        height: 44px;
+      }
+
+      .admin-page-subtitle {
+        font-size: 0.82rem;
+      }
+
+      .admin-back-btn {
+        padding: 8px 16px;
+        font-size: 0.82rem;
       }
 
       .admin-page-body {
@@ -1599,14 +1691,29 @@
       }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .admin-hero-bg {
+        animation: none !important;
+      }
+    }
+
     .admin-pin-card {
+      position: relative;
+      z-index: 4;
       max-width: 440px;
-      margin: 28px auto 34px;
+      margin: 4px auto 30px;
       padding: 36px 32px 32px;
       background: #ffffff;
       border: 1px solid var(--admin-border);
       border-radius: 16px;
-      box-shadow: 0 10px 34px rgba(59, 43, 35, 0.06);
+      box-shadow: 0 12px 36px rgba(59, 43, 35, 0.08);
+    }
+
+    @media (max-width: 640px) {
+      .admin-pin-card {
+        margin: 2px auto 22px;
+        padding: 28px 20px 26px;
+      }
     }
 
     .admin-pin-crest {
@@ -2765,20 +2872,37 @@
 
     .admin-role-pill {
       display: inline-block;
-      margin-top: 4px;
-      padding: 3px 10px;
+      margin-top: 2px;
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 600;
-      background: var(--admin-parchment);
+      background: rgba(255, 248, 238, 0.94);
       color: var(--admin-crimson);
-      border: 1px solid var(--admin-border);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
     }
 
     .admin-role-pill.viewer {
       background: #e0f2fe;
       color: #075985;
       border-color: #7dd3fc;
+    }
+
+    .admin-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      margin-left: 6px;
+      border-radius: 9999px;
+      background: #830e10;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
     }
 
     body.embed-mode {
@@ -3437,15 +3561,22 @@
       <div id="admin-banner-slot" class="banner-wrapper admin-banner-slot"></div>
     </div>
     <header class="admin-page-header">
-      <div class="admin-page-brand">
-        <img class="admin-brand-logo" src="../assets/images/brand/logo-mark.png" alt="Shri Chitkala Vimarshan Peetham" onerror="this.onerror=null;this.src='./icon-192.png';" />
-        <div class="admin-brand-copy">
-          <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
-          <p class="admin-page-subtitle">Shri Chitkala Vimarshan Peetham · Coordinator &amp; System Settings</p>
-        </div>
-        <span id="admin-role-badge" class="admin-role-pill hidden"></span>
+      <div class="admin-hero-bg" aria-hidden="true"></div>
+      <div class="admin-hero-scrim" aria-hidden="true"></div>
+      <div class="admin-hero-topbar">
+        <span class="admin-hero-eyebrow">Coordinator Portal</span>
+        <button type="button" id="close-admin-btn" class="admin-back-btn" aria-label="Back to Website">&larr; Back to Website</button>
       </div>
-      <button type="button" id="close-admin-btn" class="admin-back-btn" aria-label="Back to Website">&larr; Back to Website</button>
+      <div class="admin-hero-bottom">
+        <div class="admin-page-brand">
+          <img class="admin-brand-logo" src="../assets/images/brand/logo-mark.png" alt="Shri Chitkala Vimarshan Peetham" onerror="this.onerror=null;this.src='./icon-192.png';" />
+          <div class="admin-brand-copy">
+            <h1 class="admin-page-title" id="admin-modal-title">Admin Console</h1>
+            <p class="admin-page-subtitle">Shri Chitkala Vimarshan Peetham · Coordinator &amp; System Settings</p>
+          </div>
+          <span id="admin-role-badge" class="admin-role-pill hidden"></span>
+        </div>
+      </div>
     </header>
     <main class="admin-page-body">
       <div id="admin-alert" class="alert" role="alert"></div>
@@ -3455,21 +3586,21 @@
         <img class="admin-pin-crest" src="../assets/images/brand/logo-emblem-transparent.png" alt="" onerror="this.style.display='none';" />
         <div class="admin-subtitle">Coordinator Sign In</div>
         <p class="admin-pin-hint">Enter your PIN to manage participants, reports, and website content.</p>
-        <div class="form-group">
-          <label class="field-label" for="admin-actor-input">Your Name (optional, shown in Audit Log):</label>
-          <input type="text" id="admin-actor-input" maxlength="60" placeholder="e.g. Coordinator Name" autocomplete="off" />
+        <div class="form-group hidden" aria-hidden="true">
+          <label class="field-label" for="admin-actor-input">Your Name (optional):</label>
+          <input type="text" id="admin-actor-input" maxlength="60" placeholder="e.g. Coordinator Name" autocomplete="off" tabindex="-1" />
         </div>
         <div class="form-group">
-          <label class="field-label" for="admin-pin-input">Admin or Viewer PIN:</label>
+          <label class="field-label" for="admin-pin-input">Coordinator PIN:</label>
           <input
             type="password"
             id="admin-pin-input"
             inputmode="numeric"
-            placeholder="Enter Admin or Viewer PIN"
+            placeholder="Enter your PIN"
             autocomplete="off"
             required
           />
-          <span class="helper-text">Enter Full Admin PIN to edit/manage, or a Read-Only Viewer PIN for reports and follow-up.</span>
+          <span class="helper-text">Enter your personal PIN (or Master PIN) to unlock the console.</span>
         </div>
         <button type="submit" id="admin-verify-btn" class="btn btn-primary">Unlock Admin Console</button>
       </form>
@@ -3502,7 +3633,8 @@
           <button type="button" id="admin-tab-settings-btn" class="admin-tab" data-admin-tab="settings">Settings</button>
           <button type="button" id="admin-tab-manage-btn" class="admin-tab" data-admin-tab="manage">Submissions &amp; Logs</button>
           <button type="button" id="admin-tab-website-btn" class="admin-tab admin-write-only" data-admin-tab="website">Website Content</button>
-          <button type="button" id="admin-tab-messages-btn" class="admin-tab admin-write-only" data-admin-tab="messages">Messages</button>
+          <button type="button" id="admin-tab-messages-btn" class="admin-tab admin-write-only" data-admin-tab="messages">Messages<span id="admin-msg-badge" class="admin-tab-badge hidden"></span></button>
+          <button type="button" id="admin-tab-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="registrations">Registrations<span id="admin-reg-badge" class="admin-tab-badge hidden"></span></button>
         </div>
 
         <div>
@@ -3731,6 +3863,36 @@
                 <button type="button" id="admin-viewer-pin-clear-btn" class="btn btn-secondary" style="margin:0;">Disable Viewer PIN</button>
               </div>
             </form>
+          </div>
+
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Manage Coordinators &amp; Personal PINs (<code>_Admins</code>)</div>
+            <span class="helper-text" style="margin-bottom:12px;">Add individual PINs for each coordinator or viewer. Only SHA-256 hashes (never plain PINs) are saved in Google Sheet tab <code>_Admins</code>. Signing in with a personal PIN auto-fills the coordinator name in <code>_AdminLog</code>.</span>
+            <form id="admin-coord-form" novalidate>
+              <input type="hidden" id="admin-coord-row" value="" />
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-coord-name">Coordinator Name:</label>
+                  <input type="text" id="admin-coord-name" maxlength="60" placeholder="e.g. Rajesh Kulkarni" required />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-coord-role">Access Role:</label>
+                  <select id="admin-coord-role">
+                    <option value="admin">Full Admin (Edit &amp; Manage)</option>
+                    <option value="viewer">Read-Only Viewer (Reports only)</option>
+                  </select>
+                </div>
+                <div class="form-group admin-grid-full">
+                  <label class="field-label" for="admin-coord-pin">Personal PIN (4–24 chars; leave blank when editing to keep current):</label>
+                  <input type="password" id="admin-coord-pin" maxlength="24" autocomplete="off" placeholder="Unique PIN for this coordinator" />
+                </div>
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-coord-save-btn" class="btn btn-primary" style="margin:0;">Save Coordinator</button>
+                <button type="button" id="admin-coord-cancel-btn" class="btn btn-secondary hidden" style="margin:0;">Cancel Edit</button>
+              </div>
+            </form>
+            <div id="admin-coord-list" class="admin-results" style="margin-top:14px;"></div>
           </div>
 
           <div class="admin-section-card">
@@ -3969,6 +4131,28 @@
             </div>
             <div id="admin-msg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
             <div id="admin-msg-list" class="admin-results"></div>
+          </div>
+        </div>
+
+        <!-- Tab 6: Parayan Registrations (_Registrations) -->
+        <div id="admin-panel-registrations" class="admin-panel hidden">
+          <div class="admin-section-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:12px;border:1px solid #e8dfd0;background:#fcfaf7;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-weight:600;color:#3b2b23;font-size:0.92rem;">Registration Form:</span>
+                <span id="admin-reg-open-pill" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;background:#edf7ed;color:#1e5631;">● OPEN</span>
+              </div>
+              <button type="button" id="admin-reg-toggle-btn" class="btn btn-secondary" style="margin:0;min-height:38px;padding:8px 18px;font-size:0.84rem;">Close Registration</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+              <div>
+                <div class="admin-subtitle" style="margin:0;border:0;padding:0;">Parayan Registrations</div>
+                <p class="helper-text" style="margin-top:4px;">New Sadhak registrations submitted via the Contact page (stored in Google Sheet tab <code>_Registrations</code>). Approving adds the Sadhak to <code>Master List</code> automatically.</p>
+              </div>
+              <button type="button" id="admin-reg-refresh-btn" class="btn btn-gold">Refresh Registrations</button>
+            </div>
+            <div id="admin-reg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
+            <div id="admin-reg-list" class="admin-results"></div>
           </div>
         </div>
         </div>
@@ -6695,20 +6879,26 @@
       }
 
       function switchAdminTab(name) {
-        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website' || name === 'messages') ? 'manage' : name;
+        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website' || name === 'messages' || name === 'registrations') ? 'manage' : name;
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage', 'website', 'messages'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website', 'messages', 'registrations'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
+        if (target === 'settings' && state.adminPin && state.adminRole === 'admin') {
+          loadAdminAdmins();
+        }
         if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
           loadAdminBlogs();
           loadAdminGallery();
         }
         if (target === 'messages' && state.adminPin && state.adminRole === 'admin') {
           loadAdminMessages();
+        }
+        if (target === 'registrations' && state.adminPin && state.adminRole === 'admin') {
+          loadAdminRegistrations();
         }
         hideAlert(adminAlert);
       }
@@ -6864,11 +7054,23 @@
               return;
             }
             state.adminPin = enteredPin;
-            state.adminActor = String(adminActorInput.value || '').trim();
+            state.adminActor = String(res.actorName || adminActorInput.value || '').trim();
             const loginRole = res.role || 'admin';
             adminPinForm.classList.add('hidden');
             adminUploadPanel.classList.remove('hidden');
             applyAdminRoleUi(loginRole);
+            if (adminRoleBadge) {
+              const roleText = loginRole === 'admin' ? 'Full Admin' : 'Read-Only Viewer';
+              adminRoleBadge.textContent = res.actorName ? (res.actorName + ' · ' + roleText) : roleText;
+              adminRoleBadge.className = 'admin-role-pill' + (loginRole === 'admin' ? '' : ' viewer');
+            }
+            if (typeof updateAdminTabBadge === 'function') {
+              updateAdminTabBadge('admin-msg-badge', res.newMessages || 0);
+              updateAdminTabBadge('admin-reg-badge', res.pendingRegistrations || 0);
+            }
+            if (typeof renderRegOpenStatus === 'function' && typeof res.registrationOpen === 'boolean') {
+              renderRegOpenStatus(res.registrationOpen);
+            }
             renderAdminArchiveInfo(res.archiveInfo);
             renderAdminSankalpPace(res.sankalpPace);
             renderSheetCapacity(res.sheetCapacity);
@@ -9637,10 +9839,24 @@
       const msgSummaryEl = $('admin-msg-summary');
       const msgListEl = $('admin-msg-list');
 
+      function updateAdminTabBadge(id, count) {
+        const el = $(id);
+        if (!el) return;
+        const n = parseInt(String(count || 0), 10) || 0;
+        if (n > 0) {
+          el.textContent = String(n);
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
       function renderAdminMessagesList(messages) {
         if (!msgListEl) return;
         msgListEl.innerHTML = '';
         if (!Array.isArray(messages) || !messages.length) {
+          updateAdminTabBadge('admin-msg-badge', 0);
           if (msgSummaryEl) msgSummaryEl.textContent = 'No messages yet.';
           const empty = document.createElement('div');
           empty.className = 'helper-text';
@@ -9649,6 +9865,7 @@
           return;
         }
         const newCount = messages.filter(function (m) { return m.status !== 'Resolved'; }).length;
+        updateAdminTabBadge('admin-msg-badge', newCount);
         if (msgSummaryEl) {
           msgSummaryEl.textContent = messages.length + ' total · ' + newCount + ' new';
         }
@@ -9774,6 +9991,409 @@
       }
 
       if (msgRefreshBtn) msgRefreshBtn.addEventListener('click', loadAdminMessages);
+
+      /* ==================== PARAYAN REGISTRATIONS ADMIN (_Registrations) ==================== */
+      const regRefreshBtn = $('admin-reg-refresh-btn');
+      const regSummaryEl = $('admin-reg-summary');
+      const regListEl = $('admin-reg-list');
+      const regOpenPill = $('admin-reg-open-pill');
+      const regToggleBtn = $('admin-reg-toggle-btn');
+      let currentRegOpen = true;
+
+      function renderRegOpenStatus(isOpen) {
+        currentRegOpen = !!isOpen;
+        if (regOpenPill) {
+          regOpenPill.textContent = currentRegOpen ? '● OPEN' : '● CLOSED';
+          regOpenPill.style.background = currentRegOpen ? '#edf7ed' : '#fdecec';
+          regOpenPill.style.color = currentRegOpen ? '#1e5631' : '#830e10';
+        }
+        if (regToggleBtn) {
+          regToggleBtn.textContent = currentRegOpen ? 'Close Registration' : 'Open Registration';
+        }
+      }
+
+      if (regToggleBtn) {
+        regToggleBtn.addEventListener('click', function () {
+          const nextState = !currentRegOpen;
+          if (!nextState && !window.confirm('Close the Parayan Registration form? Visitors will only see the Contact Us form.')) return;
+          regToggleBtn.disabled = true;
+          callServer('adminSaveRegistrationStatus', [nextState, state.adminPin, state.adminActor], function (res) {
+            regToggleBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Could not update registration status.', 'error');
+              return;
+            }
+            renderRegOpenStatus(!!res.registrationOpen);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            regToggleBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while updating registration status.', 'error');
+          });
+        });
+      }
+
+      function renderAdminRegistrationsList(regs) {
+        if (!regListEl) return;
+        regListEl.innerHTML = '';
+        if (!Array.isArray(regs) || !regs.length) {
+          updateAdminTabBadge('admin-reg-badge', 0);
+          if (regSummaryEl) regSummaryEl.textContent = 'No registrations yet.';
+          const empty = document.createElement('div');
+          empty.className = 'helper-text';
+          empty.textContent = 'Parayan registrations submitted from the Contact page will appear here.';
+          regListEl.appendChild(empty);
+          return;
+        }
+        const pendingCount = regs.filter(function (r) { return r.status !== 'Approved'; }).length;
+        updateAdminTabBadge('admin-reg-badge', pendingCount);
+        if (regSummaryEl) {
+          regSummaryEl.textContent = regs.length + ' total · ' + pendingCount + ' pending';
+        }
+        regs.forEach(function (r) {
+          const isApproved = r.status === 'Approved';
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:10px;background:' + (isApproved ? '#fcfaf7' : '#ffffff') + ';';
+
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:240px;';
+
+          const head = document.createElement('div');
+          head.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;';
+          const nameEl = document.createElement('strong');
+          nameEl.textContent = r.name || '(No name)';
+          nameEl.style.color = '#3b2b23';
+          head.appendChild(nameEl);
+
+          const statusEl = document.createElement('span');
+          statusEl.textContent = isApproved ? 'Approved' : 'Pending';
+          statusEl.style.cssText = isApproved
+            ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#edf7ed;color:#1e5631;'
+            : 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;background:#fcf1ee;color:#830e10;';
+          if (r.refId) {
+            const refEl = document.createElement('span');
+            refEl.textContent = r.refId;
+            refEl.style.cssText = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#f7efe4;color:#6b5346;border:1px solid #e8dfd0;';
+            head.appendChild(refEl);
+          }
+          head.appendChild(statusEl);
+          info.appendChild(head);
+
+          const meta = document.createElement('div');
+          meta.className = 'helper-text';
+          meta.style.marginBottom = '6px';
+          if (r.mobile) {
+            const ph = document.createElement('a');
+            ph.href = 'tel:' + String(r.mobile).replace(/[^\d+]/g, '');
+            ph.textContent = r.mobile;
+            ph.style.cssText = 'color:#830e10;font-weight:600;text-decoration:none;';
+            meta.appendChild(ph);
+            meta.appendChild(document.createTextNode(' · '));
+          }
+          if (r.email) meta.appendChild(document.createTextNode(r.email + ' · '));
+          meta.appendChild(document.createTextNode(r.timestamp || ''));
+          info.appendChild(meta);
+
+          const details = document.createElement('div');
+          details.style.cssText = 'font-size:13px;line-height:1.55;color:#3b2b23;display:grid;gap:3px;';
+          if (r.gotra) {
+            const gEl = document.createElement('div');
+            gEl.textContent = 'Gotra: ' + r.gotra;
+            details.appendChild(gEl);
+          }
+          const locParts = [r.taluka, r.district, r.state].filter(Boolean);
+          if (locParts.length || r.country || r.pincode) {
+            const locEl = document.createElement('div');
+            locEl.textContent = 'Location: ' + locParts.join(', ') + (r.pincode ? ' - ' + r.pincode : '') + (r.country ? ' (' + r.country + ')' : '');
+            details.appendChild(locEl);
+          }
+          if (r.address) {
+            const addrEl = document.createElement('div');
+            addrEl.textContent = 'Address: ' + r.address;
+            addrEl.style.wordBreak = 'break-word';
+            details.appendChild(addrEl);
+          }
+          if (r.services) {
+            const srvEl = document.createElement('div');
+            srvEl.textContent = 'Seva: ' + r.services;
+            srvEl.style.cssText = 'font-weight:600;color:#8c512a;margin-top:2px;';
+            details.appendChild(srvEl);
+          }
+          info.appendChild(details);
+
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+          if (r.mobile) {
+            let waDigits = String(r.mobile).replace(/\D+/g, '');
+            if (waDigits.length === 10) waDigits = '91' + waDigits;
+            if (waDigits.length >= 10 && waDigits.length <= 15) {
+              const waLink = document.createElement('a');
+              const welcomeMsg = '॥ श्री मात्रे नमः ॥\n' + (r.name || 'साधक') + ' जी, श्री चित्कला विमर्शन पीठम् च्या पारायण सेवेत आपले मनःपूर्वक स्वागत आहे!' +
+                (r.refId ? '\nसंदर्भ क्रमांक: ' + r.refId : '') +
+                (r.services ? '\nसेवा: ' + r.services : '');
+              waLink.href = 'https://wa.me/' + waDigits + '?text=' + encodeURIComponent(welcomeMsg);
+              waLink.target = '_blank';
+              waLink.rel = 'noopener noreferrer';
+              waLink.className = 'mini-btn';
+              waLink.style.cssText = 'background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7;text-decoration:none;display:inline-flex;align-items:center;';
+              waLink.textContent = 'WhatsApp Welcome';
+              acts.appendChild(waLink);
+            }
+          }
+          if (!isApproved) {
+            const approveBtn = document.createElement('button');
+            approveBtn.type = 'button';
+            approveBtn.className = 'mini-btn';
+            approveBtn.style.cssText = 'background:#edf7ed;color:#1e5631;border-color:#b7dfb9;font-weight:600;';
+            approveBtn.textContent = 'Approve & Add';
+            approveBtn.addEventListener('click', function () {
+              if (!window.confirm('Approve "' + (r.name || 'Sadhak') + '" and add to Master List?')) return;
+              approveBtn.disabled = true;
+              callServer('adminApproveRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+                if (!res || !res.success) {
+                  approveBtn.disabled = false;
+                  showAlert(adminAlert, (res && res.message) || 'Could not approve registration.', 'error');
+                  return;
+                }
+                if (typeof res.registrationOpen === 'boolean') {
+            renderRegOpenStatus(res.registrationOpen);
+          }
+          renderAdminRegistrationsList(res.registrations || []);
+                showAlert(adminAlert, res.message, 'success');
+              }, function () {
+                approveBtn.disabled = false;
+                showAlert(adminAlert, 'Technical error while approving registration.', 'error');
+              });
+            });
+            acts.appendChild(approveBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', function () {
+            if (!window.confirm('Delete registration for "' + (r.name || 'Sadhak') + '"?')) return;
+            delBtn.disabled = true;
+            callServer('adminDeleteRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                delBtn.disabled = false;
+                showAlert(adminAlert, (res && res.message) || 'Could not delete registration.', 'error');
+                return;
+              }
+              if (typeof res.registrationOpen === 'boolean') {
+            renderRegOpenStatus(res.registrationOpen);
+          }
+          renderAdminRegistrationsList(res.registrations || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () {
+              delBtn.disabled = false;
+              showAlert(adminAlert, 'Technical error while deleting registration.', 'error');
+            });
+          });
+          acts.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(acts);
+          regListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminRegistrations() {
+        if (!state.adminPin || !regListEl) return;
+        regListEl.innerHTML = '<div class="helper-text">Loading registrations...</div>';
+        callServer('adminListRegistrations', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            regListEl.innerHTML = '';
+            const errEl = document.createElement('div');
+            errEl.className = 'helper-text';
+            errEl.textContent = (res && res.message) || 'Could not load registrations.';
+            regListEl.appendChild(errEl);
+            return;
+          }
+          if (typeof res.registrationOpen === 'boolean') {
+            renderRegOpenStatus(res.registrationOpen);
+          }
+          renderAdminRegistrationsList(res.registrations || []);
+        }, function () {
+          regListEl.innerHTML = '<div class="helper-text">Failed to load registrations.</div>';
+        });
+      }
+
+      if (regRefreshBtn) regRefreshBtn.addEventListener('click', loadAdminRegistrations);
+
+      /* ==================== MULTI-ADMIN COORDINATORS (_Admins) ==================== */
+      const coordForm = $('admin-coord-form');
+      const coordRowEl = $('admin-coord-row');
+      const coordNameEl = $('admin-coord-name');
+      const coordRoleEl = $('admin-coord-role');
+      const coordPinEl = $('admin-coord-pin');
+      const coordSaveBtn = $('admin-coord-save-btn');
+      const coordCancelBtn = $('admin-coord-cancel-btn');
+      const coordListEl = $('admin-coord-list');
+
+      function resetCoordForm() {
+        if (!coordForm) return;
+        coordRowEl.value = '';
+        coordNameEl.value = '';
+        coordRoleEl.value = 'admin';
+        coordPinEl.value = '';
+        if (coordSaveBtn) coordSaveBtn.textContent = 'Save Coordinator';
+        if (coordCancelBtn) coordCancelBtn.classList.add('hidden');
+      }
+
+      function renderAdminAdminsList(admins) {
+        if (!coordListEl) return;
+        coordListEl.innerHTML = '';
+        if (!Array.isArray(admins) || !admins.length) {
+          const empty = document.createElement('div');
+          empty.className = 'helper-text';
+          empty.textContent = 'No personal coordinator PINs added yet. Master PIN fallback remains active.';
+          coordListEl.appendChild(empty);
+          return;
+        }
+        admins.forEach(function (a) {
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:8px;background:' + (a.active ? '#ffffff' : '#f7f4ef') + ';';
+
+          const info = document.createElement('div');
+          info.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;';
+          const n = document.createElement('strong');
+          n.textContent = a.name;
+          n.style.color = '#3b2b23';
+          info.appendChild(n);
+
+          const rPill = document.createElement('span');
+          rPill.textContent = a.role === 'admin' ? 'Full Admin' : 'Viewer';
+          rPill.style.cssText = a.role === 'admin'
+            ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#f7efe4;color:#8c512a;'
+            : 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#e0f2fe;color:#075985;';
+          info.appendChild(rPill);
+
+          const sPill = document.createElement('span');
+          sPill.textContent = a.active ? 'Active' : 'Disabled';
+          sPill.style.cssText = a.active
+            ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#edf7ed;color:#1e5631;'
+            : 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#fdecec;color:#9b1c1c;';
+          info.appendChild(sPill);
+
+          if (a.updatedAt) {
+            const ts = document.createElement('span');
+            ts.className = 'helper-text';
+            ts.textContent = 'Updated ' + a.updatedAt;
+            info.appendChild(ts);
+          }
+
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'mini-btn';
+          editBtn.textContent = 'Edit / Reset PIN';
+          editBtn.addEventListener('click', function () {
+            coordRowEl.value = String(a.rowNumber);
+            coordNameEl.value = a.name || '';
+            coordRoleEl.value = a.role || 'viewer';
+            coordPinEl.value = '';
+            if (coordSaveBtn) coordSaveBtn.textContent = 'Update Coordinator';
+            if (coordCancelBtn) coordCancelBtn.classList.remove('hidden');
+            coordNameEl.focus();
+          });
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'mini-btn';
+          toggleBtn.textContent = a.active ? 'Disable' : 'Enable';
+          toggleBtn.addEventListener('click', function () {
+            toggleBtn.disabled = true;
+            callServer('adminToggleAdmin', [a.rowNumber, !a.active, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                toggleBtn.disabled = false;
+                showAlert(adminAlert, (res && res.message) || 'Could not update status.', 'error');
+                return;
+              }
+              renderAdminAdminsList(res.admins || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () {
+              toggleBtn.disabled = false;
+              showAlert(adminAlert, 'Technical error while updating coordinator.', 'error');
+            });
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn danger';
+          delBtn.textContent = 'Remove';
+          delBtn.addEventListener('click', function () {
+            if (!window.confirm('Remove coordinator "' + a.name + '"? Their personal PIN will stop working immediately.')) return;
+            delBtn.disabled = true;
+            callServer('adminDeleteAdmin', [a.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) {
+                delBtn.disabled = false;
+                showAlert(adminAlert, (res && res.message) || 'Could not remove coordinator.', 'error');
+                return;
+              }
+              renderAdminAdminsList(res.admins || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () {
+              delBtn.disabled = false;
+              showAlert(adminAlert, 'Technical error while removing coordinator.', 'error');
+            });
+          });
+          acts.appendChild(editBtn);
+          acts.appendChild(toggleBtn);
+          acts.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(acts);
+          coordListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminAdmins() {
+        if (!state.adminPin || !coordListEl) return;
+        coordListEl.innerHTML = '<div class="helper-text">Loading coordinators...</div>';
+        callServer('adminListAdmins', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            coordListEl.innerHTML = '';
+            const eEl = document.createElement('div');
+            eEl.className = 'helper-text';
+            eEl.textContent = (res && res.message) || 'Could not load coordinators.';
+            coordListEl.appendChild(eEl);
+            return;
+          }
+          renderAdminAdminsList(res.admins || []);
+        }, function () {
+          coordListEl.innerHTML = '<div class="helper-text">Failed to load coordinators.</div>';
+        });
+      }
+
+      if (coordCancelBtn) coordCancelBtn.addEventListener('click', resetCoordForm);
+      if (coordForm) {
+        coordForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          hideAlert(adminAlert);
+          const payload = {
+            rowNumber: coordRowEl.value ? parseInt(coordRowEl.value, 10) : 0,
+            name: String(coordNameEl.value || '').trim(),
+            role: coordRoleEl.value || 'viewer',
+            pin: String(coordPinEl.value || '').trim()
+          };
+          if (coordSaveBtn) coordSaveBtn.disabled = true;
+          callServer('adminSaveAdmin', [payload, state.adminPin, state.adminActor], function (res) {
+            if (coordSaveBtn) coordSaveBtn.disabled = false;
+            if (!res || !res.success) {
+              showAlert(adminAlert, (res && res.message) || 'Could not save coordinator.', 'error');
+              return;
+            }
+            resetCoordForm();
+            renderAdminAdminsList(res.admins || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            if (coordSaveBtn) coordSaveBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving coordinator.', 'error');
+          });
+        });
+      }
 
       /* ==================== INIT ==================== */
       resetBlogForm();

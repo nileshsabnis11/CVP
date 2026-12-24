@@ -34,6 +34,223 @@
 
     <section class="section surface-white">
       <div class="container">
+        <div class="contact-split">
+          <div class="card contact-form-card">
+            <div id="contact-form-tabs" class="form-tabs" role="tablist" aria-label="Registration and Contact">
+              <button type="button" id="tab-btn-reg" class="form-tab active" role="tab" aria-selected="true" aria-controls="panel-reg" data-en="Parayan Registration">पारायण नाव नोंदणी</button>
+              <button type="button" id="tab-btn-msg" class="form-tab" role="tab" aria-selected="false" aria-controls="panel-msg" data-en="Send a Message">संदेश पाठवा</button>
+            </div>
+
+            <!-- Panel 1: Parayan Registration (default active) -->
+            <div id="panel-reg" role="tabpanel" aria-labelledby="tab-btn-reg">
+              <div style="margin-bottom:18px;">
+                <span class="overline" data-en="New Sadhak Registration">नवीन साधक सहभाग</span>
+                <h2 class="headline-lg" style="margin-bottom:6px;" data-en="Parayan Registration">पारायण नाव नोंदणी</h2>
+                <p class="body-md" style="color:var(--color-on-surface-muted);" data-en="Welcome to this sacred seva. Please read carefully and fill accurate details. For help, call +91 97664 13525.">या दिव्य कार्यात आपले मनःपूर्वक स्वागत. कृपया माहिती काळजीपूर्वक वाचूनच भरा. अडचण आल्यास <strong style="color:var(--color-brand-crimson);">९७६६ ४१ ३५ २५</strong> या क्रमांकावर संपर्क साधा.</p>
+              </div>
+              <form id="reg-form" class="contact-form" novalidate>
+                <div class="contact-form-row">
+                  <div class="contact-field">
+                    <label for="rf-name" data-en="Full Name *">पूर्ण नाव *</label>
+                    <input type="text" id="rf-name" class="input" maxlength="100" required placeholder="आपले पूर्ण नाव" data-en-placeholder="Your full name" />
+                  </div>
+                  <div class="contact-field">
+                    <label for="rf-gotra" data-en="Gotra (if known)">गोत्र (माहिती असल्यास)</label>
+                    <input type="text" id="rf-gotra" class="input" maxlength="60" placeholder="उदा. भारद्वाज" data-en-placeholder="Optional" />
+                  </div>
+                </div>
+
+                <div class="contact-field">
+                  <span class="field-lbl" data-en="Do you live in India or another country? *">भारतात राहता की दुसऱ्या देशात? *</span>
+                  <div class="chk-grid chk-grid--2" role="radiogroup" aria-label="Country">
+                    <label class="chk-pill"><input type="radio" name="rf-country-type" value="india" checked /><span data-en="India">भारत</span></label>
+                    <label class="chk-pill"><input type="radio" name="rf-country-type" value="other" /><span data-en="Other country">इतर देश</span></label>
+                  </div>
+                </div>
+
+                <!-- India Address Fields -->
+                <div id="rf-india-fields" class="rf-loc-block">
+                  <div class="contact-form-row">
+                    <div class="contact-field">
+                      <label for="rf-pincode" data-en="Pincode (6 digits, auto-fills District)">पिनकोड (६ अंकी — जिल्हा आपोआप भरेल)</label>
+                      <input type="text" id="rf-pincode" class="input" inputmode="numeric" maxlength="6" placeholder="उदा. 444505" data-en-placeholder="e.g. 444505" />
+                      <span id="rf-pin-hint" class="rf-hint"></span>
+                    </div>
+                    <div class="contact-field">
+                      <label for="rf-state" data-en="State / UT *">राज्य *</label>
+                      <select id="rf-state" class="input" required></select>
+                    </div>
+                  </div>
+                  <div class="contact-form-row">
+                    <div class="contact-field rf-combo-wrap">
+                      <label for="rf-district" data-en="District *">जिल्हा *</label>
+                      <input type="text" id="rf-district" class="input" maxlength="60" required autocomplete="off" placeholder="जिल्हा शोधा किंवा निवडा..." data-en-placeholder="Search or select district..." />
+                      <div id="rf-district-list" class="rf-combo-list hidden" role="listbox"></div>
+                    </div>
+                    <div class="contact-field rf-combo-wrap">
+                      <label for="rf-taluka" id="rf-taluka-lbl" data-en="Taluka / City *">तालुका *</label>
+                      <input type="text" id="rf-taluka" class="input" maxlength="60" required autocomplete="off" placeholder="तालुका शोधा किंवा निवडा..." data-en-placeholder="Search or select taluka..." />
+                      <div id="rf-taluka-list" class="rf-combo-list hidden" role="listbox"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- International Address Fields -->
+                <div id="rf-intl-fields" class="rf-loc-block hidden">
+                  <div class="contact-form-row">
+                    <div class="contact-field rf-combo-wrap">
+                      <label for="rf-intl-country" data-en="Country *">देश *</label>
+                      <input type="text" id="rf-intl-country" class="input" maxlength="60" autocomplete="off" placeholder="देश शोधा किंवा निवडा..." data-en-placeholder="Search or select country..." />
+                      <div id="rf-intl-country-list" class="rf-combo-list hidden" role="listbox"></div>
+                    </div>
+                    <div class="contact-field">
+                      <label for="rf-intl-state" data-en="State / Province *">राज्य / प्रांत (State/Province) *</label>
+                      <input type="text" id="rf-intl-state" class="input" maxlength="60" placeholder="e.g. California" data-en-placeholder="e.g. California" />
+                    </div>
+                  </div>
+                  <div class="contact-field">
+                    <label for="rf-intl-city" data-en="City / District *">शहर / जिल्हा (City) *</label>
+                    <input type="text" id="rf-intl-city" class="input" maxlength="60" placeholder="e.g. San Jose" data-en-placeholder="e.g. San Jose" />
+                  </div>
+                </div>
+
+                <div class="contact-field">
+                  <label for="rf-address" data-en="Full Address *">पूर्ण पत्ता *</label>
+                  <textarea id="rf-address" class="input contact-textarea" rows="2" maxlength="400" required placeholder="घर क्रमांक, परिसर, लँडमार्क..." data-en-placeholder="House/flat no., street, landmark..."></textarea>
+                </div>
+
+                <div class="contact-form-row">
+                  <div class="contact-field">
+                    <label for="rf-mobile" data-en="WhatsApp / Contact Number *">संपर्क / WhatsApp क्रमांक *</label>
+                    <div class="rf-phone-group">
+                      <span id="rf-dial-fixed" class="rf-dial-badge">+91</span>
+                      <select id="rf-dial-code" class="input rf-dial-select hidden" aria-label="Country dial code"></select>
+                      <input type="text" id="rf-dial-custom" class="input rf-dial-custom hidden" maxlength="5" inputmode="tel" placeholder="+XX" aria-label="Custom dial code" />
+                      <input type="tel" id="rf-mobile" class="input rf-phone-input" inputmode="numeric" maxlength="15" required placeholder="9876543210" data-en-placeholder="9876543210" />
+                    </div>
+                    <span id="rf-phone-hint" class="rf-hint" data-en="Enter 10-digit Indian mobile number (+91 is added automatically).">१०-अंकी भारतीय मोबाईल क्रमांक टाका (+91 आपोआप जोडले जाते).</span>
+                  </div>
+                  <div class="contact-field">
+                    <label for="rf-email" data-en="Email (optional)">ईमेल (ऐच्छिक)</label>
+                    <input type="email" id="rf-email" class="input" maxlength="120" placeholder="you@example.com" data-en-placeholder="you@example.com" />
+                  </div>
+                </div>
+
+                <div class="contact-field">
+                  <span class="field-lbl" data-en="Which Parayan Seva would you like to join? *">खालीलपैकी कोणत्या पारायण सेवेत सहभागी व्हायचे आहे? *</span>
+                  <div class="chk-grid">
+                    <label class="chk-pill"><input type="checkbox" name="rf-service" value="श्री ललिता सहस्त्रनाम स्तोत्र" /><span data-en="Shri Lalita Sahasranama Stotra">श्री ललिता सहस्त्रनाम स्तोत्र</span></label>
+                    <label class="chk-pill"><input type="checkbox" name="rf-service" value="श्री दुर्गा सप्तश्लोकी स्तोत्र" /><span data-en="Shri Durga Saptashloki Stotra">श्री दुर्गा सप्तश्लोकी स्तोत्र</span></label>
+                    <label class="chk-pill"><input type="checkbox" name="rf-service" value="महामंत्र नामस्मरण" /><span data-en="Mahamantra Chanting">महामंत्र नामस्मरण</span></label>
+                  </div>
+                </div>
+
+                <!-- Smart Suggestion #7: Add Family Members -->
+                <div class="rf-family-box">
+                  <div id="rf-extra-members" class="rf-extra-list"></div>
+                  <button type="button" id="rf-add-member-btn" class="btn btn-secondary rf-add-member-btn" data-en="+ Add Family Member (shares address)">+ आणखी कुटुंबातील सदस्य जोडा</button>
+                  <span class="rf-hint" data-en="Register multiple family members at once without re-typing the address.">एकाच कुटुंबातील अनेक सदस्यांसाठी पत्ता पुन्हा भरावा लागणार नाही.</span>
+                </div>
+
+                <div class="notice-callout">
+                  <strong data-en="Important Notice">महत्वाची सूचना</strong>
+                  <p data-en="After submitting this form, you will see your Reference ID and WhatsApp group link (or receive it from our coordinator). Please read and accept the welcome guidelines before joining. There may be a waiting list.">हा फॉर्म सबमिट केल्यावर लगेच संदर्भ क्रमांक व WhatsApp ग्रुप लिंक दिसेल. ग्रुपमध्ये सहभागी होण्यापूर्वी येणारा संदेश व सूचना पूर्ण वाचून मान्य असल्यास ग्रुपमध्ये समाविष्ट केले जाईल (प्रतीक्षा यादी असू शकते).</p>
+                </div>
+                <div class="contact-hp" aria-hidden="true">
+                  <label for="rf-website">Website</label>
+                  <input type="text" id="rf-website" tabindex="-1" autocomplete="off" />
+                </div>
+                <div id="rf-status" class="contact-status hidden" role="alert"></div>
+                <div id="rf-wa-box" class="reg-wa-box hidden"></div>
+                <div class="rf-submit-row">
+                  <button type="submit" id="rf-submit-btn" class="btn btn-primary" data-en="Submit Registration">नोंदणी सबमिट करा</button>
+                  <span class="rf-privacy" data-en="Your details are used strictly for Parayan coordination.">आपली माहिती फक्त पारायण समन्वयासाठीच वापरली जाईल.</span>
+                </div>
+              </form>
+            </div>
+
+            <!-- Panel 2: General Inquiry (Contact Us) -->
+            <div id="panel-msg" class="hidden" role="tabpanel" aria-labelledby="tab-btn-msg">
+              <div style="margin-bottom:18px;">
+                <span class="overline" data-en="Write to us">संदेश पाठवा</span>
+                <h2 class="headline-lg" style="margin-bottom:6px;" data-en="Send us a message">आम्हाला संदेश पाठवा</h2>
+                <p class="body-md" style="color:var(--color-on-surface-muted);" data-en="Share your question about Upasana, festival participation, or Peetham activities. Our coordinator will respond soon.">उपासना मार्गदर्शन, उत्सव सहभाग किंवा इतर चौकशीसाठी खालील फॉर्म भरा. आमचे समन्वयक लवकरच आपल्याशी संपर्क साधतील.</p>
+              </div>
+              <form id="contact-form" class="contact-form" novalidate>
+                <div class="contact-form-row">
+                  <div class="contact-field">
+                    <label for="cf-name" data-en="Full Name *">पूर्ण नाव *</label>
+                    <input type="text" id="cf-name" name="name" class="input" maxlength="100" required placeholder="आपले पूर्ण नाव" data-en-placeholder="Your full name" />
+                  </div>
+                  <div class="contact-field">
+                    <label for="cf-mobile" data-en="Mobile Number *">मोबाईल क्रमांक *</label>
+                    <input type="tel" id="cf-mobile" name="mobile" class="input" inputmode="tel" maxlength="15" required placeholder="उदा. 9876543210" data-en-placeholder="e.g. 9876543210" />
+                  </div>
+                </div>
+                <div class="contact-form-row">
+                  <div class="contact-field">
+                    <label for="cf-email" data-en="Email (optional)">ईमेल (ऐच्छिक)</label>
+                    <input type="email" id="cf-email" name="email" class="input" maxlength="120" placeholder="you@example.com" data-en-placeholder="you@example.com" />
+                  </div>
+                  <div class="contact-field">
+                    <label for="cf-topic" data-en="Topic">विषय</label>
+                    <select id="cf-topic" name="topic" class="input">
+                      <option value="Upasana Guidance" data-en="Upasana Guidance">उपासना मार्गदर्शन</option>
+                      <option value="Events & Festivals" data-en="Events &amp; Festivals">उत्सव व कार्यक्रम</option>
+                      <option value="New Registration" data-en="New Registration">नवीन साधक नोंदणी</option>
+                      <option value="General" data-en="General Inquiry">इतर चौकशी</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="contact-field">
+                  <label for="cf-message" data-en="Message *">संदेश *</label>
+                  <textarea id="cf-message" name="message" class="input contact-textarea" rows="4" maxlength="2000" required placeholder="आपला प्रश्न किंवा संदेश येथे लिहा..." data-en-placeholder="Write your question or message here..."></textarea>
+                </div>
+                <div class="contact-hp" aria-hidden="true">
+                  <label for="cf-website">Website</label>
+                  <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <div id="cf-status" class="contact-status hidden" role="alert"></div>
+                <div>
+                  <button type="submit" id="cf-submit-btn" class="btn btn-primary" data-en="Send Message">संदेश पाठवा</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="contact-stack">
+            <div class="card">
+              <span class="overline" data-en="Visit us">भेट द्या</span>
+              <h2 class="headline-md" data-en="Peetham address">पीठाचा पत्ता</h2>
+              <p id="ct-address" class="body-md" style="color:var(--color-on-surface-muted);"></p>
+              <hr class="divider" />
+              <h3 class="headline-sm" data-en="Visiting hours">दर्शनाच्या वेळा</h3>
+              <p id="ct-hours" class="body-md" style="color:var(--color-on-surface-muted);"></p>
+              <div><a id="ct-map" href="https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-en="Open in Google Maps">Google Maps मध्ये पहा</a></div>
+            </div>
+
+            <div class="card">
+              <span class="overline" data-en="Coordinator">समन्वयक</span>
+              <h2 class="headline-md" data-en="Direct contact">थेट संपर्क</h2>
+              <p class="body-md"><strong data-en="Phone:">दूरध्वनी:</strong> <span id="ct-phone"></span></p>
+              <p id="ct-email-row" class="body-md hidden"><strong data-en="Email:">ईमेल:</strong> <span id="ct-email"></span></p>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+                <a id="ct-whatsapp" href="https://wa.me/919766413525" target="_blank" rel="noopener noreferrer" class="btn btn-primary hidden" data-en="Message on WhatsApp">WhatsApp वर संपर्क</a>
+                <a href="./counter.html" class="btn btn-secondary" data-en="Daily Upasana Entry">उपासना नोंद</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section surface-neutral">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-en="Social Channels">सोशल माध्यमे</span>
+          <h2 class="headline-lg" data-en="Follow the Peetham online">अधिकृत सोशल माध्यमांवर जोडलेले राहा</h2>
+          <p data-en="Daily inspiration, festival announcements, direct messages, and photo albums.">दैनंदिन प्रेरणा, उत्सव घोषणा, थेट संदेश आणि छायाचित्र अल्बम.</p>
+        </div>
         <div class="social-grid">
           <a href="https://www.instagram.com/chitkalavimarshan" target="_blank" rel="noopener noreferrer" class="social-card">
             <span class="social-badge ig" aria-hidden="true">
@@ -70,85 +287,10 @@
         </div>
       </div>
     </section>
-
-    <section class="section surface-neutral">
-      <div class="container">
-        <div class="contact-split">
-          <div class="card contact-form-card">
-            <div>
-              <span class="overline" data-en="Write to us">संदेश पाठवा</span>
-              <h2 class="headline-lg" style="margin-bottom:6px;" data-en="Send us a message">आम्हाला संदेश पाठवा</h2>
-              <p class="body-md" style="color:var(--color-on-surface-muted);" data-en="Share your question about Upasana, festival participation, or new registration. Our coordinator will respond soon.">उपासना मार्गदर्शन, उत्सव सहभाग किंवा नवीन नोंदणीसाठी खालील फॉर्म भरा. आमचे समन्वयक लवकरच आपल्याशी संपर्क साधतील.</p>
-            </div>
-            <form id="contact-form" class="contact-form" novalidate>
-              <div class="contact-form-row">
-                <div class="contact-field">
-                  <label for="cf-name" data-en="Full Name *">पूर्ण नाव *</label>
-                  <input type="text" id="cf-name" name="name" class="input" maxlength="100" required placeholder="आपले पूर्ण नाव" data-en-placeholder="Your full name" />
-                </div>
-                <div class="contact-field">
-                  <label for="cf-mobile" data-en="Mobile Number *">मोबाईल क्रमांक *</label>
-                  <input type="tel" id="cf-mobile" name="mobile" class="input" inputmode="tel" maxlength="15" required placeholder="उदा. 9876543210" data-en-placeholder="e.g. 9876543210" />
-                </div>
-              </div>
-              <div class="contact-form-row">
-                <div class="contact-field">
-                  <label for="cf-email" data-en="Email (optional)">ईमेल (ऐच्छिक)</label>
-                  <input type="email" id="cf-email" name="email" class="input" maxlength="120" placeholder="you@example.com" data-en-placeholder="you@example.com" />
-                </div>
-                <div class="contact-field">
-                  <label for="cf-topic" data-en="Topic">विषय</label>
-                  <select id="cf-topic" name="topic" class="input">
-                    <option value="Upasana Guidance" data-en="Upasana Guidance">उपासना मार्गदर्शन</option>
-                    <option value="Events & Festivals" data-en="Events &amp; Festivals">उत्सव व कार्यक्रम</option>
-                    <option value="New Registration" data-en="New Registration">नवीन साधक नोंदणी</option>
-                    <option value="General" data-en="General Inquiry">इतर चौकशी</option>
-                  </select>
-                </div>
-              </div>
-              <div class="contact-field">
-                <label for="cf-message" data-en="Message *">संदेश *</label>
-                <textarea id="cf-message" name="message" class="input contact-textarea" rows="4" maxlength="2000" required placeholder="आपला प्रश्न किंवा संदेश येथे लिहा..." data-en-placeholder="Write your question or message here..."></textarea>
-              </div>
-              <div class="contact-hp" aria-hidden="true">
-                <label for="cf-website">Website</label>
-                <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off" />
-              </div>
-              <div id="cf-status" class="contact-status hidden" role="alert"></div>
-              <div>
-                <button type="submit" id="cf-submit-btn" class="btn btn-primary" data-en="Send Message">संदेश पाठवा</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="contact-stack">
-            <div class="card">
-              <span class="overline" data-en="Visit us">भेट द्या</span>
-              <h2 class="headline-md" data-en="Peetham address">पीठाचा पत्ता</h2>
-              <p id="ct-address" class="body-md" style="color:var(--color-on-surface-muted);"></p>
-              <hr class="divider" />
-              <h3 class="headline-sm" data-en="Visiting hours">दर्शनाच्या वेळा</h3>
-              <p id="ct-hours" class="body-md" style="color:var(--color-on-surface-muted);"></p>
-              <div><a id="ct-map" href="https://maps.google.com/?q=Lakhala,+Washim,+Maharashtra+444505" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-en="Open in Google Maps">Google Maps मध्ये पहा</a></div>
-            </div>
-
-            <div class="card">
-              <span class="overline" data-en="Coordinator">समन्वयक</span>
-              <h2 class="headline-md" data-en="Direct contact">थेट संपर्क</h2>
-              <p class="body-md"><strong data-en="Phone:">दूरध्वनी:</strong> <span id="ct-phone"></span></p>
-              <p id="ct-email-row" class="body-md hidden"><strong data-en="Email:">ईमेल:</strong> <span id="ct-email"></span></p>
-              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
-                <a id="ct-whatsapp" href="https://wa.me/919766413525" target="_blank" rel="noopener noreferrer" class="btn btn-primary hidden" data-en="Message on WhatsApp">WhatsApp वर संपर्क</a>
-                <a href="./counter.html" class="btn btn-secondary" data-en="Daily Upasana Entry">उपासना नोंद</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script src="./data/content.js"></script>
+  <script src="./data/india-locations.js"></script>
   <script src="./assets/js/site.js"></script>
 </body>
 </html>

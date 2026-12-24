@@ -874,6 +874,603 @@
           });
       });
     }
+
+    // Tab switcher between Parayan Registration & General Inquiry + live registrationOpen ON/OFF check
+    const formTabsBar = document.getElementById('contact-form-tabs');
+    const tabReg = document.getElementById('tab-btn-reg');
+    const tabMsg = document.getElementById('tab-btn-msg');
+    const panelReg = document.getElementById('panel-reg');
+    const panelMsg = document.getElementById('panel-msg');
+    const applyRegistrationOpenState = function (isOpen) {
+      if (!formTabsBar || !panelReg || !panelMsg) return;
+      if (isOpen) {
+        formTabsBar.classList.remove('hidden');
+      } else {
+        formTabsBar.classList.add('hidden');
+        panelReg.classList.add('hidden');
+        panelMsg.classList.remove('hidden');
+        if (tabReg) { tabReg.classList.remove('active'); tabReg.setAttribute('aria-selected', 'false'); }
+        if (tabMsg) { tabMsg.classList.add('active'); tabMsg.setAttribute('aria-selected', 'true'); }
+      }
+    };
+    if (tabReg && tabMsg && panelReg && panelMsg && !tabReg.dataset.bound) {
+      tabReg.dataset.bound = '1';
+      const setContactTab = function (which) {
+        const isReg = which === 'reg';
+        tabReg.classList.toggle('active', isReg);
+        tabReg.setAttribute('aria-selected', isReg ? 'true' : 'false');
+        tabMsg.classList.toggle('active', !isReg);
+        tabMsg.setAttribute('aria-selected', !isReg ? 'true' : 'false');
+        panelReg.classList.toggle('hidden', !isReg);
+        panelMsg.classList.toggle('hidden', isReg);
+      };
+      tabReg.addEventListener('click', function () { setContactTab('reg'); });
+      tabMsg.addEventListener('click', function () { setContactTab('msg'); });
+
+      // Apply cached state immediately to prevent tab flicker, then refresh live from Apps Script
+      try {
+        if (localStorage.getItem('cvp_reg_open') === '0') applyRegistrationOpenState(false);
+      } catch (e) {}
+      if (C.apiUrl && typeof fetch === 'function') {
+        fetch(C.apiUrl + (C.apiUrl.indexOf('?') === -1 ? '?api=boot' : '&api=boot'), { redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (env) {
+            const boot = env && env.boot ? env.boot : null;
+            if (!boot || typeof boot.registrationOpen !== 'boolean') return;
+            try { localStorage.setItem('cvp_reg_open', boot.registrationOpen ? '1' : '0'); } catch (e) {}
+            applyRegistrationOpenState(boot.registrationOpen);
+            if (boot.registrationOpen && panelReg.classList.contains('hidden') && !tabMsg.classList.contains('active')) {
+              setContactTab('reg');
+            }
+          })
+          .catch(function () {});
+      }
+    }
+
+    // Parayan Registration form (Country toggle, State/District/Taluka searchable dropdowns, +91/E.164 phone, pincode auto-fill, family members)
+    const regForm = document.getElementById('reg-form');
+    if (regForm && !regForm.dataset.bound) {
+      regForm.dataset.bound = '1';
+      const LOC = window.CVP_LOCATIONS || { states: [], maharashtraTalukas: {}, countries: [] };
+      const indiaFields = document.getElementById('rf-india-fields');
+      const intlFields = document.getElementById('rf-intl-fields');
+      const stateSel = document.getElementById('rf-state');
+      const distInput = document.getElementById('rf-district');
+      const distList = document.getElementById('rf-district-list');
+      const talukaInput = document.getElementById('rf-taluka');
+      const talukaList = document.getElementById('rf-taluka-list');
+      const talukaLbl = document.getElementById('rf-taluka-lbl');
+      const pinInput = document.getElementById('rf-pincode');
+      const pinHint = document.getElementById('rf-pin-hint');
+      const intlCountryInput = document.getElementById('rf-intl-country');
+      const intlCountryList = document.getElementById('rf-intl-country-list');
+      const intlStateInput = document.getElementById('rf-intl-state');
+      const intlCityInput = document.getElementById('rf-intl-city');
+      const dialFixed = document.getElementById('rf-dial-fixed');
+      const dialSelect = document.getElementById('rf-dial-code');
+      const dialCustom = document.getElementById('rf-dial-custom');
+      const mobileInput = document.getElementById('rf-mobile');
+      const phoneHint = document.getElementById('rf-phone-hint');
+      const extraList = document.getElementById('rf-extra-members');
+      const addMemberBtn = document.getElementById('rf-add-member-btn');
+
+      const getCountryMode = function () {
+        const picked = regForm.querySelector('input[name="rf-country-type"]:checked');
+        return picked && picked.value === 'other' ? 'other' : 'india';
+      };
+
+      const closeAllCombos = function () {
+        [distList, talukaList, intlCountryList].forEach(function (l) {
+          if (l) l.classList.add('hidden');
+        });
+      };
+
+      const attachCombo = function (inputEl, listEl, getItems, onSelect, emptyText) {
+        if (!inputEl || !listEl) return;
+        const render = function (filter) {
+          const q = String(filter || '').trim().toLowerCase();
+          const items = getItems() || [];
+          const matches = q
+            ? items.filter(function (it) {
+              return String(it.label || it).toLowerCase().indexOf(q) !== -1 ||
+                String(it.sub || '').toLowerCase().indexOf(q) !== -1;
+            })
+            : items;
+          listEl.innerHTML = '';
+          if (!matches.length) {
+            if (emptyText) {
+              const emp = document.createElement('div');
+              emp.className = 'rf-combo-empty';
+              emp.textContent = emptyText;
+              listEl.appendChild(emp);
+            } else {
+              listEl.classList.add('hidden');
+              return;
+            }
+          } else {
+            matches.slice(0, 80).forEach(function (it) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'rf-combo-item';
+              const span = document.createElement('span');
+              span.textContent = it.label !== undefined ? it.label : String(it);
+              btn.appendChild(span);
+              if (it.sub) {
+                const sm = document.createElement('small');
+                sm.textContent = it.sub;
+                btn.appendChild(sm);
+              }
+              btn.addEventListener('mousedown', function (ev) {
+                ev.preventDefault();
+                inputEl.value = it.value !== undefined ? it.value : (it.label !== undefined ? it.label : String(it));
+                listEl.classList.add('hidden');
+                if (typeof onSelect === 'function') onSelect(it);
+              });
+              listEl.appendChild(btn);
+            });
+          }
+          listEl.classList.remove('hidden');
+        };
+        inputEl.addEventListener('focus', function () {
+          if ((getItems() || []).length) render(inputEl.value);
+        });
+        inputEl.addEventListener('input', function () {
+          if ((getItems() || []).length) render(inputEl.value);
+          else listEl.classList.add('hidden');
+        });
+        inputEl.addEventListener('blur', function () {
+          setTimeout(function () { listEl.classList.add('hidden'); }, 150);
+        });
+      };
+
+      // Populate States / UTs
+      if (stateSel && Array.isArray(LOC.states)) {
+        stateSel.innerHTML = '';
+        LOC.states.forEach(function (st) {
+          const opt = document.createElement('option');
+          opt.value = st.en;
+          opt.textContent = currentLang === 'en' ? st.en : (st.mr + ' (' + st.en + ')');
+          stateSel.appendChild(opt);
+        });
+        stateSel.value = 'Maharashtra';
+      }
+
+      // Populate International Dial Codes
+      if (dialSelect && Array.isArray(LOC.countries)) {
+        dialSelect.innerHTML = '';
+        const seenDial = {};
+        LOC.countries.forEach(function (c) {
+          if (seenDial[c.dial]) return;
+          seenDial[c.dial] = true;
+          const opt = document.createElement('option');
+          opt.value = c.dial;
+          opt.textContent = c.dial + ' (' + c.code + ')';
+          dialSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = 'custom';
+        customOpt.textContent = 'Other (+...)';
+        dialSelect.appendChild(customOpt);
+        dialSelect.value = '+1';
+        dialSelect.addEventListener('change', function () {
+          if (dialCustom) dialCustom.classList.toggle('hidden', dialSelect.value !== 'custom');
+          if (dialSelect.value === 'custom' && dialCustom) dialCustom.focus();
+        });
+      }
+
+      const getCurrentStateDistricts = function () {
+        const chosen = stateSel ? stateSel.value : 'Maharashtra';
+        const match = (LOC.states || []).find(function (s) { return s.en === chosen; });
+        return match ? match.districts : [];
+      };
+
+      const getCurrentTalukas = function () {
+        const st = stateSel ? stateSel.value : '';
+        const d = distInput ? distInput.value.trim() : '';
+        if (st !== 'Maharashtra' || !d) return [];
+        const exact = LOC.maharashtraTalukas[d];
+        if (exact) return exact;
+        const lower = d.toLowerCase();
+        const foundKey = Object.keys(LOC.maharashtraTalukas).find(function (k) { return k.toLowerCase() === lower; });
+        return foundKey ? LOC.maharashtraTalukas[foundKey] : [];
+      };
+
+      const updateTalukaHint = function () {
+        const isMh = stateSel && stateSel.value === 'Maharashtra';
+        if (talukaInput) {
+          talukaInput.placeholder = isMh
+            ? t('तालुका शोधा किंवा निवडा...', 'Search or select taluka...')
+            : t('तालुका / शहर लिहा', 'Enter taluka or city');
+        }
+        if (talukaLbl) {
+          talukaLbl.textContent = isMh ? t('तालुका *', 'Taluka *') : t('तालुका / शहर *', 'Taluka / City *');
+        }
+      };
+
+      attachCombo(
+        distInput,
+        distList,
+        function () { return getCurrentStateDistricts().map(function (d) { return { label: d, value: d }; }); },
+        function () { if (talukaInput) talukaInput.value = ''; },
+        t('जुळणारा जिल्हा नाही — स्वतःचे नाव लिहू शकता', 'No match — you can type manually')
+      );
+      attachCombo(
+        talukaInput,
+        talukaList,
+        function () { return getCurrentTalukas().map(function (tk) { return { label: tk, value: tk }; }); },
+        null,
+        null
+      );
+      attachCombo(
+        intlCountryInput,
+        intlCountryList,
+        function () {
+          return (LOC.countries || []).map(function (c) {
+            return { label: c.name, value: c.name, sub: c.dial, dial: c.dial };
+          });
+        },
+        function (it) {
+          if (dialSelect && it.dial) {
+            dialSelect.value = it.dial;
+            if (dialCustom) dialCustom.classList.add('hidden');
+          }
+        },
+        t('देश आढळला नाही — स्वतःचे नाव लिहा', 'Country not listed — type manually')
+      );
+
+      if (stateSel) {
+        stateSel.addEventListener('change', function () {
+          if (distInput) distInput.value = '';
+          if (talukaInput) talukaInput.value = '';
+          updateTalukaHint();
+        });
+      }
+
+      // Clean pasted Indian +91 / leading 0 automatically
+      if (mobileInput) {
+        mobileInput.addEventListener('input', function () {
+          if (getCountryMode() === 'india') {
+            let d = mobileInput.value.replace(/\D+/g, '');
+            if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+            else if (d.length === 11 && d.indexOf('0') === 0) d = d.slice(1);
+            mobileInput.value = d.slice(0, 10);
+          } else {
+            mobileInput.value = mobileInput.value.replace(/[^\d]/g, '').slice(0, 14);
+          }
+        });
+      }
+
+      // Smart Suggestion #1: Indian Pincode Auto-fill (graceful offline fallback)
+      let pinTimer = null;
+      if (pinInput) {
+        pinInput.addEventListener('input', function () {
+          const digits = pinInput.value.replace(/\D+/g, '').slice(0, 6);
+          pinInput.value = digits;
+          clearTimeout(pinTimer);
+          if (digits.length < 6) {
+            if (pinHint) { pinHint.textContent = ''; pinHint.className = 'rf-hint'; }
+            return;
+          }
+          if (pinHint) {
+            pinHint.textContent = t('पिनकोडवरून जिल्हा शोधत आहे...', 'Looking up pincode...');
+            pinHint.className = 'rf-hint';
+          }
+          pinTimer = setTimeout(function () {
+            fetch('https://api.postalpincode.in/pincode/' + digits)
+              .then(function (r) { return r.json(); })
+              .then(function (arr) {
+                const info = Array.isArray(arr) && arr[0];
+                const po = info && info.Status === 'Success' && Array.isArray(info.PostOffice) && info.PostOffice[0];
+                if (!po) {
+                  if (pinHint) { pinHint.textContent = t('पिनकोड आढळला नाही — राज्य व जिल्हा स्वतः निवडा.', 'Pincode not found — pick State & District below.'); pinHint.className = 'rf-hint err'; }
+                  return;
+                }
+                if (stateSel && po.State) {
+                  const stLower = String(po.State).toLowerCase();
+                  const stMatch = (LOC.states || []).find(function (s) {
+                    return s.en.toLowerCase() === stLower || stLower.indexOf(s.en.toLowerCase()) !== -1;
+                  });
+                  if (stMatch) {
+                    stateSel.value = stMatch.en;
+                    updateTalukaHint();
+                  }
+                }
+                if (distInput && po.District) {
+                  const dRaw = String(po.District).trim();
+                  const dMap = { 'Ahmadnagar': 'Ahilyanagar (Ahmednagar)', 'Ahmednagar': 'Ahilyanagar (Ahmednagar)', 'Aurangabad': 'Chhatrapati Sambhajinagar (Aurangabad)', 'Osmanabad': 'Dharashiv (Osmanabad)' };
+                  distInput.value = dMap[dRaw] || dRaw;
+                }
+                if (talukaInput && po.Block && po.Block !== 'NA' && !talukaInput.value) {
+                  talukaInput.value = String(po.Block).trim();
+                }
+                if (pinHint) {
+                  pinHint.textContent = t('पिनकोडवरून भरले: ', 'Auto-filled: ') + [po.District, po.State].filter(Boolean).join(', ');
+                  pinHint.className = 'rf-hint ok';
+                }
+              })
+              .catch(function () {
+                if (pinHint) { pinHint.textContent = t('ऑटो-फिल उपलब्ध नाही — खाली राज्य व जिल्हा निवडा.', 'Auto-fill unavailable — choose State & District below.'); pinHint.className = 'rf-hint'; }
+              });
+          }, 300);
+        });
+      }
+
+      const syncCountryMode = function () {
+        const isIndia = getCountryMode() === 'india';
+        if (indiaFields) indiaFields.classList.toggle('hidden', !isIndia);
+        if (intlFields) intlFields.classList.toggle('hidden', isIndia);
+        if (dialFixed) dialFixed.classList.toggle('hidden', !isIndia);
+        if (dialSelect) dialSelect.classList.toggle('hidden', isIndia);
+        if (dialCustom) dialCustom.classList.toggle('hidden', isIndia || (dialSelect && dialSelect.value !== 'custom'));
+        if (mobileInput) {
+          mobileInput.placeholder = isIndia ? '9876543210' : '4155551234';
+          mobileInput.maxLength = isIndia ? 10 : 14;
+        }
+        if (phoneHint) {
+          phoneHint.textContent = isIndia
+            ? t('१०-अंकी भारतीय मोबाईल क्रमांक टाका (+91 आपोआप जोडले जाते).', 'Enter 10-digit Indian mobile number (+91 is added automatically).')
+            : t('देश कोड निवडून उरलेले अंक टाका (एकूण १०–१५ अंक).', 'Select country code and enter local digits (10–15 digits total).');
+        }
+        closeAllCombos();
+        updateTalukaHint();
+      };
+      regForm.querySelectorAll('input[name="rf-country-type"]').forEach(function (radio) {
+        radio.addEventListener('change', syncCountryMode);
+      });
+      syncCountryMode();
+
+      // Smart Suggestion #7: Dynamic Family Member Cards
+      let memberSeq = 0;
+      const addExtraMember = function () {
+        if (!extraList) return;
+        const count = extraList.querySelectorAll('.rf-member-card').length;
+        if (count >= 9) return;
+        memberSeq++;
+        const card = document.createElement('div');
+        card.className = 'rf-member-card';
+        card.dataset.mid = String(memberSeq);
+
+        const head = document.createElement('div');
+        head.className = 'rf-member-head';
+        const title = document.createElement('span');
+        title.className = 'rf-member-title';
+        title.textContent = t('कुटुंबातील सदस्य #', 'Family Member #') + (count + 2);
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'rf-member-rm';
+        rm.textContent = t('काढा', 'Remove');
+        rm.addEventListener('click', function () {
+          card.remove();
+          extraList.querySelectorAll('.rf-member-title').forEach(function (el, idx) {
+            el.textContent = t('कुटुंबातील सदस्य #', 'Family Member #') + (idx + 2);
+          });
+        });
+        head.appendChild(title);
+        head.appendChild(rm);
+        card.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'contact-form-row';
+        const nf = document.createElement('div');
+        nf.className = 'contact-field';
+        const nl = document.createElement('label');
+        nl.textContent = t('पूर्ण नाव *', 'Full Name *');
+        const ni = document.createElement('input');
+        ni.type = 'text';
+        ni.className = 'input rf-mem-name';
+        ni.maxLength = 100;
+        ni.placeholder = t('सदस्याचे पूर्ण नाव', 'Member full name');
+        nf.appendChild(nl);
+        nf.appendChild(ni);
+
+        const mf = document.createElement('div');
+        mf.className = 'contact-field';
+        const ml = document.createElement('label');
+        ml.textContent = t('स्वतंत्र मोबाईल (ऐच्छिक)', 'Separate Mobile (optional)');
+        const mi = document.createElement('input');
+        mi.type = 'tel';
+        mi.inputMode = 'numeric';
+        mi.className = 'input rf-mem-mobile';
+        mi.maxLength = 14;
+        mi.placeholder = t('रिकामा सोडल्यास मुख्य नंबर वापरला जाईल', 'Uses primary number if blank');
+        mf.appendChild(ml);
+        mf.appendChild(mi);
+
+        grid.appendChild(nf);
+        grid.appendChild(mf);
+        card.appendChild(grid);
+
+        const srvWrap = document.createElement('div');
+        srvWrap.className = 'chk-grid';
+        ['श्री ललिता सहस्त्रनाम स्तोत्र', 'श्री दुर्गा सप्तश्लोकी स्तोत्र', 'महामंत्र नामस्मरण'].forEach(function (valStr, idx) {
+          const lbl = document.createElement('label');
+          lbl.className = 'chk-pill';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'rf-mem-service';
+          cb.value = valStr;
+          const sp = document.createElement('span');
+          const enLabels = ['Shri Lalita Sahasranama Stotra', 'Shri Durga Saptashloki Stotra', 'Mahamantra Chanting'];
+          sp.textContent = currentLang === 'en' ? enLabels[idx] : valStr;
+          lbl.appendChild(cb);
+          lbl.appendChild(sp);
+          srvWrap.appendChild(lbl);
+        });
+        card.appendChild(srvWrap);
+        extraList.appendChild(card);
+        ni.focus();
+      };
+      if (addMemberBtn) addMemberBtn.addEventListener('click', addExtraMember);
+
+      regForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const statusEl = document.getElementById('rf-status');
+        const waBox = document.getElementById('rf-wa-box');
+        const submitBtn = document.getElementById('rf-submit-btn');
+        const showRegStatus = function (msg, kind) {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.className = 'contact-status ' + (kind === 'ok' ? 'ok' : 'err');
+        };
+        const val = function (id) { return String((document.getElementById(id) || {}).value || '').trim(); };
+        const isIndia = getCountryMode() === 'india';
+        const name = val('rf-name');
+        const gotra = val('rf-gotra');
+        const pincode = isIndia ? val('rf-pincode').replace(/\D+/g, '') : '';
+        const state = isIndia ? (stateSel ? stateSel.value : '') : val('rf-intl-state');
+        const district = isIndia ? val('rf-district') : val('rf-intl-city');
+        const taluka = isIndia ? val('rf-taluka') : '';
+        const country = isIndia ? 'भारत' : val('rf-intl-country');
+        const address = val('rf-address');
+        const dialCode = isIndia
+          ? '+91'
+          : (dialSelect && dialSelect.value === 'custom'
+            ? ('+' + val('rf-dial-custom').replace(/\D+/g, ''))
+            : (dialSelect ? dialSelect.value : '+1'));
+        const mobileRaw = val('rf-mobile').replace(/\D+/g, '');
+        const email = val('rf-email');
+        const website = val('rf-website');
+        const services = Array.from(regForm.querySelectorAll('input[name="rf-service"]:checked')).map(function (el) { return el.value; });
+
+        if (waBox) waBox.classList.add('hidden');
+        if (name.length < 2) { showRegStatus(t('कृपया आपले पूर्ण नाव प्रविष्ट करा.', 'Please enter your full name.'), 'err'); return; }
+        if (!country) { showRegStatus(t('कृपया देश निवडा किंवा लिहा.', 'Please select or enter your country.'), 'err'); return; }
+        if (!state || !district || (isIndia && !taluka) || address.length < 4) {
+          showRegStatus(t('कृपया राज्य, जिल्हा, तालुका/शहर आणि पूर्ण पत्ता भरा.', 'Please fill state, district, taluka/city, and full address.'), 'err');
+          return;
+        }
+        if (isIndia && pincode && !/^\d{6}$/.test(pincode)) {
+          showRegStatus(t('कृपया वैध ६-अंकी पिनकोड भरा किंवा रिकामा सोडा.', 'Please enter a valid 6-digit pincode or leave it blank.'), 'err');
+          return;
+        }
+        if (isIndia && !/^[6-9]\d{9}$/.test(mobileRaw)) {
+          showRegStatus(t('कृपया वैध १०-अंकी भारतीय मोबाईल क्रमांक प्रविष्ट करा.', 'Please enter a valid 10-digit Indian mobile number.'), 'err');
+          return;
+        }
+        if (!isIndia) {
+          const totalDigits = dialCode.replace(/\D+/g, '') + mobileRaw;
+          if (!/^\+\d{1,4}$/.test(dialCode) || totalDigits.length < 10 || totalDigits.length > 15) {
+            showRegStatus(t('कृपया वैध देश कोड व संपर्क क्रमांक (एकूण १०–१५ अंक) प्रविष्ट करा.', 'Please enter a valid country dial code and number (10–15 digits total).'), 'err');
+            return;
+          }
+        }
+        if (!services.length) { showRegStatus(t('कृपया किमान एक पारायण सेवा निवडा.', 'Please select at least one Parayan seva.'), 'err'); return; }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showRegStatus(t('कृपया वैध ईमेल पत्ता प्रविष्ट करा किंवा रिकामा सोडा.', 'Please enter a valid email address or leave it blank.'), 'err'); return; }
+
+        // Gather primary + any added family members
+        const members = [{ name: name, gotra: gotra, mobile: mobileRaw, dialCode: dialCode, services: services }];
+        const extraCards = extraList ? Array.from(extraList.querySelectorAll('.rf-member-card')) : [];
+        for (let i = 0; i < extraCards.length; i++) {
+          const card = extraCards[i];
+          const mName = String((card.querySelector('.rf-mem-name') || {}).value || '').trim();
+          const mMob = String((card.querySelector('.rf-mem-mobile') || {}).value || '').replace(/\D+/g, '');
+          const mSrvs = Array.from(card.querySelectorAll('.rf-mem-service:checked')).map(function (cb) { return cb.value; });
+          if (mName.length < 2) {
+            showRegStatus(t('कृपया कुटुंबातील सदस्य #' + (i + 2) + ' चे पूर्ण नाव भरा किंवा तो काढा.', 'Please enter full name for Family Member #' + (i + 2) + ' or remove it.'), 'err');
+            return;
+          }
+          if (mMob && isIndia && !/^[6-9]\d{9}$/.test(mMob)) {
+            showRegStatus(t('कृपया ' + mName + ' साठी वैध १०-अंकी मोबाईल क्रमांक भरा.', 'Please enter a valid 10-digit mobile for ' + mName + '.'), 'err');
+            return;
+          }
+          members.push({
+            name: mName,
+            gotra: gotra,
+            mobile: mMob || mobileRaw,
+            dialCode: dialCode,
+            services: mSrvs.length ? mSrvs : services
+          });
+        }
+
+        if (!C.apiUrl) { showRegStatus(t('नोंदणी सर्व्हर उपलब्ध नाही.', 'Registration server is not configured.'), 'err'); return; }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = t('नोंदणी पाठवत आहे...', 'Submitting...');
+        }
+        fetch(C.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            fn: 'submitRegistration',
+            args: [{
+              name: name,
+              gotra: gotra,
+              state: state,
+              district: district,
+              taluka: taluka,
+              pincode: pincode,
+              address: address,
+              country: country,
+              dialCode: dialCode,
+              mobile: mobileRaw,
+              services: services,
+              members: members,
+              email: email,
+              website: website
+            }]
+          }),
+          redirect: 'follow'
+        }).then(function (r) { return r.json(); })
+          .then(function (env) {
+            const res = env && env.result ? env.result : env;
+            if (res && res.success) {
+              regForm.reset();
+              if (stateSel) stateSel.value = 'Maharashtra';
+              if (extraList) extraList.innerHTML = '';
+              if (pinHint) { pinHint.textContent = ''; pinHint.className = 'rf-hint'; }
+              syncCountryMode();
+              showRegStatus(
+                currentLang === 'en' ? (res.message || 'Registration complete!') : (res.messageMr || res.message || 'नोंदणी पूर्ण झाली आहे!'),
+                'ok'
+              );
+              if (waBox) {
+                const grpUrl = safeUrl(ct.parayanWhatsappGroupUrl);
+                waBox.innerHTML = '';
+                if (res.refId) {
+                  const refPill = document.createElement('span');
+                  refPill.className = 'rf-ref-pill';
+                  refPill.textContent = t('संदर्भ क्रमांक: ', 'Reference ID: ') + res.refId;
+                  waBox.appendChild(refPill);
+                }
+                const p = document.createElement('p');
+                if (grpUrl) {
+                  p.textContent = t('खालील बटनावर क्लिक करून WhatsApp ग्रुपमध्ये सहभागी व्हा. ग्रुपमधील संदेश व सूचना पूर्ण वाचून मान्य करा.', 'Tap below to join the WhatsApp group and review the welcome guidelines.');
+                  const a = document.createElement('a');
+                  a.href = grpUrl;
+                  a.target = '_blank';
+                  a.rel = 'noopener noreferrer';
+                  a.className = 'btn reg-wa-btn';
+                  a.textContent = t('WhatsApp ग्रुपमध्ये सहभागी व्हा', 'Join WhatsApp Group');
+                  waBox.appendChild(p);
+                  waBox.appendChild(a);
+                } else {
+                  p.textContent = t('आमचे समन्वयक लवकरच तुम्हाला WhatsApp ग्रुप लिंक व सूचना पाठवतील. मदतीसाठी +91 97664 13525 वर संपर्क साधा.', 'Our coordinator will share the WhatsApp group link shortly. For help, call +91 97664 13525.');
+                  waBox.appendChild(p);
+                }
+                waBox.classList.remove('hidden');
+              }
+            } else {
+              if (res && res.closed) {
+                try { localStorage.setItem('cvp_reg_open', '0'); } catch (e) {}
+                applyRegistrationOpenState(false);
+                return;
+              }
+              showRegStatus(
+                currentLang === 'en' ? ((res && res.message) || 'Could not submit registration.') : ((res && res.messageMr) || (res && res.message) || 'नोंदणी सबमिट करता आली नाही.'),
+                'err'
+              );
+            }
+          }).catch(function () {
+            showRegStatus(t('तांत्रिक त्रुटी आली. कृपया पुन्हा प्रयत्न करा.', 'Network error. Please try again.'), 'err');
+          }).finally(function () {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = t('नोंदणी सबमिट करा', 'Submit Registration');
+            }
+          });
+      });
+    }
   }
 
   function syncCounterPrefs() {
