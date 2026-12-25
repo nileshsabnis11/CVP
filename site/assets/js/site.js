@@ -343,12 +343,28 @@
       '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.mahamantraYes) + '</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
   }
 
+  let liveEvents = Array.isArray(C.events) ? C.events.slice() : [];
+
+  function makeGCalUrl(ev) {
+    const cleanDate = String(ev.date || '').replace(/\D+/g, '').slice(0, 8);
+    if (cleanDate.length !== 8) return '';
+    const y = Number(cleanDate.slice(0, 4)), m = Number(cleanDate.slice(4, 6)) - 1, d = Number(cleanDate.slice(6, 8));
+    const nxt = new Date(Date.UTC(y, m, d + 1));
+    const endDate = String(nxt.getUTCFullYear()) + String(nxt.getUTCMonth() + 1).padStart(2, '0') + String(nxt.getUTCDate()).padStart(2, '0');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(t(ev.titleMr, ev.titleEn)) +
+      '&dates=' + cleanDate + '/' + endDate +
+      '&details=' + encodeURIComponent(t(ev.descMr, ev.descEn)) +
+      '&location=' + encodeURIComponent(t(ev.locationMr, ev.locationEn));
+  }
+
   function renderEventRows(targetId, limit) {
     const wrap = document.getElementById(targetId);
-    if (!wrap || !Array.isArray(C.events)) return;
-    const list = limit ? C.events.slice(0, limit) : C.events;
+    if (!wrap || !Array.isArray(liveEvents)) return;
+    const list = limit ? liveEvents.slice(0, limit) : liveEvents;
     wrap.innerHTML = list.map(function (ev) {
       const link = safeUrl(ev.url);
+      const calUrl = makeGCalUrl(ev);
       const dp = splitDateParts(ev.date);
       return '<div class="event-row">' +
         '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
@@ -357,7 +373,10 @@
           '<h3 class="headline-md">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
           '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
         '</div>' +
-        (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा', 'Join') + '</a>' : '') +
+        '<div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">' +
+          (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा', 'Join') + '</a>' : '') +
+          (calUrl ? '<a class="btn-link" href="' + escapeHtml(calUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;white-space:nowrap;">' + t('Calendar मध्ये जोडा', 'Add to Calendar') + '</a>' : '') +
+        '</div>' +
       '</div>';
     }).join('');
   }
@@ -710,6 +729,19 @@
         '</button>';
       }).join('');
       const current = C.resources[activeStotraIdx];
+      const audioBox = document.getElementById('stotra-audio-box');
+      if (audioBox) {
+        const audioUrl = current ? toEmbedPdfUrl(current.audio) : '';
+        if (audioUrl) {
+          audioBox.innerHTML =
+            '<span class="stotra-audio-lbl">' + t('पठण ऐका', 'Listen Audio') + '</span>' +
+            '<iframe src="' + escapeHtml(audioUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn) + ' Audio') + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
+          audioBox.classList.remove('hidden');
+        } else {
+          audioBox.innerHTML = '';
+          audioBox.classList.add('hidden');
+        }
+      }
       const currentUrl = current ? toEmbedPdfUrl(current.pdf) : '';
       if (currentUrl) {
         frameBox.innerHTML = '<iframe src="' + escapeHtml(currentUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn)) + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
@@ -1628,6 +1660,17 @@
           if (!liveBlogs.length) liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
           renderPageContent();
         });
+    }
+
+    if (page === 'index.html' || page === '' || page === 'events.html') {
+      fetch(C.apiUrl + sep + 'api=events', { method: 'GET', redirect: 'follow' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success && Array.isArray(d.events) && d.events.length) {
+            liveEvents = d.events;
+            renderPageContent();
+          }
+        }).catch(function () {});
     }
 
     if (page === 'gallery.html') {

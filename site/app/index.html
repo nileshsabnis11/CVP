@@ -4117,6 +4117,57 @@
             </form>
             <div id="admin-gal-list" class="admin-results" style="margin-top:12px;"></div>
           </div>
+
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Events &amp; Festivals (_Events)</div>
+            <form id="admin-ev-form" novalidate>
+              <input type="hidden" id="admin-ev-row" value="" />
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-date">Event Date:</label>
+                  <input type="date" id="admin-ev-date" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-url">Action Link URL (optional):</label>
+                  <input type="text" id="admin-ev-url" placeholder="./counter.html or https://..." />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-title-mr">Title (Marathi):</label>
+                  <input type="text" id="admin-ev-title-mr" maxlength="160" placeholder="उत्सवाचे नाव" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-title-en">Title (English):</label>
+                  <input type="text" id="admin-ev-title-en" maxlength="160" placeholder="Event title" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-loc-mr">Location (Marathi):</label>
+                  <input type="text" id="admin-ev-loc-mr" maxlength="160" placeholder="श्री चित्कला विमर्शन पीठम्, वाशीम" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-ev-loc-en">Location (English):</label>
+                  <input type="text" id="admin-ev-loc-en" maxlength="160" placeholder="Shri Chitkala Vimarshan Peetham, Washim" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-ev-desc-mr">Description (Marathi):</label>
+                <textarea id="admin-ev-desc-mr" rows="2" maxlength="600" placeholder="कार्यक्रमाची थोडक्यात माहिती..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-ev-desc-en">Description (English, optional):</label>
+                <textarea id="admin-ev-desc-en" rows="2" maxlength="600" placeholder="Short event description..."></textarea>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="admin-ev-pub" checked style="width:auto;margin:0;" />
+                <label for="admin-ev-pub" style="font-weight:600;color:var(--maroon);margin:0;">Published (visible on website)</label>
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-ev-save-btn" class="btn btn-primary">Save Event</button>
+                <button type="button" id="admin-ev-cancel-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+                <button type="button" id="admin-ev-refresh-btn" class="btn btn-gold">Refresh List</button>
+              </div>
+            </form>
+            <div id="admin-ev-list" class="admin-results" style="margin-top:12px;"></div>
+          </div>
         </div>
 
         <!-- Tab 5: Contact Us Messages (_ContactMessages) -->
@@ -4150,6 +4201,15 @@
                 <p class="helper-text" style="margin-top:4px;">New Sadhak registrations submitted via the Contact page (stored in Google Sheet tab <code>_Registrations</code>). Approving adds the Sadhak to <code>Master List</code> automatically.</p>
               </div>
               <button type="button" id="admin-reg-refresh-btn" class="btn btn-gold">Refresh Registrations</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+              <select id="admin-reg-status-filter" style="max-width:160px;min-height:40px;padding:6px 10px;">
+                <option value="all">All Status</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Approved">Approved Only</option>
+              </select>
+              <input type="search" id="admin-reg-search" placeholder="Search name, mobile, district, seva..." style="flex:1;min-width:200px;min-height:40px;padding:6px 12px;" />
+              <button type="button" id="admin-reg-csv-btn" class="btn btn-secondary" style="margin:0;min-height:40px;padding:8px 16px;font-size:0.84rem;">Export CSV</button>
             </div>
             <div id="admin-reg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
             <div id="admin-reg-list" class="admin-results"></div>
@@ -6893,6 +6953,7 @@
         if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
           loadAdminBlogs();
           loadAdminGallery();
+          loadAdminEvents();
         }
         if (target === 'messages' && state.adminPin && state.adminRole === 'admin') {
           loadAdminMessages();
@@ -9996,9 +10057,13 @@
       const regRefreshBtn = $('admin-reg-refresh-btn');
       const regSummaryEl = $('admin-reg-summary');
       const regListEl = $('admin-reg-list');
+      const regStatusFilter = $('admin-reg-status-filter');
+      const regSearchEl = $('admin-reg-search');
+      const regCsvBtn = $('admin-reg-csv-btn');
       const regOpenPill = $('admin-reg-open-pill');
       const regToggleBtn = $('admin-reg-toggle-btn');
       let currentRegOpen = true;
+      let cachedRegs = [];
 
       function renderRegOpenStatus(isOpen) {
         currentRegOpen = !!isOpen;
@@ -10033,9 +10098,11 @@
       }
 
       function renderAdminRegistrationsList(regs) {
+        if (Array.isArray(regs)) cachedRegs = regs;
+        const allRegs = cachedRegs;
         if (!regListEl) return;
         regListEl.innerHTML = '';
-        if (!Array.isArray(regs) || !regs.length) {
+        if (!allRegs.length) {
           updateAdminTabBadge('admin-reg-badge', 0);
           if (regSummaryEl) regSummaryEl.textContent = 'No registrations yet.';
           const empty = document.createElement('div');
@@ -10044,12 +10111,27 @@
           regListEl.appendChild(empty);
           return;
         }
-        const pendingCount = regs.filter(function (r) { return r.status !== 'Approved'; }).length;
+        const pendingCount = allRegs.filter(function (r) { return r.status !== 'Approved'; }).length;
         updateAdminTabBadge('admin-reg-badge', pendingCount);
+        const statusWant = regStatusFilter ? regStatusFilter.value : 'all';
+        const q = regSearchEl ? String(regSearchEl.value || '').trim().toLowerCase() : '';
+        const filtered = allRegs.filter(function (r) {
+          if (statusWant !== 'all' && r.status !== statusWant) return false;
+          if (!q) return true;
+          const hay = [r.name, r.mobile, r.district, r.taluka, r.state, r.country, r.services, r.refId, r.email].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
         if (regSummaryEl) {
-          regSummaryEl.textContent = regs.length + ' total · ' + pendingCount + ' pending';
+          regSummaryEl.textContent = allRegs.length + ' total · ' + pendingCount + ' pending' + (filtered.length !== allRegs.length ? ' · showing ' + filtered.length : '');
         }
-        regs.forEach(function (r) {
+        if (!filtered.length) {
+          const none = document.createElement('div');
+          none.className = 'helper-text';
+          none.textContent = 'No registrations match the current filter.';
+          regListEl.appendChild(none);
+          return;
+        }
+        filtered.forEach(function (r) {
           const isApproved = r.status === 'Approved';
           const row = document.createElement('div');
           row.className = 'admin-result-item';
@@ -10221,6 +10303,180 @@
       }
 
       if (regRefreshBtn) regRefreshBtn.addEventListener('click', loadAdminRegistrations);
+      if (regStatusFilter) regStatusFilter.addEventListener('change', function () { renderAdminRegistrationsList(); });
+      if (regSearchEl) regSearchEl.addEventListener('input', function () { renderAdminRegistrationsList(); });
+      if (regCsvBtn) {
+        regCsvBtn.addEventListener('click', function () {
+          if (!cachedRegs.length) { showAlert(adminAlert, 'No registrations to export yet.', 'error'); return; }
+          const statusWant = regStatusFilter ? regStatusFilter.value : 'all';
+          const q = regSearchEl ? String(regSearchEl.value || '').trim().toLowerCase() : '';
+          const rows = cachedRegs.filter(function (r) {
+            if (statusWant !== 'all' && r.status !== statusWant) return false;
+            if (!q) return true;
+            return [r.name, r.mobile, r.district, r.taluka, r.state, r.country, r.services, r.refId, r.email].join(' ').toLowerCase().indexOf(q) !== -1;
+          });
+          const esc = function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; };
+          const hdr = ['RefId', 'Timestamp', 'Status', 'Name', 'Gotra', 'Mobile', 'Email', 'Country', 'State', 'District', 'Taluka', 'Pincode', 'Address', 'Services'];
+          const csv = '\uFEFF' + [hdr.map(esc).join(',')].concat(rows.map(function (r) {
+            return [r.refId, r.timestamp, r.status, r.name, r.gotra, r.mobile, r.email, r.country, r.state, r.district, r.taluka, r.pincode, r.address, r.services].map(esc).join(',');
+          })).join('\r\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cvp-registrations-' + getEffectiveTodayIso() + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+      }
+
+      /* ==================== EVENTS & FESTIVALS ADMIN (_Events) ==================== */
+      const evForm = $('admin-ev-form');
+      const evRowEl = $('admin-ev-row');
+      const evDateEl = $('admin-ev-date');
+      const evUrlEl = $('admin-ev-url');
+      const evTitleMrEl = $('admin-ev-title-mr');
+      const evTitleEnEl = $('admin-ev-title-en');
+      const evLocMrEl = $('admin-ev-loc-mr');
+      const evLocEnEl = $('admin-ev-loc-en');
+      const evDescMrEl = $('admin-ev-desc-mr');
+      const evDescEnEl = $('admin-ev-desc-en');
+      const evPubEl = $('admin-ev-pub');
+      const evSaveBtn = $('admin-ev-save-btn');
+      const evCancelBtn = $('admin-ev-cancel-btn');
+      const evRefreshBtn = $('admin-ev-refresh-btn');
+      const evListEl = $('admin-ev-list');
+
+      function resetEvForm() {
+        if (!evForm) return;
+        evRowEl.value = '';
+        evDateEl.value = getEffectiveTodayIso();
+        evUrlEl.value = './counter.html';
+        evTitleMrEl.value = '';
+        evTitleEnEl.value = '';
+        evLocMrEl.value = '';
+        evLocEnEl.value = '';
+        evDescMrEl.value = '';
+        evDescEnEl.value = '';
+        evPubEl.checked = true;
+        if (evSaveBtn) evSaveBtn.textContent = 'Save Event';
+        if (evCancelBtn) evCancelBtn.classList.add('hidden');
+      }
+
+      function renderAdminEventsList(events) {
+        if (!evListEl) return;
+        evListEl.innerHTML = '';
+        if (!Array.isArray(events) || !events.length) {
+          const empty = document.createElement('div');
+          empty.className = 'helper-text';
+          empty.textContent = 'No events added in _Events yet (starter events from content.js are shown on the website).';
+          evListEl.appendChild(empty);
+          return;
+        }
+        events.forEach(function (ev) {
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e8dfd0;border-radius:10px;margin-bottom:8px;background:#fff;';
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:200px;';
+          const tEl = document.createElement('strong');
+          tEl.textContent = ev.titleMr || ev.titleEn || '(Untitled)';
+          info.appendChild(tEl);
+          const meta = document.createElement('div');
+          meta.className = 'helper-text';
+          meta.textContent = [ev.date, ev.locationMr || ev.locationEn, ev.published ? 'Published' : 'Hidden'].filter(Boolean).join(' · ');
+          info.appendChild(meta);
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;';
+          const eBtn = document.createElement('button');
+          eBtn.type = 'button';
+          eBtn.className = 'mini-btn';
+          eBtn.textContent = 'Edit';
+          eBtn.addEventListener('click', function () {
+            evRowEl.value = String(ev.rowNumber);
+            evDateEl.value = ev.date || '';
+            evUrlEl.value = ev.url || '';
+            evTitleMrEl.value = ev.titleMr || '';
+            evTitleEnEl.value = ev.titleEn || '';
+            evLocMrEl.value = ev.locationMr || '';
+            evLocEnEl.value = ev.locationEn || '';
+            evDescMrEl.value = ev.descMr || '';
+            evDescEnEl.value = ev.descEn || '';
+            evPubEl.checked = !!ev.published;
+            if (evSaveBtn) evSaveBtn.textContent = 'Update Event';
+            if (evCancelBtn) evCancelBtn.classList.remove('hidden');
+            evTitleMrEl.focus();
+          });
+          const dBtn = document.createElement('button');
+          dBtn.type = 'button';
+          dBtn.className = 'mini-btn danger';
+          dBtn.textContent = 'Delete';
+          dBtn.addEventListener('click', function () {
+            if (!window.confirm('Delete event "' + (ev.titleMr || ev.titleEn) + '"?')) return;
+            dBtn.disabled = true;
+            callServer('adminDeleteEvent', [ev.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) { dBtn.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not delete event.', 'error'); return; }
+              renderAdminEventsList(res.events || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () { dBtn.disabled = false; showAlert(adminAlert, 'Technical error while deleting event.', 'error'); });
+          });
+          acts.appendChild(eBtn);
+          acts.appendChild(dBtn);
+          row.appendChild(info);
+          row.appendChild(acts);
+          evListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminEvents() {
+        if (!state.adminPin || !evListEl) return;
+        evListEl.innerHTML = '<div class="helper-text">Loading events...</div>';
+        callServer('adminListEvents', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            evListEl.innerHTML = '';
+            const eEl = document.createElement('div');
+            eEl.className = 'helper-text';
+            eEl.textContent = (res && res.message) || 'Could not load events.';
+            evListEl.appendChild(eEl);
+            return;
+          }
+          renderAdminEventsList(res.events || []);
+        }, function () { evListEl.innerHTML = '<div class="helper-text">Failed to load events.</div>'; });
+      }
+
+      if (evCancelBtn) evCancelBtn.addEventListener('click', resetEvForm);
+      if (evRefreshBtn) evRefreshBtn.addEventListener('click', loadAdminEvents);
+      if (evForm) {
+        evForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          hideAlert(adminAlert);
+          const payload = {
+            rowNumber: evRowEl.value ? parseInt(evRowEl.value, 10) : 0,
+            date: evDateEl.value,
+            url: String(evUrlEl.value || '').trim(),
+            titleMr: String(evTitleMrEl.value || '').trim(),
+            titleEn: String(evTitleEnEl.value || '').trim(),
+            locationMr: String(evLocMrEl.value || '').trim(),
+            locationEn: String(evLocEnEl.value || '').trim(),
+            descMr: String(evDescMrEl.value || '').trim(),
+            descEn: String(evDescEnEl.value || '').trim(),
+            published: !!evPubEl.checked
+          };
+          if (evSaveBtn) evSaveBtn.disabled = true;
+          callServer('adminSaveEvent', [payload, state.adminPin, state.adminActor], function (res) {
+            if (evSaveBtn) evSaveBtn.disabled = false;
+            if (!res || !res.success) { showAlert(adminAlert, (res && res.message) || 'Could not save event.', 'error'); return; }
+            resetEvForm();
+            renderAdminEventsList(res.events || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            if (evSaveBtn) evSaveBtn.disabled = false;
+            showAlert(adminAlert, 'Technical error while saving event.', 'error');
+          });
+        });
+      }
 
       /* ==================== MULTI-ADMIN COORDINATORS (_Admins) ==================== */
       const coordForm = $('admin-coord-form');

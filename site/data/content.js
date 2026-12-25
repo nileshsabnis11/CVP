@@ -183,7 +183,8 @@ window.CVP_SITE_CONTENT = {
   },
 
   // Editable Resources (add a `pdf` link for view-only embedded reading, or `url` for regular page links)
-  // Tip: For Google Drive PDFs, paste the normal share link AND disable Download/Print in Drive sharing settings.
+  // Tip: For Google Drive PDFs/audio, paste the normal share link AND disable Download/Print in Drive sharing settings.
+  // Leave `audio: ''` blank if no audio clip exists for a stotra (the audio player stays hidden automatically).
   resources: [
     {
       category: 'Stotra PDF',
@@ -191,7 +192,8 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Shri Lalita Sahasranama Stotra',
       descMr: '',
       descEn: '',
-      pdf: ''
+      pdf: 'https://drive.google.com/file/d/1VFxVvCPxgOV2bnelb65sQgpeuqEjEIVB/view?usp=sharing',
+      audio: ''
     },
     {
       category: 'Stotra PDF',
@@ -199,7 +201,8 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Shri Durga Saptashloki Stotra',
       descMr: '',
       descEn: '',
-      pdf: 'https://drive.google.com/file/d/1MSkre6jFmsfbUxeU_WKys-ioRsmGJWIP/view?usp=sharing'
+      pdf: 'https://drive.google.com/file/d/1MSkre6jFmsfbUxeU_WKys-ioRsmGJWIP/view?usp=sharing',
+      audio: ''
     },
     {
       category: 'Mahamantra PDF',
@@ -207,7 +210,8 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Mahamantra',
       descMr: '',
       descEn: '',
-      pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing'
+      pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing',
+      audio: 'https://drive.google.com/file/d/1PGl-G7dfxfH2lvILHgfbxFbmJ_tinRX7/view?usp=sharing'
     }
   ],
 
