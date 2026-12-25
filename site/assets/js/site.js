@@ -907,11 +907,16 @@
     const wrap = box.querySelector('.stotra-pdf-pages');
     let zoom = 1;
     let totalPages = 0;
-    const baseMaxW = Math.min(820, Math.max(300, (box.clientWidth || 720) - 28));
+
+    const getFitW = function () {
+      const avail = (wrap && wrap.clientWidth) ? wrap.clientWidth - 8 : ((box.clientWidth || 720) - 16);
+      return Math.min(820, Math.max(280, avail));
+    };
 
     const applyZoom = function () {
       if (resetBtn) resetBtn.textContent = Math.round(zoom * 100) + '%';
-      const wPx = Math.round(baseMaxW * zoom);
+      const fitW = getFitW();
+      const wPx = Math.round(fitW * zoom);
       box.querySelectorAll('.stotra-pdf-canvas').forEach(function (cv) {
         if (zoom <= 1) {
           cv.style.width = Math.round(zoom * 100) + '%';
@@ -938,11 +943,11 @@
     };
 
     box.querySelector('[data-act="out"]').addEventListener('click', function () {
-      zoom = Math.max(0.7, Math.round((zoom - 0.2) * 10) / 10);
+      zoom = Math.max(0.7, Math.round((zoom - 0.1) * 10) / 10);
       applyZoom();
     });
     box.querySelector('[data-act="in"]').addEventListener('click', function () {
-      zoom = Math.min(2.4, Math.round((zoom + 0.2) * 10) / 10);
+      zoom = Math.min(2.4, Math.round((zoom + 0.1) * 10) / 10);
       applyZoom();
     });
     resetBtn.addEventListener('click', function () {
@@ -991,8 +996,9 @@
       box.dataset.totalPages = String(totalPages);
       wrap.innerHTML = '';
       if (infoEl) infoEl.textContent = t('पृष्ठ ', 'Page ') + '1 / ' + totalPages;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const renderW = baseMaxW * Math.max(dpr, 1.5);
+      // Render crisp high-DPI canvas (min 1400px, capped at 2000px for mobile RAM safety) so Devanagari stays sharp when zoomed
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const renderW = Math.min(2000, Math.max(1400, Math.round(getFitW() * Math.max(dpr, 2.2))));
       let chain = Promise.resolve();
       for (let num = 1; num <= doc.numPages; num++) {
         (function (pageNum) {
