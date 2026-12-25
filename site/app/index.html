@@ -3635,6 +3635,7 @@
           <button type="button" id="admin-tab-website-btn" class="admin-tab admin-write-only" data-admin-tab="website">Website Content</button>
           <button type="button" id="admin-tab-messages-btn" class="admin-tab admin-write-only" data-admin-tab="messages">Messages<span id="admin-msg-badge" class="admin-tab-badge hidden"></span></button>
           <button type="button" id="admin-tab-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="registrations">Registrations<span id="admin-reg-badge" class="admin-tab-badge hidden"></span></button>
+          <button type="button" id="admin-tab-analytics-btn" class="admin-tab" data-admin-tab="analytics">Analytics</button>
         </div>
 
         <div>
@@ -4024,7 +4025,10 @@
             <button type="button" id="admin-audit-btn" class="btn btn-secondary" style="margin-top:0;">View Recent Audit Logs</button>
             <div id="admin-audit-results" class="admin-results"></div>
           </div>
+        </div>
 
+        <!-- Tab 7: Cloudflare Web Analytics -->
+        <div id="admin-panel-analytics" class="admin-panel hidden">
           <div class="admin-section-card">
             <div class="admin-subtitle">Site Traffic (Cloudflare Web Analytics)</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -4033,7 +4037,7 @@
                 <option value="7" selected>Last 7 days</option>
                 <option value="30">Last 30 days</option>
               </select>
-              <button type="button" id="admin-traffic-btn" class="btn btn-secondary" style="margin-top:0;width:auto;">Load Traffic</button>
+              <button type="button" id="admin-traffic-btn" class="btn btn-secondary" style="margin-top:0;width:auto;">Refresh Traffic</button>
               <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer" class="helper-text" style="margin-left:auto;text-decoration:underline;">Open Cloudflare Dashboard ↗</a>
             </div>
             <div id="admin-traffic-status" class="helper-text" style="margin-top:8px;"></div>
@@ -6970,10 +6974,13 @@
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage', 'website', 'messages', 'registrations'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website', 'messages', 'registrations', 'analytics'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
+        if (target === 'analytics' && state.adminPin) {
+          loadAdminAnalytics();
+        }
         if (target === 'settings' && state.adminPin && state.isMasterAdmin) {
           loadAdminAdmins();
         }
@@ -10802,76 +10809,78 @@
       const trafficKpisEl = $('admin-traffic-kpis');
       const trafficPagesEl = $('admin-traffic-pages');
 
-      if (trafficBtn) {
-        trafficBtn.addEventListener('click', function () {
-          if (!state.adminPin) return;
-          const days = parseInt((trafficDaysEl && trafficDaysEl.value) || '7', 10) || 7;
-          trafficBtn.disabled = true;
-          trafficStatusEl.textContent = 'Loading Cloudflare Web Analytics...';
-          trafficKpisEl.classList.add('hidden');
-          trafficKpisEl.innerHTML = '';
-          trafficPagesEl.innerHTML = '';
-          callServer('adminGetAnalytics', [days, state.adminPin], function (res) {
-            trafficBtn.disabled = false;
-            if (!res || !res.success) {
-              trafficStatusEl.textContent = (res && res.message) || 'Could not load traffic data.';
-              return;
-            }
-            trafficStatusEl.textContent = 'Last ' + res.days + (res.days === 1 ? ' day' : ' days') + ' (bots excluded).';
-            [['Visits', res.visits], ['Page Views', res.pageViews]].forEach(function (pair) {
-              const card = document.createElement('div');
-              card.className = 'admin-summary-card';
-              const lbl = document.createElement('div');
-              lbl.className = 'admin-summary-label';
-              lbl.textContent = pair[0];
-              const val = document.createElement('div');
-              val.className = 'admin-summary-val';
-              val.textContent = Number(pair[1] || 0).toLocaleString();
-              card.appendChild(lbl);
-              card.appendChild(val);
-              trafficKpisEl.appendChild(card);
-            });
-            trafficKpisEl.classList.remove('hidden');
-            const pages = res.topPages || [];
-            if (!pages.length) {
-              const empty = document.createElement('div');
-              empty.className = 'helper-text';
-              empty.textContent = 'No page views recorded in this range yet.';
-              trafficPagesEl.appendChild(empty);
-              return;
-            }
-            const wrap = document.createElement('div');
-            wrap.className = 'admin-table-wrap';
-            const table = document.createElement('table');
-            table.className = 'admin-table';
-            const thead = document.createElement('thead');
-            const hr = document.createElement('tr');
-            ['Top Page', 'Views', 'Visits'].forEach(function (h) {
-              const th = document.createElement('th');
-              th.textContent = h;
-              hr.appendChild(th);
-            });
-            thead.appendChild(hr);
-            table.appendChild(thead);
-            const tbody = document.createElement('tbody');
-            pages.forEach(function (p) {
-              const tr = document.createElement('tr');
-              [p.path || '/', Number(p.views || 0).toLocaleString(), Number(p.visits || 0).toLocaleString()].forEach(function (v) {
-                const td = document.createElement('td');
-                td.textContent = v;
-                tr.appendChild(td);
-              });
-              tbody.appendChild(tr);
-            });
-            table.appendChild(tbody);
-            wrap.appendChild(table);
-            trafficPagesEl.appendChild(wrap);
-          }, function () {
-            trafficBtn.disabled = false;
-            trafficStatusEl.textContent = 'Failed to reach server for traffic data.';
+      function loadAdminAnalytics() {
+        if (!state.adminPin || !trafficBtn) return;
+        const days = parseInt((trafficDaysEl && trafficDaysEl.value) || '7', 10) || 7;
+        trafficBtn.disabled = true;
+        trafficStatusEl.textContent = 'Loading Cloudflare Web Analytics...';
+        trafficKpisEl.classList.add('hidden');
+        trafficKpisEl.innerHTML = '';
+        trafficPagesEl.innerHTML = '';
+        callServer('adminGetAnalytics', [days, state.adminPin], function (res) {
+          trafficBtn.disabled = false;
+          if (!res || !res.success) {
+            trafficStatusEl.textContent = (res && res.message) || 'Could not load traffic data.';
+            return;
+          }
+          trafficStatusEl.textContent = 'Last ' + res.days + (res.days === 1 ? ' day' : ' days') + ' (bots excluded).';
+          [['Visits', res.visits], ['Page Views', res.pageViews]].forEach(function (pair) {
+            const card = document.createElement('div');
+            card.className = 'admin-summary-card';
+            const lbl = document.createElement('div');
+            lbl.className = 'admin-summary-label';
+            lbl.textContent = pair[0];
+            const val = document.createElement('div');
+            val.className = 'admin-summary-val';
+            val.textContent = Number(pair[1] || 0).toLocaleString();
+            card.appendChild(lbl);
+            card.appendChild(val);
+            trafficKpisEl.appendChild(card);
           });
+          trafficKpisEl.classList.remove('hidden');
+          const pages = res.topPages || [];
+          if (!pages.length) {
+            const empty = document.createElement('div');
+            empty.className = 'helper-text';
+            empty.textContent = 'No page views recorded in this range yet.';
+            trafficPagesEl.appendChild(empty);
+            return;
+          }
+          const wrap = document.createElement('div');
+          wrap.className = 'admin-table-wrap';
+          const table = document.createElement('table');
+          table.className = 'admin-table';
+          const thead = document.createElement('thead');
+          const hr = document.createElement('tr');
+          ['Top Page', 'Views', 'Visits'].forEach(function (h) {
+            const th = document.createElement('th');
+            th.textContent = h;
+            hr.appendChild(th);
+          });
+          thead.appendChild(hr);
+          table.appendChild(thead);
+          const tbody = document.createElement('tbody');
+          pages.forEach(function (p) {
+            const tr = document.createElement('tr');
+            [p.path || '/', Number(p.views || 0).toLocaleString(), Number(p.visits || 0).toLocaleString()].forEach(function (v) {
+              const td = document.createElement('td');
+              td.textContent = v;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          trafficPagesEl.appendChild(wrap);
+        }, function (err) {
+          trafficBtn.disabled = false;
+          const detail = err && err.message ? ' (' + err.message + ')' : '';
+          trafficStatusEl.textContent = 'Failed to reach server for traffic data' + detail;
         });
       }
+
+      if (trafficBtn) trafficBtn.addEventListener('click', loadAdminAnalytics);
+      if (trafficDaysEl) trafficDaysEl.addEventListener('change', loadAdminAnalytics);
 
       /* ==================== INIT ==================== */
       resetBlogForm();
