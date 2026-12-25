@@ -1576,6 +1576,41 @@ main { flex: 1; }
   font-weight: 600;
   color: var(--color-primary-ink);
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stotra-pdf-jump {
+  min-height: 32px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-muted);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stotra-pdf-slot {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(59, 43, 35, 0.12);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stotra-pdf-slot canvas {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  box-shadow: none;
+  border-radius: 0;
 }
 .stotra-pdf-ctrls {
   display: inline-flex;

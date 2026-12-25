@@ -4043,8 +4043,9 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="field-label" for="admin-blog-image">Image URL (optional):</label>
+                <label class="field-label" for="admin-blog-image">Image URL (optional — avoid temporary Facebook links):</label>
                 <input type="url" id="admin-blog-image" placeholder="https://..." />
+                <div id="admin-blog-img-preview" class="helper-text hidden" style="margin-top:6px;"></div>
               </div>
               <div class="admin-form-grid">
                 <div class="form-group">
@@ -4092,8 +4093,9 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="field-label" for="admin-gal-image">Image URL (required):</label>
+                <label class="field-label" for="admin-gal-image">Image URL (required — avoid temporary Facebook links):</label>
                 <input type="url" id="admin-gal-image" placeholder="https://..." />
+                <div id="admin-gal-img-preview" class="helper-text hidden" style="margin-top:6px;"></div>
               </div>
               <div class="admin-form-grid">
                 <div class="form-group">
@@ -9634,11 +9636,46 @@
       const galRefreshBtn = $('admin-gal-refresh-btn');
       const galListEl = $('admin-gal-list');
 
+      function bindAdminImgPreview(inputEl, previewId) {
+        const box = $(previewId);
+        if (!inputEl || !box) return function () {};
+        const render = function () {
+          let u = String(inputEl.value || '').trim();
+          if (!u) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+          const dm = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) || u.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+          if (dm) u = 'https://drive.google.com/thumbnail?id=' + dm[1] + '&sz=w800';
+          box.innerHTML = '';
+          box.classList.remove('hidden');
+          if (/fbcdn\.net|fbsbx\.com/i.test(u)) {
+            const w = document.createElement('div');
+            w.style.cssText = 'color:#9b1c1c;font-weight:600;margin-bottom:4px;';
+            w.textContent = 'Warning: Facebook CDN links expire in 1–2 days. Use a local ./assets/images/ or GitHub raw link instead.';
+            box.appendChild(w);
+          }
+          const im = document.createElement('img');
+          im.alt = 'Preview';
+          im.style.cssText = 'max-width:220px;max-height:130px;border-radius:8px;border:1px solid #e8dfd0;display:block;object-fit:cover;';
+          const st = document.createElement('span');
+          st.style.cssText = 'display:block;font-size:12px;margin-top:3px;';
+          st.textContent = 'Checking image...';
+          im.onload = function () { st.style.color = '#1e5631'; st.textContent = 'Image loaded OK (' + im.naturalWidth + '×' + im.naturalHeight + ')'; };
+          im.onerror = function () { st.style.color = '#9b1c1c'; st.textContent = 'Image failed to load — check URL or sharing permission.'; };
+          im.src = u;
+          box.appendChild(im);
+          box.appendChild(st);
+        };
+        inputEl.addEventListener('input', render);
+        return render;
+      }
+      const refreshBlogPreview = bindAdminImgPreview(blogImgEl, 'admin-blog-img-preview');
+      const refreshGalPreview = bindAdminImgPreview(galImgEl, 'admin-gal-img-preview');
+
       function resetBlogForm() {
         if (blogRowEl) blogRowEl.value = '';
         if (blogDateEl) blogDateEl.value = getEffectiveTodayIso();
         if (blogCatEl) blogCatEl.value = 'Article';
         if (blogImgEl) blogImgEl.value = '';
+        refreshBlogPreview();
         if (blogTitleMrEl) blogTitleMrEl.value = '';
         if (blogTitleEnEl) blogTitleEnEl.value = '';
         if (blogBodyMrEl) blogBodyMrEl.value = '';
@@ -9653,6 +9690,7 @@
         if (galDateEl) galDateEl.value = getEffectiveTodayIso();
         if (galCatEl) galCatEl.value = 'Darshan';
         if (galImgEl) galImgEl.value = '';
+        refreshGalPreview();
         if (galCapMrEl) galCapMrEl.value = '';
         if (galCapEnEl) galCapEnEl.value = '';
         if (galVisEl) galVisEl.checked = true;

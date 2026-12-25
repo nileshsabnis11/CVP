@@ -731,6 +731,15 @@
     }
   }
 
+  function toDisplayImageUrl(raw) {
+    const clean = safeUrl(raw);
+    if (!clean) return '';
+    const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+      clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+    if (driveMatch) return 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w1600';
+    return clean;
+  }
+
   let selectedGalCat = 'All';
   function renderGalleryPage() {
     const grid = document.getElementById('gallery-grid');
@@ -763,8 +772,9 @@
     }
     grid.innerHTML = filtered.map(function (g) {
       const cap = t(g.captionMr, g.captionEn);
+      const imgUrl = toDisplayImageUrl(g.image) || './assets/images/temple-altar.jpg';
       return '<figure class="card card-flush gallery-item" data-gal-id="' + escapeHtml(g.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(cap) + '">' +
-        '<img src="' + escapeHtml(safeUrl(g.image)) + '" alt="' + escapeHtml(cap) + '" loading="lazy" />' +
+        '<img src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(cap) + '" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
         '<figcaption class="card-body">' +
           '<div style="display:flex;align-items:center;gap:8px;"><span class="chip">' + escapeHtml(g.category || 'Darshan') + '</span><span class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(g.date)) + '</span></div>' +
           '<div class="headline-sm">' + escapeHtml(cap) + '</div>' +
@@ -841,7 +851,7 @@
         '<div class="modal-body" oncontextmenu="return false">' +
           '<div class="lightbox-stage">' +
             (hasNav ? '<button type="button" class="lightbox-nav prev" aria-label="Previous">&#8249;</button>' : '') +
-            '<img class="lightbox-img" src="' + escapeHtml(safeUrl(item.image)) + '" alt="' + escapeHtml(cap) + '" />' +
+            '<img class="lightbox-img" src="' + escapeHtml(toDisplayImageUrl(item.image) || './assets/images/temple-altar.jpg') + '" alt="' + escapeHtml(cap) + '" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' +
             (hasNav ? '<button type="button" class="lightbox-nav next" aria-label="Next">&#8250;</button>' : '') +
             '<span class="lightbox-watermark">' + escapeHtml(t((C.brand || {}).nameMr || 'CVP', (C.brand || {}).nameEn || 'CVP')) + '</span>' +
           '</div>' +
@@ -917,29 +927,29 @@
       if (resetBtn) resetBtn.textContent = Math.round(zoom * 100) + '%';
       const fitW = getFitW();
       const wPx = Math.round(fitW * zoom);
-      box.querySelectorAll('.stotra-pdf-canvas').forEach(function (cv) {
+      box.querySelectorAll('.stotra-pdf-slot').forEach(function (sl) {
         if (zoom <= 1) {
-          cv.style.width = Math.round(zoom * 100) + '%';
-          cv.style.maxWidth = '820px';
+          sl.style.width = Math.round(zoom * 100) + '%';
+          sl.style.maxWidth = '820px';
         } else {
-          cv.style.width = wPx + 'px';
-          cv.style.maxWidth = 'none';
+          sl.style.width = wPx + 'px';
+          sl.style.maxWidth = 'none';
         }
       });
     };
 
     const updatePageLabel = function () {
-      const curInfo = box.querySelector('.stotra-pdf-info');
+      const curSel = box.querySelector('.stotra-pdf-jump');
       const curTotal = parseInt(box.dataset.totalPages || '0', 10);
-      if (!curInfo || !curTotal) return;
-      const canvases = box.querySelectorAll('.stotra-pdf-canvas');
-      if (!canvases.length) return;
+      if (!curTotal) return;
+      const slots = box.querySelectorAll('.stotra-pdf-slot');
+      if (!slots.length) return;
       const midY = box.scrollTop + box.clientHeight * 0.35;
       let cur = 1;
-      for (let i = 0; i < canvases.length; i++) {
-        if (canvases[i].offsetTop <= midY) cur = i + 1;
+      for (let i = 0; i < slots.length; i++) {
+        if (slots[i].offsetTop <= midY) cur = i + 1;
       }
-      curInfo.textContent = t('पृष्ठ ', 'Page ') + cur + ' / ' + curTotal;
+      if (curSel && curSel.value !== String(cur)) curSel.value = String(cur);
     };
 
     box.querySelector('[data-act="out"]').addEventListener('click', function () {
@@ -995,33 +1005,81 @@
       totalPages = doc.numPages;
       box.dataset.totalPages = String(totalPages);
       wrap.innerHTML = '';
-      if (infoEl) infoEl.textContent = t('पृष्ठ ', 'Page ') + '1 / ' + totalPages;
-      // Render crisp high-DPI canvas (min 1400px, capped at 2000px for mobile RAM safety) so Devanagari stays sharp when zoomed
+      if (infoEl) {
+        let opts = '';
+        for (let p = 1; p <= totalPages; p++) {
+          opts += '<option value="' + p + '">' + p + '</option>';
+        }
+        infoEl.innerHTML = t('पृष्ठ ', 'Page ') + '<select class="stotra-pdf-jump" aria-label="Jump to page">' + opts + '</select> / ' + totalPages;
+        const jumpSel = infoEl.querySelector('.stotra-pdf-jump');
+        if (jumpSel) {
+          jumpSel.addEventListener('change', function () {
+            const target = wrap.querySelector('.stotra-pdf-slot[data-page="' + jumpSel.value + '"]');
+            if (target) {
+              renderSlot(target);
+              box.scrollTo({ top: Math.max(0, target.offsetTop - 56), behavior: 'smooth' });
+            }
+          });
+        }
+      }
+      // Render crisp high-DPI canvas (min 1400px, capped at 2000px for mobile RAM safety) lazily as user scrolls
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const renderW = Math.min(2000, Math.max(1400, Math.round(getFitW() * Math.max(dpr, 2.2))));
-      let chain = Promise.resolve();
-      for (let num = 1; num <= doc.numPages; num++) {
-        (function (pageNum) {
-          chain = chain.then(function () {
+      return doc.getPage(1).then(function (p1) {
+        if (seq !== pdfRenderSeq) return;
+        const p1Vp = p1.getViewport({ scale: 1 });
+        const ratio = p1Vp.height / p1Vp.width;
+        const slots = [];
+        for (let num = 1; num <= totalPages; num++) {
+          const sl = document.createElement('div');
+          sl.className = 'stotra-pdf-slot';
+          sl.dataset.page = String(num);
+          sl.style.aspectRatio = '1 / ' + ratio.toFixed(4);
+          wrap.appendChild(sl);
+          slots.push(sl);
+        }
+        applyZoom();
+        const renderSlot = function (sl) {
+          if (seq !== pdfRenderSeq || sl.dataset.state === 'done' || sl.dataset.state === 'busy') return;
+          sl.dataset.state = 'busy';
+          const pageNum = parseInt(sl.dataset.page, 10);
+          doc.getPage(pageNum).then(function (pg) {
             if (seq !== pdfRenderSeq) return;
-            return doc.getPage(pageNum).then(function (pg) {
+            const baseVp = pg.getViewport({ scale: 1 });
+            const vp = pg.getViewport({ scale: renderW / baseVp.width });
+            const cv = document.createElement('canvas');
+            cv.className = 'stotra-pdf-canvas';
+            cv.width = Math.floor(vp.width);
+            cv.height = Math.floor(vp.height);
+            cv.setAttribute('aria-label', titleText + ' - ' + pageNum);
+            cv.oncontextmenu = function () { return false; };
+            return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
               if (seq !== pdfRenderSeq) return;
-              const baseVp = pg.getViewport({ scale: 1 });
-              const vp = pg.getViewport({ scale: renderW / baseVp.width });
-              const cv = document.createElement('canvas');
-              cv.className = 'stotra-pdf-canvas';
-              cv.width = Math.floor(vp.width);
-              cv.height = Math.floor(vp.height);
-              cv.setAttribute('aria-label', titleText + ' - ' + pageNum);
-              cv.oncontextmenu = function () { return false; };
-              wrap.appendChild(cv);
-              applyZoom();
-              return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+              sl.innerHTML = '';
+              sl.appendChild(cv);
+              sl.style.aspectRatio = 'auto';
+              sl.dataset.state = 'done';
             });
-          });
-        })(num);
-      }
-      return chain;
+          }).catch(function () { sl.dataset.state = ''; });
+        };
+        if (typeof IntersectionObserver === 'function') {
+          if (box._pdfObs) box._pdfObs.disconnect();
+          const obs = new IntersectionObserver(function (entries) {
+            if (seq !== pdfRenderSeq) { obs.disconnect(); return; }
+            entries.forEach(function (ent) {
+              if (ent.isIntersecting) {
+                renderSlot(ent.target);
+                obs.unobserve(ent.target);
+              }
+            });
+          }, { root: box, rootMargin: '600px 0px' });
+          box._pdfObs = obs;
+          slots.forEach(function (sl) { obs.observe(sl); });
+          if (slots[0]) renderSlot(slots[0]);
+        } else {
+          slots.forEach(renderSlot);
+        }
+      });
     }).catch(function () {
       if (seq !== pdfRenderSeq) return;
       box.innerHTML = '<iframe src="' + escapeHtml(toEmbedPdfUrl(pdfUrl)) + '" title="' + escapeHtml(titleText) + '" referrerpolicy="no-referrer"></iframe>';
