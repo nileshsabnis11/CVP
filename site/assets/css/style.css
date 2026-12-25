@@ -1541,19 +1541,72 @@ main { flex: 1; }
   border-color: var(--color-primary);
 }
 .stotra-frame-box {
+  position: relative;
   height: 76vh;
   min-height: 520px;
   background: var(--color-neutral);
   overflow: auto;
 }
+.stotra-frame-box.is-pdf-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: 100dvh;
+  min-height: 0;
+  border-radius: 0;
+}
 .stotra-frame-box iframe { width: 100%; height: 100%; border: 0; background: var(--color-surface); }
+.stotra-pdf-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: rgba(255, 250, 243, 0.96);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--color-muted);
+}
+.stotra-pdf-info {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  font-variant-numeric: tabular-nums;
+}
+.stotra-pdf-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stotra-pdf-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-muted);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.stotra-pdf-btn:hover { border-color: var(--color-primary); color: var(--color-primary-ink); }
 .stotra-pdf-pages {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   padding: 18px 14px;
-  min-height: 100%;
+  min-height: calc(100% - 54px);
   background: var(--color-neutral);
   user-select: none;
   -webkit-user-select: none;
@@ -1564,6 +1617,7 @@ main { flex: 1; }
   width: 100%;
   max-width: 820px;
   height: auto !important;
+  flex-shrink: 0;
   background: #ffffff;
   border-radius: 6px;
   box-shadow: 0 4px 18px rgba(59, 43, 35, 0.12);

@@ -803,16 +803,89 @@
   let pdfRenderSeq = 0;
   function renderPdfWithCanvas(box, pdfUrl, titleText) {
     const seq = ++pdfRenderSeq;
-    box.innerHTML = '<div class="stotra-pdf-pages"><div class="stotra-pdf-status">' + t('स्तोत्र लोड होत आहे...', 'Loading stotra...') + '</div></div>';
+    box.classList.remove('is-pdf-fs');
+    box.innerHTML =
+      '<div class="stotra-pdf-bar">' +
+        '<span class="stotra-pdf-info">' + t('लोड होत आहे...', 'Loading...') + '</span>' +
+        '<div class="stotra-pdf-ctrls">' +
+          '<button type="button" class="stotra-pdf-btn" data-act="out" aria-label="Zoom out">&minus;</button>' +
+          '<button type="button" class="stotra-pdf-btn" data-act="reset" aria-label="Reset zoom">100%</button>' +
+          '<button type="button" class="stotra-pdf-btn" data-act="in" aria-label="Zoom in">+</button>' +
+          '<button type="button" class="stotra-pdf-btn" data-act="fs" aria-label="Fullscreen">⛶</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stotra-pdf-pages"><div class="stotra-pdf-status">' + t('स्तोत्र लोड होत आहे...', 'Loading stotra...') + '</div></div>';
+    const infoEl = box.querySelector('.stotra-pdf-info');
+    const resetBtn = box.querySelector('[data-act="reset"]');
+    const fsBtn = box.querySelector('[data-act="fs"]');
+    const wrap = box.querySelector('.stotra-pdf-pages');
+    let zoom = 1;
+    let totalPages = 0;
+    const baseMaxW = Math.min(820, Math.max(300, (box.clientWidth || 720) - 28));
+
+    const applyZoom = function () {
+      if (resetBtn) resetBtn.textContent = Math.round(zoom * 100) + '%';
+      const wPx = Math.round(baseMaxW * zoom);
+      box.querySelectorAll('.stotra-pdf-canvas').forEach(function (cv) {
+        if (zoom <= 1) {
+          cv.style.width = Math.round(zoom * 100) + '%';
+          cv.style.maxWidth = '820px';
+        } else {
+          cv.style.width = wPx + 'px';
+          cv.style.maxWidth = 'none';
+        }
+      });
+    };
+
+    const updatePageLabel = function () {
+      const curInfo = box.querySelector('.stotra-pdf-info');
+      const curTotal = parseInt(box.dataset.totalPages || '0', 10);
+      if (!curInfo || !curTotal) return;
+      const canvases = box.querySelectorAll('.stotra-pdf-canvas');
+      if (!canvases.length) return;
+      const midY = box.scrollTop + box.clientHeight * 0.35;
+      let cur = 1;
+      for (let i = 0; i < canvases.length; i++) {
+        if (canvases[i].offsetTop <= midY) cur = i + 1;
+      }
+      curInfo.textContent = t('पृष्ठ ', 'Page ') + cur + ' / ' + curTotal;
+    };
+
+    box.querySelector('[data-act="out"]').addEventListener('click', function () {
+      zoom = Math.max(0.7, Math.round((zoom - 0.2) * 10) / 10);
+      applyZoom();
+    });
+    box.querySelector('[data-act="in"]').addEventListener('click', function () {
+      zoom = Math.min(2.4, Math.round((zoom + 0.2) * 10) / 10);
+      applyZoom();
+    });
+    resetBtn.addEventListener('click', function () {
+      zoom = 1;
+      applyZoom();
+    });
+    fsBtn.addEventListener('click', function () {
+      const fs = box.classList.toggle('is-pdf-fs');
+      fsBtn.textContent = fs ? '✕' : '⛶';
+      fsBtn.setAttribute('aria-label', fs ? 'Exit fullscreen' : 'Fullscreen');
+      document.body.style.overflow = fs ? 'hidden' : '';
+      applyZoom();
+      updatePageLabel();
+    });
+    if (!box.dataset.scrollBound) {
+      box.dataset.scrollBound = '1';
+      box.addEventListener('scroll', updatePageLabel, { passive: true });
+    }
+
     loadPdfJs().then(function (pdfjs) {
       return pdfjs.getDocument(pdfUrl).promise;
     }).then(function (doc) {
       if (seq !== pdfRenderSeq) return;
-      const wrap = box.querySelector('.stotra-pdf-pages');
-      if (!wrap) return;
+      totalPages = doc.numPages;
+      box.dataset.totalPages = String(totalPages);
       wrap.innerHTML = '';
+      if (infoEl) infoEl.textContent = t('पृष्ठ ', 'Page ') + '1 / ' + totalPages;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.min(820, Math.max(300, (box.clientWidth || 720) - 28));
+      const renderW = baseMaxW * Math.max(dpr, 1.5);
       let chain = Promise.resolve();
       for (let num = 1; num <= doc.numPages; num++) {
         (function (pageNum) {
@@ -821,8 +894,7 @@
             return doc.getPage(pageNum).then(function (pg) {
               if (seq !== pdfRenderSeq) return;
               const baseVp = pg.getViewport({ scale: 1 });
-              const scale = (targetW / baseVp.width) * dpr;
-              const vp = pg.getViewport({ scale: scale });
+              const vp = pg.getViewport({ scale: renderW / baseVp.width });
               const cv = document.createElement('canvas');
               cv.className = 'stotra-pdf-canvas';
               cv.width = Math.floor(vp.width);
@@ -830,6 +902,7 @@
               cv.setAttribute('aria-label', titleText + ' - ' + pageNum);
               cv.oncontextmenu = function () { return false; };
               wrap.appendChild(cv);
+              applyZoom();
               return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
             });
           });
