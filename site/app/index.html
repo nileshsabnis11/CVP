@@ -10823,7 +10823,7 @@
             trafficStatusEl.textContent = (res && res.message) || 'Could not load traffic data.';
             return;
           }
-          trafficStatusEl.textContent = 'Last ' + res.days + (res.days === 1 ? ' day' : ' days') + ' (bots excluded).';
+          trafficStatusEl.textContent = res.hint || ('Last ' + res.days + (res.days === 1 ? ' day' : ' days') + '.');
           [['Visits', res.visits], ['Page Views', res.pageViews]].forEach(function (pair) {
             const card = document.createElement('div');
             card.className = 'admin-summary-card';
