@@ -3865,7 +3865,7 @@
             </form>
           </div>
 
-          <div class="admin-section-card">
+          <div id="admin-coord-card" class="admin-section-card hidden">
             <div class="admin-subtitle">Manage Coordinators &amp; Personal PINs (<code>_Admins</code>)</div>
             <span class="helper-text" style="margin-bottom:12px;">Add individual PINs for each coordinator or viewer. Only SHA-256 hashes (never plain PINs) are saved in Google Sheet tab <code>_Admins</code>. Signing in with a personal PIN auto-fills the coordinator name in <code>_AdminLog</code>.</span>
             <form id="admin-coord-form" novalidate>
@@ -4230,6 +4230,13 @@
               <button type="button" id="admin-reg-csv-btn" class="btn btn-secondary" style="margin:0;min-height:40px;padding:8px 16px;font-size:0.84rem;">Export CSV</button>
             </div>
             <div id="admin-reg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
+            <div id="admin-reg-bulk-bar" class="hidden" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #e8dfd0;background:#fcfaf7;">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;color:#3b2b23;cursor:pointer;margin:0;">
+                <input type="checkbox" id="admin-reg-select-all" style="width:18px;height:18px;accent-color:#830e10;cursor:pointer;" />
+                <span>Select All Pending</span>
+              </label>
+              <button type="button" id="admin-reg-bulk-approve-btn" class="btn btn-gold" disabled style="margin:0;min-height:38px;padding:8px 16px;font-size:0.84rem;">Approve Selected (0)</button>
+            </div>
             <div id="admin-reg-list" class="admin-results"></div>
           </div>
         </div>
@@ -4334,6 +4341,7 @@
         lastCertData: null,
         adminPin: '',
         adminRole: 'admin',
+        isMasterAdmin: false,
         adminActor: '',
         adminRows: [],
         adminPage: 1,
@@ -6941,6 +6949,7 @@
           adminRoleBadge.classList.remove('hidden');
         }
         if (adminTabSettingsBtn) adminTabSettingsBtn.classList.toggle('hidden', !isFull);
+        if (coordCardEl) coordCardEl.classList.toggle('hidden', !(isFull && state.isMasterAdmin));
         [adminCardAdd, adminCardBulk, adminCardCleanup, adminCardArchive].forEach(function (el) {
           if (el) el.classList.toggle('hidden', !isFull);
         });
@@ -6965,7 +6974,7 @@
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
-        if (target === 'settings' && state.adminPin && state.adminRole === 'admin') {
+        if (target === 'settings' && state.adminPin && state.isMasterAdmin) {
           loadAdminAdmins();
         }
         if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
@@ -7057,6 +7066,7 @@
           adminActorInput.value = '';
           state.adminActor = '';
           state.adminRole = 'admin';
+          state.isMasterAdmin = false;
           if (adminRoleBadge) adminRoleBadge.classList.add('hidden');
           adminPinForm.classList.remove('hidden');
           adminUploadPanel.classList.add('hidden');
@@ -7073,6 +7083,7 @@
       function closeAdminModal() {
         state.adminPin = '';
         state.adminRole = 'admin';
+        state.isMasterAdmin = false;
         state.adminActor = '';
         applyAdminRoleUi('admin');
         if (adminRoleBadge) adminRoleBadge.classList.add('hidden');
@@ -7134,6 +7145,7 @@
             }
             state.adminPin = enteredPin;
             state.adminActor = String(res.actorName || adminActorInput.value || '').trim();
+            state.isMasterAdmin = res.actorSource === 'master';
             const loginRole = res.role || 'admin';
             adminPinForm.classList.add('hidden');
             adminUploadPanel.classList.remove('hidden');
@@ -10110,6 +10122,9 @@
       /* ==================== PARAYAN REGISTRATIONS ADMIN (_Registrations) ==================== */
       const regRefreshBtn = $('admin-reg-refresh-btn');
       const regSummaryEl = $('admin-reg-summary');
+      const regBulkBarEl = $('admin-reg-bulk-bar');
+      const regSelectAllEl = $('admin-reg-select-all');
+      const regBulkApproveBtn = $('admin-reg-bulk-approve-btn');
       const regListEl = $('admin-reg-list');
       const regStatusFilter = $('admin-reg-status-filter');
       const regSearchEl = $('admin-reg-search');
@@ -10118,6 +10133,59 @@
       const regToggleBtn = $('admin-reg-toggle-btn');
       let currentRegOpen = true;
       let cachedRegs = [];
+      let visiblePendingRows = [];
+      const selectedRegRows = new Set();
+
+      function syncRegBulkBar() {
+        if (!regBulkBarEl || !regSelectAllEl || !regBulkApproveBtn) return;
+        const hasPending = visiblePendingRows.length > 0;
+        regBulkBarEl.classList.toggle('hidden', !hasPending);
+        const selCount = selectedRegRows.size;
+        const visSelected = visiblePendingRows.filter(function (rn) { return selectedRegRows.has(rn); }).length;
+        regSelectAllEl.checked = hasPending && visSelected === visiblePendingRows.length;
+        regSelectAllEl.indeterminate = visSelected > 0 && visSelected < visiblePendingRows.length;
+        regBulkApproveBtn.disabled = selCount === 0;
+        regBulkApproveBtn.textContent = 'Approve Selected (' + selCount + ')';
+      }
+
+      if (regSelectAllEl) {
+        regSelectAllEl.addEventListener('change', function () {
+          const checkAll = !!regSelectAllEl.checked;
+          visiblePendingRows.forEach(function (rn) {
+            if (checkAll) selectedRegRows.add(rn); else selectedRegRows.delete(rn);
+          });
+          if (regListEl) {
+            regListEl.querySelectorAll('.admin-reg-checkbox').forEach(function (cb) {
+              cb.checked = selectedRegRows.has(parseInt(cb.dataset.rowNumber, 10));
+            });
+          }
+          syncRegBulkBar();
+        });
+      }
+
+      if (regBulkApproveBtn) {
+        regBulkApproveBtn.addEventListener('click', function () {
+          const rows = Array.from(selectedRegRows);
+          if (!rows.length) return;
+          if (!window.confirm('Approve ' + rows.length + ' selected registration(s) and add to Master List?')) return;
+          regBulkApproveBtn.disabled = true;
+          regBulkApproveBtn.textContent = 'Approving...';
+          callServer('adminBulkApproveRegistrations', [rows, state.adminPin, state.adminActor], function (res) {
+            if (!res || !res.success) {
+              if (res && Array.isArray(res.registrations)) renderAdminRegistrationsList(res.registrations);
+              syncRegBulkBar();
+              showAlert(adminAlert, (res && res.message) || 'Could not bulk approve registrations.', 'error');
+              return;
+            }
+            selectedRegRows.clear();
+            renderAdminRegistrationsList(res.registrations || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            syncRegBulkBar();
+            showAlert(adminAlert, 'Technical error while bulk approving registrations.', 'error');
+          });
+        });
+      }
 
       function renderRegOpenStatus(isOpen) {
         currentRegOpen = !!isOpen;
@@ -10157,6 +10225,9 @@
         if (!regListEl) return;
         regListEl.innerHTML = '';
         if (!allRegs.length) {
+          visiblePendingRows = [];
+          selectedRegRows.clear();
+          syncRegBulkBar();
           updateAdminTabBadge('admin-reg-badge', 0);
           if (regSummaryEl) regSummaryEl.textContent = 'No registrations yet.';
           const empty = document.createElement('div');
@@ -10178,6 +10249,10 @@
         if (regSummaryEl) {
           regSummaryEl.textContent = allRegs.length + ' total · ' + pendingCount + ' pending' + (filtered.length !== allRegs.length ? ' · showing ' + filtered.length : '');
         }
+        const pendingRowSet = new Set(allRegs.filter(function (r) { return r.status !== 'Approved'; }).map(function (r) { return r.rowNumber; }));
+        Array.from(selectedRegRows).forEach(function (rn) { if (!pendingRowSet.has(rn)) selectedRegRows.delete(rn); });
+        visiblePendingRows = filtered.filter(function (r) { return r.status !== 'Approved'; }).map(function (r) { return r.rowNumber; });
+        syncRegBulkBar();
         if (!filtered.length) {
           const none = document.createElement('div');
           none.className = 'helper-text';
@@ -10196,6 +10271,20 @@
 
           const head = document.createElement('div');
           head.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;';
+          if (!isApproved) {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'admin-reg-checkbox';
+            cb.dataset.rowNumber = String(r.rowNumber);
+            cb.checked = selectedRegRows.has(r.rowNumber);
+            cb.setAttribute('aria-label', 'Select ' + (r.name || 'Sadhak'));
+            cb.style.cssText = 'width:18px;height:18px;accent-color:#830e10;cursor:pointer;margin:0;flex-shrink:0;';
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedRegRows.add(r.rowNumber); else selectedRegRows.delete(r.rowNumber);
+              syncRegBulkBar();
+            });
+            head.appendChild(cb);
+          }
           const nameEl = document.createElement('strong');
           nameEl.textContent = r.name || '(No name)';
           nameEl.style.color = '#3b2b23';
@@ -10533,6 +10622,7 @@
       }
 
       /* ==================== MULTI-ADMIN COORDINATORS (_Admins) ==================== */
+      const coordCardEl = $('admin-coord-card');
       const coordForm = $('admin-coord-form');
       const coordRowEl = $('admin-coord-row');
       const coordNameEl = $('admin-coord-name');
