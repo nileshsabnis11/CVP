@@ -192,7 +192,7 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Shri Lalita Sahasranama Stotra',
       descMr: '',
       descEn: '',
-      pdf: 'https://drive.google.com/file/d/1VFxVvCPxgOV2bnelb65sQgpeuqEjEIVB/view?usp=sharing',
+      pdf: './assets/pdf/lalita-sahasranama.pdf',
       audio: ''
     },
     {
@@ -201,7 +201,7 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Shri Durga Saptashloki Stotra',
       descMr: '',
       descEn: '',
-      pdf: 'https://drive.google.com/file/d/1MSkre6jFmsfbUxeU_WKys-ioRsmGJWIP/view?usp=sharing',
+      pdf: './assets/pdf/durga-saptashloki.pdf',
       audio: ''
     },
     {
@@ -210,8 +210,8 @@ window.CVP_SITE_CONTENT = {
       titleEn: 'Mahamantra',
       descMr: '',
       descEn: '',
-      pdf: 'https://drive.google.com/file/d/1EhJd-u6ni6wo_BFbefS9OG9vlD0Z5cIT/view?usp=sharing',
-      audio: 'https://drive.google.com/file/d/1PGl-G7dfxfH2lvILHgfbxFbmJ_tinRX7/view?usp=sharing'
+      pdf: './assets/pdf/mahamantra.pdf',
+      audio: './assets/audio/mahamantra.mp3'
     }
   ],
 

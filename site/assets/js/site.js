@@ -358,27 +358,55 @@
       '&location=' + encodeURIComponent(t(ev.locationMr, ev.locationEn));
   }
 
+  function getLocalTodayIso() {
+    const now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  function renderOneEventRow(ev) {
+    const link = safeUrl(ev.url);
+    const calUrl = makeGCalUrl(ev);
+    const dp = splitDateParts(ev.date);
+    return '<div class="event-row">' +
+      '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
+      '<div class="event-info">' +
+        '<div class="body-sm" style="color:var(--color-primary-ink);font-weight:600;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
+        '<h3 class="headline-md">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
+        '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">' +
+        (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा', 'Join') + '</a>' : '') +
+        (calUrl ? '<a class="btn-link" href="' + escapeHtml(calUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;white-space:nowrap;">' + t('Calendar मध्ये जोडा', 'Add to Calendar') + '</a>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
   function renderEventRows(targetId, limit) {
     const wrap = document.getElementById(targetId);
-    if (!wrap || !Array.isArray(liveEvents)) return;
-    const list = limit ? liveEvents.slice(0, limit) : liveEvents;
-    wrap.innerHTML = list.map(function (ev) {
-      const link = safeUrl(ev.url);
-      const calUrl = makeGCalUrl(ev);
-      const dp = splitDateParts(ev.date);
-      return '<div class="event-row">' +
-        '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
-        '<div class="event-info">' +
-          '<div class="body-sm" style="color:var(--color-primary-ink);font-weight:600;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
-          '<h3 class="headline-md">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
-          '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
-        '</div>' +
-        '<div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">' +
-          (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '">' + t('सहभागी व्हा', 'Join') + '</a>' : '') +
-          (calUrl ? '<a class="btn-link" href="' + escapeHtml(calUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;white-space:nowrap;">' + t('Calendar मध्ये जोडा', 'Add to Calendar') + '</a>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
+    if (!wrap) return;
+    const all = Array.isArray(liveEvents) ? liveEvents.slice() : [];
+    if (!all.length) {
+      wrap.innerHTML = '<div class="notice-box">' + t('लवकरच पुढील उत्सव जाहीर होतील.', 'Upcoming festivals and gatherings will be announced soon.') + '</div>';
+      return;
+    }
+    const todayIso = getLocalTodayIso();
+    const upcoming = all.filter(function (ev) { return !ev.date || String(ev.date) >= todayIso; });
+    const past = all.filter(function (ev) { return ev.date && String(ev.date) < todayIso; });
+    if (limit) {
+      const pick = upcoming.slice(0, limit);
+      wrap.innerHTML = pick.length
+        ? pick.map(renderOneEventRow).join('')
+        : '<div class="notice-box">' + t('लवकरच पुढील उत्सव जाहीर होतील.', 'Upcoming festivals and gatherings will be announced soon.') + '</div>';
+      return;
+    }
+    let html = upcoming.length
+      ? upcoming.map(renderOneEventRow).join('')
+      : '<div class="notice-box">' + t('लवकरच पुढील उत्सव जाहीर होतील.', 'Upcoming festivals and gatherings will be announced soon.') + '</div>';
+    if (past.length) {
+      html += '<h3 class="headline-md" style="margin:36px 0 12px;color:var(--color-on-surface-muted);">' + t('मागील कार्यक्रम', 'Past Events') + '</h3>' +
+        '<div style="opacity:0.78;">' + past.map(renderOneEventRow).join('') + '</div>';
+    }
+    wrap.innerHTML = html;
   }
 
   function bindBlogCards(root) {
@@ -392,11 +420,18 @@
 
   function openBlogModal(post) {
     let modal = document.getElementById('site-blog-modal');
+    const clearPostQuery = function () {
+      try {
+        if (window.history && history.replaceState && /post=/.test(window.location.search || '')) {
+          history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (e) {}
+    };
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'site-blog-modal';
       modal.className = 'modal-backdrop';
-      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) { clearPostQuery(); closeModal(modal); } });
       document.body.appendChild(modal);
     }
     const title = t(post.titleMr, post.titleEn);
@@ -404,6 +439,16 @@
     const paragraphs = String(t(post.bodyMr, post.bodyEn) || '').split(/\n{1,}/).filter(Boolean).map(function (ln) {
       return '<p>' + escapeHtml(ln) + '</p>';
     }).join('');
+    const shareBase = /^https?:/i.test(window.location.protocol || '')
+      ? (window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'blog.html')
+      : 'https://chitkalavimarshan.in/blog.html';
+    const shareUrl = shareBase + '?post=' + encodeURIComponent(post.id || '');
+    const waShareUrl = 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + shareUrl);
+    try {
+      if (window.history && history.replaceState && page === 'blog.html' && post.id) {
+        history.replaceState(null, '', 'blog.html?post=' + encodeURIComponent(post.id));
+      }
+    } catch (e) {}
     modal.innerHTML =
       '<div class="modal-box" role="dialog" aria-modal="true">' +
         '<div class="modal-head">' +
@@ -419,10 +464,39 @@
         '<div class="modal-body">' +
           (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;height:auto;max-height:70vh;object-fit:contain;background:var(--color-surface);border:1px solid var(--color-muted);border-radius:var(--radius-md);margin-bottom:20px;" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' : '') +
           paragraphs +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid var(--color-muted);">' +
+            '<a class="btn btn-primary" href="' + escapeHtml(waShareUrl) + '" target="_blank" rel="noopener noreferrer" style="background:#1f9d55;">' + t('WhatsApp वर शेअर', 'Share on WhatsApp') + '</a>' +
+            '<button type="button" class="btn btn-secondary copy-blog-link-btn">' + t('लिंक कॉपी करा', 'Copy Link') + '</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
-    modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
+    modal.querySelector('.modal-close').addEventListener('click', function () { clearPostQuery(); closeModal(modal); });
+    const copyBtn = modal.querySelector('.copy-blog-link-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(function () {
+            copyBtn.textContent = t('कॉपी झाली!', 'Copied!');
+            setTimeout(function () { copyBtn.textContent = t('लिंक कॉपी करा', 'Copy Link'); }, 1800);
+          }).catch(function () {});
+        }
+      });
+    }
     openModal(modal);
+  }
+
+  let deepBlogOpened = false;
+  function maybeOpenDeepLinkedBlog() {
+    if (deepBlogOpened || page !== 'blog.html') return;
+    try {
+      const pid = new URLSearchParams(window.location.search || '').get('post');
+      if (!pid) return;
+      const found = liveBlogs.find(function (p) { return p.id === pid; });
+      if (found) {
+        deepBlogOpened = true;
+        openBlogModal(found);
+      }
+    } catch (e) {}
   }
 
   function renderHome() {
@@ -705,6 +779,69 @@
     return clean;
   }
 
+  let pdfjsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    pdfjsPromise = new Promise(function (resolve, reject) {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('pdf.js unavailable'));
+        }
+      };
+      s.onerror = function () { pdfjsPromise = null; reject(new Error('pdf.js load failed')); };
+      document.head.appendChild(s);
+    });
+    return pdfjsPromise;
+  }
+
+  let pdfRenderSeq = 0;
+  function renderPdfWithCanvas(box, pdfUrl, titleText) {
+    const seq = ++pdfRenderSeq;
+    box.innerHTML = '<div class="stotra-pdf-pages"><div class="stotra-pdf-status">' + t('स्तोत्र लोड होत आहे...', 'Loading stotra...') + '</div></div>';
+    loadPdfJs().then(function (pdfjs) {
+      return pdfjs.getDocument(pdfUrl).promise;
+    }).then(function (doc) {
+      if (seq !== pdfRenderSeq) return;
+      const wrap = box.querySelector('.stotra-pdf-pages');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.min(820, Math.max(300, (box.clientWidth || 720) - 28));
+      let chain = Promise.resolve();
+      for (let num = 1; num <= doc.numPages; num++) {
+        (function (pageNum) {
+          chain = chain.then(function () {
+            if (seq !== pdfRenderSeq) return;
+            return doc.getPage(pageNum).then(function (pg) {
+              if (seq !== pdfRenderSeq) return;
+              const baseVp = pg.getViewport({ scale: 1 });
+              const scale = (targetW / baseVp.width) * dpr;
+              const vp = pg.getViewport({ scale: scale });
+              const cv = document.createElement('canvas');
+              cv.className = 'stotra-pdf-canvas';
+              cv.width = Math.floor(vp.width);
+              cv.height = Math.floor(vp.height);
+              cv.setAttribute('aria-label', titleText + ' - ' + pageNum);
+              cv.oncontextmenu = function () { return false; };
+              wrap.appendChild(cv);
+              return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            });
+          });
+        })(num);
+      }
+      return chain;
+    }).catch(function () {
+      if (seq !== pdfRenderSeq) return;
+      box.innerHTML = '<iframe src="' + escapeHtml(toEmbedPdfUrl(pdfUrl)) + '" title="' + escapeHtml(titleText) + '" referrerpolicy="no-referrer"></iframe>';
+    });
+  }
+
   let activeStotraIdx = -1;
   function renderResources() {
     const readerWrap = document.getElementById('stotra-reader');
@@ -731,21 +868,66 @@
       const current = C.resources[activeStotraIdx];
       const audioBox = document.getElementById('stotra-audio-box');
       if (audioBox) {
-        const audioUrl = current ? toEmbedPdfUrl(current.audio) : '';
-        if (audioUrl) {
+        const rawAudio = String((current && current.audio) || '').trim();
+        const isDirectAudio = /\.(mp3|m4a|ogg|wav|aac)($|[?#])/i.test(rawAudio) && (rawAudio.indexOf('./') === 0 || !!safeUrl(rawAudio));
+        const audioUrl = isDirectAudio ? rawAudio : (current ? toEmbedPdfUrl(rawAudio) : '');
+        if (isDirectAudio) {
           audioBox.innerHTML =
-            '<span class="stotra-audio-lbl">' + t('पठण ऐका', 'Listen Audio') + '</span>' +
-            '<iframe src="' + escapeHtml(audioUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn) + ' Audio') + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
+            '<div class="stotra-audio-head stotra-audio-head--inline">' +
+              '<div class="stotra-audio-meta">' +
+                '<span class="stotra-audio-icon" aria-hidden="true">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' +
+                '</span>' +
+                '<span class="stotra-audio-lbl">' + t('पठण ऑडिओ सोबत ऐका', 'Listen While Reading') + '</span>' +
+              '</div>' +
+              '<audio class="stotra-native-audio" controls controlsList="nodownload noplaybackrate" preload="none" oncontextmenu="return false" src="' + escapeHtml(audioUrl) + '"></audio>' +
+            '</div>';
+          audioBox.classList.remove('hidden');
+        } else if (audioUrl) {
+          audioBox.innerHTML =
+            '<div class="stotra-audio-head">' +
+              '<div class="stotra-audio-meta">' +
+                '<span class="stotra-audio-icon" aria-hidden="true">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' +
+                '</span>' +
+                '<span class="stotra-audio-lbl">' + t('पठण ऑडिओ सोबत ऐका', 'Listen While Reading') + '</span>' +
+              '</div>' +
+              '<button type="button" class="stotra-audio-toggle" aria-expanded="false">' + t('▶ ऑडिओ ऐका', '▶ Play Audio') + '</button>' +
+            '</div>' +
+            '<div class="stotra-audio-frame hidden"></div>';
+          const toggleBtn = audioBox.querySelector('.stotra-audio-toggle');
+          const frameWrap = audioBox.querySelector('.stotra-audio-frame');
+          toggleBtn.addEventListener('click', function () {
+            const open = toggleBtn.getAttribute('aria-expanded') === 'true';
+            if (open) {
+              frameWrap.classList.add('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.textContent = t('▶ ऑडिओ ऐका', '▶ Play Audio');
+            } else {
+              if (!frameWrap.firstChild) {
+                frameWrap.innerHTML = '<iframe src="' + escapeHtml(audioUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn) + ' Audio') + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
+              }
+              frameWrap.classList.remove('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'true');
+              toggleBtn.textContent = t('लपवा', 'Hide Player');
+            }
+          });
           audioBox.classList.remove('hidden');
         } else {
           audioBox.innerHTML = '';
           audioBox.classList.add('hidden');
         }
       }
+      const rawPdf = current ? safeUrl(current.pdf) : '';
+      const isDirectPdf = !!rawPdf && /\.pdf($|[?#])/i.test(rawPdf) && !/drive\.google\.com/i.test(rawPdf);
       const currentUrl = current ? toEmbedPdfUrl(current.pdf) : '';
-      if (currentUrl) {
+      if (isDirectPdf && /^https?:/i.test(window.location.protocol || '')) {
+        renderPdfWithCanvas(frameBox, rawPdf, t(current.titleMr, current.titleEn));
+      } else if (currentUrl) {
+        pdfRenderSeq++;
         frameBox.innerHTML = '<iframe src="' + escapeHtml(currentUrl) + '" title="' + escapeHtml(t(current.titleMr, current.titleEn)) + '" allow="autoplay" referrerpolicy="no-referrer"></iframe>';
       } else {
+        pdfRenderSeq++;
         frameBox.innerHTML = '<div class="stotra-empty"><strong class="headline-md">' +
           escapeHtml(current ? t(current.titleMr, current.titleEn) : '') + '</strong><span>' +
           t('लवकरच उपलब्ध होईल.', 'Coming soon.') + '</span></div>';
@@ -1655,10 +1837,12 @@
             liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
           }
           renderPageContent();
+          maybeOpenDeepLinkedBlog();
         }).catch(function () {
           blogsReady = true;
           if (!liveBlogs.length) liveBlogs = Array.isArray(C.blogs) ? C.blogs.slice() : [];
           renderPageContent();
+          maybeOpenDeepLinkedBlog();
         });
     }
 
