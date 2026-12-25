@@ -1,12 +1,17 @@
-const CACHE_NAME = 'cvp-site-v1';
+const CACHE_NAME = 'cvp-site-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './counter.html',
+  './resources.html',
   './manifest.json',
   './assets/css/style.css',
   './assets/js/site.js',
   './data/content.js',
+  './assets/pdf/lalita-sahasranama.pdf',
+  './assets/pdf/durga-saptashloki.pdf',
+  './assets/pdf/mahamantra.pdf',
+  './assets/audio/mahamantra.mp3',
   './favicon-32x32.png',
   './icon-192.png'
 ];

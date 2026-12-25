@@ -4,6 +4,7 @@
   const FONT_KEY = 'cvp_large_text';
   const BLOG_CACHE_KEY = 'cvp_cached_blogs';
   const GAL_CACHE_KEY = 'cvp_cached_gallery';
+  const EVENTS_CACHE_KEY = 'cvp_cached_events';
 
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_MR = ['जाने', 'फेब्रु', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
@@ -28,6 +29,15 @@
   let liveGallery = cachedGallery || [];
   let blogsReady = !!cachedBlogs;
   let galleryReady = !!cachedGallery;
+  let cachedEvents = null;
+  try {
+    const rawEv = safeGet(EVENTS_CACHE_KEY);
+    if (rawEv) {
+      const parsedEv = JSON.parse(rawEv);
+      if (Array.isArray(parsedEv)) cachedEvents = parsedEv;
+    }
+  } catch (e) {}
+  let eventsReady = cachedEvents !== null;
   let liveProgress = null;
   let liveAnnouncement = '';
   let lastModalTrigger = null;
@@ -218,9 +228,36 @@
             '</div>' +
           '</div>' +
           '<div class="footer-bottom">' +
-            '<span id="footer-secret-trigger" style="user-select:none;-webkit-tap-highlight-color:transparent;">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span> · © ' + new Date().getFullYear() + ' ' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) +
+            '<span id="footer-secret-trigger" style="user-select:none;-webkit-tap-highlight-color:transparent;">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span> · © ' + new Date().getFullYear() + ' ' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + ' · <button type="button" id="footer-privacy-btn" class="footer-privacy-btn">' + t('गोपनीयता सूचना', 'Privacy Note') + '</button>' +
           '</div>' +
         '</div>';
+      const privacyBtn = document.getElementById('footer-privacy-btn');
+      if (privacyBtn) {
+        privacyBtn.addEventListener('click', function () {
+          let pm = document.getElementById('site-privacy-modal');
+          if (!pm) {
+            pm = document.createElement('div');
+            pm.id = 'site-privacy-modal';
+            pm.className = 'modal-backdrop';
+            pm.addEventListener('click', function (e) { if (e.target === pm) closeModal(pm); });
+            document.body.appendChild(pm);
+          }
+          pm.innerHTML =
+            '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:520px;">' +
+              '<div class="modal-head">' +
+                '<h2 class="headline-md">' + t('गोपनीयता सूचना', 'Privacy Note') + '</h2>' +
+                '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
+              '</div>' +
+              '<div class="modal-body">' +
+                '<p>' + t('श्री चित्कला विमर्शन पीठम्, वाशीम यांच्या वेबसाइटवर नोंदवलेली तुमची माहिती (नाव, मोबाईल क्रमांक, पत्ता, ईमेल व उपासना नोंद) केवळ दैनंदिन पारायण समन्वय, उत्सव सूचना व आवश्यक संपर्कासाठीच वापरली जाते.', 'Information shared on the Shri Chitkala Vimarshan Peetham website (name, mobile, address, email, and daily Parayan entries) is used solely for Upasana coordination, festival updates, and direct communication.') + '</p>' +
+                '<p>' + t('तुमची कोणतीही वैयक्तिक माहिती कोणत्याही बाह्य संस्थेशी किंवा जाहिरातदाराशी शेअर किंवा विकली जात नाही.', 'Your personal details are never sold or shared with any third party or advertiser.') + '</p>' +
+                '<p>' + t('माहिती दुरुस्त करायची किंवा काढून टाकायची असल्यास कृपया संपर्क पृष्ठावरून किंवा +91 97664 13525 वर कळवा.', 'To update or remove your details, please reach out via the Contact page or call +91 97664 13525.') + '</p>' +
+              '</div>' +
+            '</div>';
+          pm.querySelector('.modal-close').addEventListener('click', function () { closeModal(pm); });
+          openModal(pm);
+        });
+      }
       const secretEl = document.getElementById('footer-secret-trigger');
       if (secretEl) {
         let tapCount = 0;
@@ -343,7 +380,7 @@
       '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.mahamantraYes) + '</div><div class="kpi-lbl">' + t('महामंत्र दिवस', 'Mahamantra Days') + '</div></div>';
   }
 
-  let liveEvents = Array.isArray(C.events) ? C.events.slice() : [];
+  let liveEvents = cachedEvents || [];
 
   function makeGCalUrl(ev) {
     const cleanDate = String(ev.date || '').replace(/\D+/g, '').slice(0, 8);
@@ -386,7 +423,9 @@
     if (!wrap) return;
     const all = Array.isArray(liveEvents) ? liveEvents.slice() : [];
     if (!all.length) {
-      wrap.innerHTML = '<div class="notice-box">' + t('लवकरच पुढील उत्सव जाहीर होतील.', 'Upcoming festivals and gatherings will be announced soon.') + '</div>';
+      wrap.innerHTML = !eventsReady
+        ? skeletonCardsHtml(limit ? 2 : 2)
+        : '<div class="notice-box">' + t('लवकरच पुढील उत्सव जाहीर होतील.', 'Upcoming festivals and gatherings will be announced soon.') + '</div>';
       return;
     }
     const todayIso = getLocalTodayIso();
@@ -734,39 +773,85 @@
     }).join('');
     grid.querySelectorAll('.gallery-item').forEach(function (fig) {
       const open = function () {
-        const item = liveGallery.find(function (x) { return x.id === fig.dataset.galId; });
-        if (item) openLightbox(item);
+        const item = filtered.find(function (x) { return x.id === fig.dataset.galId; });
+        if (item) openLightbox(item, filtered);
       };
       fig.addEventListener('click', open);
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
   }
 
-  function openLightbox(item) {
+  let activeGalList = [];
+  let activeGalIdx = 0;
+
+  function openLightbox(item, listRef) {
+    if (Array.isArray(listRef) && listRef.length) activeGalList = listRef;
+    else if (!activeGalList.length) activeGalList = liveGallery;
+    const foundIdx = activeGalList.findIndex(function (x) { return x.id === item.id; });
+    activeGalIdx = foundIdx >= 0 ? foundIdx : 0;
+
     let modal = document.getElementById('site-lightbox');
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'site-lightbox';
       modal.className = 'modal-backdrop';
       modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(modal); });
+      let touchStartX = 0;
+      modal.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      modal.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches[0] || activeGalList.length < 2) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) >= 44) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
       document.body.appendChild(modal);
     }
+    if (!window._cvpGalKeysBound) {
+      window._cvpGalKeysBound = true;
+      document.addEventListener('keydown', function (e) {
+        const lb = document.getElementById('site-lightbox');
+        if (!lb || !lb.classList.contains('open') || activeGalList.length < 2) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
+      });
+    }
+    renderLightboxContent(modal);
+    openModal(modal);
+  }
+
+  function stepLightbox(dir) {
+    if (activeGalList.length < 2) return;
+    activeGalIdx = (activeGalIdx + dir + activeGalList.length) % activeGalList.length;
+    const modal = document.getElementById('site-lightbox');
+    if (modal) renderLightboxContent(modal);
+  }
+
+  function renderLightboxContent(modal) {
+    const item = activeGalList[activeGalIdx];
+    if (!item) return;
     const cap = t(item.captionMr, item.captionEn);
+    const hasNav = activeGalList.length > 1;
     modal.innerHTML =
       '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:880px;">' +
         '<div class="modal-head">' +
-          '<div><h2 class="headline-md">' + escapeHtml(cap) + '</h2><div class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(item.date)) + '</div></div>' +
+          '<div><h2 class="headline-md">' + escapeHtml(cap) + '</h2><div class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(item.date)) + (hasNav ? ' · ' + (activeGalIdx + 1) + ' / ' + activeGalList.length : '') + '</div></div>' +
           '<button type="button" class="modal-close" aria-label="Close">&times;</button>' +
         '</div>' +
         '<div class="modal-body" oncontextmenu="return false">' +
           '<div class="lightbox-stage">' +
+            (hasNav ? '<button type="button" class="lightbox-nav prev" aria-label="Previous">&#8249;</button>' : '') +
             '<img class="lightbox-img" src="' + escapeHtml(safeUrl(item.image)) + '" alt="' + escapeHtml(cap) + '" />' +
+            (hasNav ? '<button type="button" class="lightbox-nav next" aria-label="Next">&#8250;</button>' : '') +
             '<span class="lightbox-watermark">' + escapeHtml(t((C.brand || {}).nameMr || 'CVP', (C.brand || {}).nameEn || 'CVP')) + '</span>' +
           '</div>' +
         '</div>' +
       '</div>';
     modal.querySelector('.modal-close').addEventListener('click', function () { closeModal(modal); });
-    openModal(modal);
+    const prevBtn = modal.querySelector('.lightbox-nav.prev');
+    const nextBtn = modal.querySelector('.lightbox-nav.next');
+    if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(1); });
   }
 
   function toEmbedPdfUrl(raw) {
@@ -808,6 +893,7 @@
       '<div class="stotra-pdf-bar">' +
         '<span class="stotra-pdf-info">' + t('लोड होत आहे...', 'Loading...') + '</span>' +
         '<div class="stotra-pdf-ctrls">' +
+          (('wakeLock' in navigator) ? '<button type="button" class="stotra-pdf-btn" data-act="wake" aria-pressed="false" title="Keep screen awake">' + t('स्क्रीन चालू', 'Keep Awake') + '</button>' : '') +
           '<button type="button" class="stotra-pdf-btn" data-act="out" aria-label="Zoom out">&minus;</button>' +
           '<button type="button" class="stotra-pdf-btn" data-act="reset" aria-label="Reset zoom">100%</button>' +
           '<button type="button" class="stotra-pdf-btn" data-act="in" aria-label="Zoom in">+</button>' +
@@ -871,6 +957,27 @@
       applyZoom();
       updatePageLabel();
     });
+    const wakeBtn = box.querySelector('[data-act="wake"]');
+    if (wakeBtn) {
+      let wakeSentinel = null;
+      const setWakeUi = function (on) {
+        wakeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        wakeBtn.textContent = on ? t('स्क्रीन सुरू ✓', 'Awake ✓') : t('स्क्रीन चालू', 'Keep Awake');
+      };
+      wakeBtn.addEventListener('click', function () {
+        if (wakeSentinel) {
+          wakeSentinel.release().catch(function () {});
+          wakeSentinel = null;
+          setWakeUi(false);
+          return;
+        }
+        navigator.wakeLock.request('screen').then(function (sent) {
+          wakeSentinel = sent;
+          setWakeUi(true);
+          sent.addEventListener('release', function () { wakeSentinel = null; setWakeUi(false); });
+        }).catch(function () { setWakeUi(false); });
+      });
+    }
     if (!box.dataset.scrollBound) {
       box.dataset.scrollBound = '1';
       box.addEventListener('scroll', updatePageLabel, { passive: true });
@@ -954,7 +1061,17 @@
                 '<span class="stotra-audio-lbl">' + t('पठण ऑडिओ सोबत ऐका', 'Listen While Reading') + '</span>' +
               '</div>' +
               '<audio class="stotra-native-audio" controls controlsList="nodownload noplaybackrate" preload="none" oncontextmenu="return false" src="' + escapeHtml(audioUrl) + '"></audio>' +
+              '<button type="button" class="stotra-loop-btn" aria-pressed="false">' + t('पुनरावृत्ती', 'Repeat') + '</button>' +
             '</div>';
+          const audEl = audioBox.querySelector('.stotra-native-audio');
+          const loopBtn = audioBox.querySelector('.stotra-loop-btn');
+          if (audEl && loopBtn) {
+            loopBtn.addEventListener('click', function () {
+              audEl.loop = !audEl.loop;
+              loopBtn.setAttribute('aria-pressed', audEl.loop ? 'true' : 'false');
+              loopBtn.textContent = audEl.loop ? t('पुनरावृत्ती ✓', 'Repeat ✓') : t('पुनरावृत्ती', 'Repeat');
+            });
+          }
           audioBox.classList.remove('hidden');
         } else if (audioUrl) {
           audioBox.innerHTML =
@@ -1923,11 +2040,19 @@
       fetch(C.apiUrl + sep + 'api=events', { method: 'GET', redirect: 'follow' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d && d.success && Array.isArray(d.events) && d.events.length) {
+          eventsReady = true;
+          if (d && d.success && Array.isArray(d.events)) {
             liveEvents = d.events;
-            renderPageContent();
+            try { safeSet(EVENTS_CACHE_KEY, JSON.stringify(d.events)); } catch (e) {}
+          } else if (!liveEvents.length) {
+            liveEvents = Array.isArray(C.events) ? C.events.slice() : [];
           }
-        }).catch(function () {});
+          renderPageContent();
+        }).catch(function () {
+          eventsReady = true;
+          if (!liveEvents.length) liveEvents = Array.isArray(C.events) ? C.events.slice() : [];
+          renderPageContent();
+        });
     }
 
     if (page === 'gallery.html') {
