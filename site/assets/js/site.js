@@ -1363,59 +1363,7 @@
       });
     }
 
-    // Tab switcher between Parayan Registration & General Inquiry + live registrationOpen ON/OFF check
-    const formTabsBar = document.getElementById('contact-form-tabs');
-    const tabReg = document.getElementById('tab-btn-reg');
-    const tabMsg = document.getElementById('tab-btn-msg');
-    const panelReg = document.getElementById('panel-reg');
-    const panelMsg = document.getElementById('panel-msg');
-    const applyRegistrationOpenState = function (isOpen) {
-      if (!formTabsBar || !panelReg || !panelMsg) return;
-      if (isOpen) {
-        formTabsBar.classList.remove('hidden');
-      } else {
-        formTabsBar.classList.add('hidden');
-        panelReg.classList.add('hidden');
-        panelMsg.classList.remove('hidden');
-        if (tabReg) { tabReg.classList.remove('active'); tabReg.setAttribute('aria-selected', 'false'); }
-        if (tabMsg) { tabMsg.classList.add('active'); tabMsg.setAttribute('aria-selected', 'true'); }
-      }
-    };
-    if (tabReg && tabMsg && panelReg && panelMsg && !tabReg.dataset.bound) {
-      tabReg.dataset.bound = '1';
-      const setContactTab = function (which) {
-        const isReg = which === 'reg';
-        tabReg.classList.toggle('active', isReg);
-        tabReg.setAttribute('aria-selected', isReg ? 'true' : 'false');
-        tabMsg.classList.toggle('active', !isReg);
-        tabMsg.setAttribute('aria-selected', !isReg ? 'true' : 'false');
-        panelReg.classList.toggle('hidden', !isReg);
-        panelMsg.classList.toggle('hidden', isReg);
-      };
-      tabReg.addEventListener('click', function () { setContactTab('reg'); });
-      tabMsg.addEventListener('click', function () { setContactTab('msg'); });
-
-      // Apply cached state immediately to prevent tab flicker, then refresh live from Apps Script
-      try {
-        if (localStorage.getItem('cvp_reg_open') === '0') applyRegistrationOpenState(false);
-      } catch (e) {}
-      if (C.apiUrl && typeof fetch === 'function') {
-        fetch(C.apiUrl + (C.apiUrl.indexOf('?') === -1 ? '?api=boot' : '&api=boot'), { redirect: 'follow' })
-          .then(function (r) { return r.json(); })
-          .then(function (env) {
-            const boot = env && env.boot ? env.boot : null;
-            if (!boot || typeof boot.registrationOpen !== 'boolean') return;
-            try { localStorage.setItem('cvp_reg_open', boot.registrationOpen ? '1' : '0'); } catch (e) {}
-            applyRegistrationOpenState(boot.registrationOpen);
-            if (boot.registrationOpen && panelReg.classList.contains('hidden') && !tabMsg.classList.contains('active')) {
-              setContactTab('reg');
-            }
-          })
-          .catch(function () {});
-      }
-    }
-
-    // Parayan Registration form (Country toggle, State/District/Taluka searchable dropdowns, +91/E.164 phone, pincode auto-fill, family members)
+    // Registration form (Country toggle, State/District/Taluka searchable dropdowns, +91/E.164 phone, pincode auto-fill, family members)
     const regForm = document.getElementById('reg-form');
     if (regForm && !regForm.dataset.bound) {
       regForm.dataset.bound = '1';
@@ -2366,10 +2314,8 @@
     }
   }
 
-  /* ---- Homepage Mahamantra Loop Pill (tries autoplay for returning opt-in visitors) ---- */
+  /* ---- All-Pages Mahamantra Loop Pill (resume position + anti-overlap) ---- */
   function initHomepageMantraAudio() {
-    const p = activePage();
-    if (p !== 'index.html' && p !== '') return;
     if (document.getElementById('mantra-pill')) return;
     const prefOn = safeGet('cvp_mantra_pref') === '1';
     const audio = document.createElement('audio');
@@ -2379,6 +2325,24 @@
     audio.preload = prefOn ? 'auto' : 'none';
     audio.volume = 0;
     document.body.appendChild(audio);
+
+    const saveMantraTime = function () {
+      try {
+        if (audio.currentTime > 0 && isFinite(audio.currentTime)) {
+          window.sessionStorage.setItem('cvp_mantra_time', String(audio.currentTime));
+        }
+      } catch (e) {}
+    };
+    audio.addEventListener('loadedmetadata', function () {
+      try {
+        const saved = parseFloat(window.sessionStorage.getItem('cvp_mantra_time') || '');
+        if (isFinite(saved) && saved > 0 && (!isFinite(audio.duration) || saved < audio.duration - 0.5)) {
+          audio.currentTime = saved;
+        }
+      } catch (e) {}
+    });
+    window.addEventListener('pagehide', saveMantraTime);
+    setInterval(function () { if (playing) saveMantraTime(); }, 2000);
 
     const pill = document.createElement('button');
     pill.type = 'button';
@@ -2407,6 +2371,9 @@
     }
 
     function startAudio() {
+      document.querySelectorAll('audio').forEach(function (el) {
+        if (el !== audio && !el.paused) el.pause();
+      });
       audio.play().then(function () {
         playing = true;
         fadeTo(0.35);
@@ -2426,10 +2393,21 @@
       });
     }
 
+    // Pause floating pill automatically if another inline <audio> (e.g. resources.html) plays
+    document.addEventListener('play', function (e) {
+      if (e.target && e.target.tagName === 'AUDIO' && e.target !== audio && playing) {
+        clearInterval(fadeTimer);
+        audio.pause();
+        playing = false;
+        syncPill();
+      }
+    }, true);
+
     pill.addEventListener('click', function (e) {
       e.stopPropagation();
       if (playing) {
         safeSet('cvp_mantra_pref', '0');
+        saveMantraTime();
         playing = false;
         fadeTo(0);
         syncPill();
@@ -2440,7 +2418,7 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden && playing) audio.pause();
+      if (document.hidden && playing) { saveMantraTime(); audio.pause(); }
       else if (!document.hidden && playing && safeGet('cvp_mantra_pref') === '1') audio.play().catch(function () {});
     });
 

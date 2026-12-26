@@ -4340,6 +4340,11 @@
               <label class="field-label" for="admin-open-bulk-text">Bulk Paste CSV (<code>Name, Mobile, LS, Durga, MahamantraDays, ActiveDays</code>):</label>
               <textarea id="admin-open-bulk-text" rows="5" placeholder="Amit Joshi, 9876543210, 120, 45, 30, 30&#10;Priya Joshi, 9876543210, 80, 20, 25, 25"></textarea>
             </div>
+            <div class="admin-edit-actions" style="margin-bottom:8px;">
+              <input type="file" id="admin-open-file-input" accept=".csv,.tsv,.txt" class="hidden" />
+              <button type="button" id="admin-open-upload-btn" class="btn btn-secondary" style="margin:0;">Upload CSV File</button>
+              <button type="button" id="admin-open-sample-btn" class="btn btn-secondary" style="margin:0;">Download Sample CSV</button>
+            </div>
             <div class="admin-edit-actions">
               <button type="button" id="admin-open-preview-btn" class="btn btn-secondary" style="margin:0;">Preview Import</button>
               <button type="button" id="admin-open-import-btn" class="btn btn-gold" style="margin:0;" disabled>Import &amp; Replace</button>
@@ -11425,6 +11430,9 @@
       const openOneSaveBtn = $('admin-open-one-save-btn');
       const openOneClearBtn = $('admin-open-one-clear-btn');
       const openBulkTextEl = $('admin-open-bulk-text');
+      const openFileInputEl = $('admin-open-file-input');
+      const openUploadBtn = $('admin-open-upload-btn');
+      const openSampleBtn = $('admin-open-sample-btn');
       const openPreviewBtn = $('admin-open-preview-btn');
       const openImportBtn = $('admin-open-import-btn');
       const openBulkPreviewEl = $('admin-open-bulk-preview');
@@ -11595,6 +11603,30 @@
             if (openOneForm) openOneForm.reset();
             showAlert(adminAlert, res.message, 'success');
           }, function () { if (openOneSaveBtn) openOneSaveBtn.disabled = false; showAlert(adminAlert, 'Technical error.', 'error'); });
+        });
+      }
+      if (openUploadBtn && openFileInputEl) {
+        openUploadBtn.addEventListener('click', function () { openFileInputEl.value = ''; openFileInputEl.click(); });
+        openFileInputEl.addEventListener('change', function () {
+          const f = openFileInputEl.files && openFileInputEl.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            if (openBulkTextEl) openBulkTextEl.value = String(reader.result || '').replace(/^\uFEFF/, '');
+            if (openPreviewBtn) openPreviewBtn.click();
+          };
+          reader.readAsText(f, 'utf-8');
+        });
+      }
+      if (openSampleBtn) {
+        openSampleBtn.addEventListener('click', function () {
+          const sample = '\uFEFFName,Mobile,LS,Durga,MahamantraDays,ActiveDays\r\nAmit Joshi,9876543210,120,45,30,30\r\nPriya Joshi,9876543210,80,20,25,25\r\n';
+          const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'cvp-opening-counts-sample.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         });
       }
       if (openPreviewBtn) {

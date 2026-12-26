@@ -160,6 +160,10 @@ p {
   hyphens: none;
 }
 
+@media (max-width: 480px) {
+  .card p { text-align: left; hyphens: none; }
+}
+
 /* ---- Top Scroll Progress Bar ---- */
 .scroll-progress {
   position: fixed;

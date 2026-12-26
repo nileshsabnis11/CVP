@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvp-site-v7';
+const CACHE_NAME = 'cvp-site-v9';
 const APP_SHELL = [
   './',
   './index.html',
