@@ -420,14 +420,31 @@
     return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   }
 
+  function eventCountdownLabel(dateIso) {
+    const m = String(dateIso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return '';
+    const todayIso = getLocalTodayIso().split('-').map(Number);
+    const evMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const tdMs = Date.UTC(todayIso[0], todayIso[1] - 1, todayIso[2]);
+    const diff = Math.round((evMs - tdMs) / 86400000);
+    if (diff < 0 || diff > 14) return '';
+    if (diff === 0) return t('आज!', 'Today!');
+    if (diff === 1) return t('उद्या', 'Tomorrow');
+    return currentLang === 'en' ? (diff + ' days left') : (diff + ' दिवस बाकी');
+  }
+
   function renderOneEventRow(ev) {
     const link = safeUrl(ev.url);
     const calUrl = makeGCalUrl(ev);
     const dp = splitDateParts(ev.date);
+    const cd = eventCountdownLabel(ev.date);
     return '<div class="event-row">' +
       '<div class="event-date"><strong>' + escapeHtml(dp.day) + '</strong><span>' + escapeHtml(dp.mon) + '</span></div>' +
       '<div class="event-info">' +
-        '<div class="body-sm" style="color:var(--color-primary-ink);font-weight:600;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+          '<span class="body-sm" style="color:var(--color-primary-ink);font-weight:600;">' + escapeHtml(t(ev.locationMr, ev.locationEn)) + '</span>' +
+          (cd ? '<span class="event-countdown-pill">' + escapeHtml(cd) + '</span>' : '') +
+        '</div>' +
         '<h3 class="headline-md">' + escapeHtml(t(ev.titleMr, ev.titleEn)) + '</h3>' +
         '<p>' + escapeHtml(t(ev.descMr, ev.descEn)) + '</p>' +
       '</div>' +
@@ -958,6 +975,7 @@
       });
     };
 
+    const pdfPageKey = 'cvp_pdf_page_' + pdfUrl;
     const updatePageLabel = function () {
       const curSel = box.querySelector('.stotra-pdf-jump');
       const curTotal = parseInt(box.dataset.totalPages || '0', 10);
@@ -970,6 +988,7 @@
         if (slots[i].offsetTop <= midY) cur = i + 1;
       }
       if (curSel && curSel.value !== String(cur)) curSel.value = String(cur);
+      if (box.dataset.pdfReady === '1') safeSet(pdfPageKey, String(cur));
     };
 
     box.querySelector('[data-act="out"]').addEventListener('click', function () {
@@ -1018,6 +1037,7 @@
       box.addEventListener('scroll', updatePageLabel, { passive: true });
     }
 
+    box.dataset.pdfReady = '0';
     loadPdfJs().then(function (pdfjs) {
       return pdfjs.getDocument(pdfUrl).promise;
     }).then(function (doc) {
@@ -1098,6 +1118,20 @@
           if (slots[0]) renderSlot(slots[0]);
         } else {
           slots.forEach(renderSlot);
+        }
+        // Restore last-read page for this stotra PDF
+        const savedPg = parseInt(safeGet(pdfPageKey) || '0', 10);
+        if (savedPg > 1 && savedPg <= totalPages && slots[savedPg - 1]) {
+          renderSlot(slots[savedPg - 1]);
+          setTimeout(function () {
+            if (seq !== pdfRenderSeq) return;
+            box.scrollTop = Math.max(0, slots[savedPg - 1].offsetTop - 56);
+            box.dataset.pdfReady = '1';
+            const sel = box.querySelector('.stotra-pdf-jump');
+            if (sel) sel.value = String(savedPg);
+          }, 120);
+        } else {
+          box.dataset.pdfReady = '1';
         }
       });
     }).catch(function () {

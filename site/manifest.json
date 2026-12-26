@@ -21,5 +21,10 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "उपासना नोंद", "short_name": "उपासना", "url": "./counter.html" },
+    { "name": "स्तोत्र संग्रह", "short_name": "स्तोत्र", "url": "./resources.html" },
+    { "name": "उत्सव व कार्यक्रम", "short_name": "उत्सव", "url": "./events.html" }
   ]
 }

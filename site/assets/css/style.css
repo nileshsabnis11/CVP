@@ -2967,3 +2967,26 @@ body { top: 0 !important; }
   .rf-dial-select { flex: 1; min-width: 104px; }
   .rf-phone-input { flex: 1 1 160px; }
 }
+
+/* ---- Upcoming Event Countdown Pill ---- */
+.event-countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background: #f7efe4;
+  border: 1px solid #e2c9a6;
+  color: var(--color-primary-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---- Clean Print Styles ---- */
+@media print {
+  .site-header, .site-footer, .mobile-quickbar, .mantra-pill, .scroll-top, .scroll-progress, .tr-prompt, .tr-menu {
+    display: none !important;
+  }
+  body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  .card, .event-row { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
+}
