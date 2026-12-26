@@ -114,6 +114,15 @@
     { href: 'contact.html', mr: 'संपर्क', en: 'Contact' }
   ];
 
+  function getRegAvailability() {
+    return {
+      parayanOpen: safeGet('cvp_reg_open') === '1',
+      eventOpen: safeGet('cvp_event_reg_open') === '1',
+      eventTitleMr: safeGet('cvp_event_reg_title_mr') || '',
+      eventTitleEn: safeGet('cvp_event_reg_title_en') || ''
+    };
+  }
+
   function renderChrome() {
     const header = document.getElementById('site-header');
     const footer = document.getElementById('site-footer');
@@ -121,9 +130,14 @@
     const b = C.brand || {};
     const ct = C.contact || {};
     const soc = C.social || {};
+    const regAv = getRegAvailability();
+    const showRegNav = regAv.parayanOpen || regAv.eventOpen;
+    const activeNavItems = showRegNav
+      ? NAV_ITEMS.slice(0, -1).concat([{ href: 'register.html', mr: 'नोंदणी', en: 'Register' }, NAV_ITEMS[NAV_ITEMS.length - 1]])
+      : NAV_ITEMS;
 
     if (header) {
-      const linksHtml = NAV_ITEMS.map(function (it) {
+      const linksHtml = activeNavItems.map(function (it) {
         const cur = page === it.href ? ' aria-current="page"' : '';
         return '<a href="./' + it.href + '" class="nav-link"' + cur + '>' + t(it.mr, it.en) + '</a>';
       }).join('') + '<a href="./counter.html" class="nav-cta"' + (page === 'counter.html' ? ' aria-current="page"' : '') + '>' + t('उपासना नोंद', 'Daily Entry') + '</a>';
@@ -140,7 +154,7 @@
         '<div class="topbar">' +
           '<div class="container topbar-inner">' +
             '<div class="topbar-left">' +
-              '<span class="topbar-invocation">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
+              '<span class="topbar-invocation notranslate">' + escapeHtml(b.invocation || '॥ श्री मात्रे नमः ॥') + '</span>' +
               (topSoc ? '<div class="topbar-social">' + topSoc + '</div>' : '') +
             '</div>' +
             '<div class="utility-tools">' +
@@ -148,8 +162,12 @@
                 t(largeOn ? 'अ- सामान्य' : 'अ+ मोठे अक्षर', largeOn ? 'A- Normal' : 'A+ Larger') +
               '</button>' +
               '<div class="lang-seg" role="group" aria-label="Language">' +
-                '<button type="button" id="site-lang-mr" class="lang-seg-btn' + (currentLang === 'mr' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'mr' ? 'true' : 'false') + '">मराठी</button>' +
-                '<button type="button" id="site-lang-en" class="lang-seg-btn' + (currentLang === 'en' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'en' ? 'true' : 'false') + '">EN</button>' +
+                '<button type="button" id="site-lang-mr" class="lang-seg-btn notranslate' + (currentLang === 'mr' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'mr' ? 'true' : 'false') + '">मराठी</button>' +
+                '<button type="button" id="site-lang-en" class="lang-seg-btn notranslate' + (currentLang === 'en' ? ' active' : '') + '" aria-pressed="' + (currentLang === 'en' ? 'true' : 'false') + '">EN</button>' +
+              '</div>' +
+              '<div class="tr-wrap notranslate">' +
+                '<button type="button" id="site-tr-btn" class="tool-btn tr-btn" aria-expanded="false" aria-label="Translate page">🌐</button>' +
+                '<div id="site-tr-menu" class="tr-menu hidden" role="menu"></div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -159,7 +177,7 @@
             '<a href="./index.html" class="brand-link">' +
               '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/brand/logo-mark.png') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/brand/logo-emblem-transparent.png\';" />' +
               '<div>' +
-                '<div class="brand-title">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
+                '<div class="brand-title notranslate">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
                 '<div class="brand-sub">' + escapeHtml(t(b.cityMr || '', b.cityEn || '')) + '</div>' +
               '</div>' +
             '</a>' +
@@ -189,6 +207,7 @@
       const enBtn = document.getElementById('site-lang-en');
       if (mrBtn) mrBtn.addEventListener('click', function () { setLang('mr'); });
       if (enBtn) enBtn.addEventListener('click', function () { setLang('en'); });
+      initTranslateControl();
     }
 
     if (footer) {
@@ -222,6 +241,7 @@
               '<ul class="footer-links">' +
                 (ct.phone ? '<li><a href="tel:' + escapeHtml(phoneClean) + '">' + escapeHtml(ct.phone) + '</a></li>' : '') +
                 (isRealEmail(ct.email) ? '<li><a href="mailto:' + escapeHtml(ct.email) + '">' + escapeHtml(ct.email) + '</a></li>' : '') +
+                (showRegNav ? '<li><a href="./register.html">' + t('नोंदणी →', 'Register →') + '</a></li>' : '') +
                 '<li><a href="./contact.html">' + t('संपर्क व संवाद →', 'Connect With Us →') + '</a></li>' +
                 '<li><a href="./counter.html">' + t('दैनंदिन उपासना नोंद →', 'Daily Upasana Entry →') + '</a></li>' +
               '</ul>' +
@@ -1749,7 +1769,7 @@
         card.appendChild(grid);
 
         const srvWrap = document.createElement('div');
-        srvWrap.className = 'chk-grid';
+        srvWrap.className = 'chk-grid rf-mem-services' + (regForm.dataset.regMode === 'event' ? ' hidden' : '');
         ['श्री ललिता सहस्त्रनाम स्तोत्र', 'श्री दुर्गा सप्तश्लोकी स्तोत्र', 'महामंत्र नामस्मरण'].forEach(function (valStr, idx) {
           const lbl = document.createElement('label');
           lbl.className = 'chk-pill';
@@ -1798,7 +1818,9 @@
         const mobileRaw = val('rf-mobile').replace(/\D+/g, '');
         const email = val('rf-email');
         const website = val('rf-website');
-        const services = Array.from(regForm.querySelectorAll('input[name="rf-service"]:checked')).map(function (el) { return el.value; });
+        const services = regForm.dataset.regMode === 'event'
+          ? []
+          : Array.from(regForm.querySelectorAll('input[name="rf-service"]:checked')).map(function (el) { return el.value; });
 
         if (waBox) waBox.classList.add('hidden');
         if (name.length < 2) { showRegStatus(t('कृपया आपले पूर्ण नाव प्रविष्ट करा.', 'Please enter your full name.'), 'err'); return; }
@@ -1822,12 +1844,12 @@
             return;
           }
         }
-        if (!services.length) { showRegStatus(t('कृपया किमान एक पारायण सेवा निवडा.', 'Please select at least one Parayan seva.'), 'err'); return; }
+        if (regForm.dataset.regMode !== 'event' && !services.length) { showRegStatus(t('कृपया किमान एक पारायण सेवा निवडा.', 'Please select at least one Parayan seva.'), 'err'); return; }
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showRegStatus(t('कृपया वैध ईमेल पत्ता प्रविष्ट करा किंवा रिकामा सोडा.', 'Please enter a valid email address or leave it blank.'), 'err'); return; }
 
-        // Gather primary + any added family members
+        // Gather primary + any added family members (Parayan mode only)
         const members = [{ name: name, gotra: gotra, mobile: mobileRaw, dialCode: dialCode, services: services }];
-        const extraCards = extraList ? Array.from(extraList.querySelectorAll('.rf-member-card')) : [];
+        const extraCards = (regForm.dataset.regMode !== 'event' && extraList) ? Array.from(extraList.querySelectorAll('.rf-member-card')) : [];
         for (let i = 0; i < extraCards.length; i++) {
           const card = extraCards[i];
           const mName = String((card.querySelector('.rf-mem-name') || {}).value || '').trim();
@@ -1860,7 +1882,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            fn: 'submitRegistration',
+            fn: regForm.dataset.regMode === 'event' ? 'submitEventRegistration' : 'submitRegistration',
             args: [{
               name: name,
               gotra: gotra,
@@ -1897,7 +1919,7 @@
                 waBox.innerHTML = '';
                 if (res.refId) {
                   const refPill = document.createElement('span');
-                  refPill.className = 'rf-ref-pill';
+                  refPill.className = 'rf-ref-pill notranslate';
                   refPill.textContent = t('संदर्भ क्रमांक: ', 'Reference ID: ') + res.refId;
                   waBox.appendChild(refPill);
                 }
@@ -1920,8 +1942,13 @@
               }
             } else {
               if (res && res.closed) {
-                try { localStorage.setItem('cvp_reg_open', '0'); } catch (e) {}
-                applyRegistrationOpenState(false);
+                if (regForm.dataset.regMode === 'event') {
+                  try { localStorage.setItem('cvp_event_reg_open', '0'); } catch (e) {}
+                } else {
+                  try { localStorage.setItem('cvp_reg_open', '0'); } catch (e) {}
+                }
+                renderChrome();
+                applyRegisterPageState(true);
                 return;
               }
               showRegStatus(
@@ -1991,11 +2018,18 @@
     else if (page === 'about.html') renderAbout();
     else if (page === 'guru-parampara.html') renderGuruParampara();
     else if (page === 'upasana.html') renderUpasana();
-    else if (page === 'events.html') renderEvents();
+    else if (page === 'events.html') {
+      renderEvents();
+      syncEventsRegCta();
+    }
     else if (page === 'blog.html') renderBlogPage();
     else if (page === 'gallery.html') renderGalleryPage();
     else if (page === 'resources.html') renderResources();
     else if (page === 'contact.html') renderContact();
+    else if (page === 'register.html') {
+      renderContact();
+      applyRegisterPageState(false);
+    }
     else if (page === 'counter.html') renderCounter();
   }
 
@@ -2057,11 +2091,20 @@
     fetch(C.apiUrl + sep + 'api=boot', { method: 'GET', redirect: 'follow' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.success && d.boot && d.boot.announcementText) {
-          liveAnnouncement = d.boot.announcementText;
-          renderChrome();
-        }
-      }).catch(function () {});
+        const boot = d && d.success && d.boot ? d.boot : null;
+        if (!boot) return;
+        if (boot.announcementText) liveAnnouncement = boot.announcementText;
+        if (typeof boot.registrationOpen === 'boolean') safeSet('cvp_reg_open', boot.registrationOpen ? '1' : '0');
+        if (typeof boot.eventRegOpen === 'boolean') safeSet('cvp_event_reg_open', boot.eventRegOpen ? '1' : '0');
+        if (typeof boot.eventRegTitleMr === 'string') safeSet('cvp_event_reg_title_mr', boot.eventRegTitleMr);
+        if (typeof boot.eventRegTitleEn === 'string') safeSet('cvp_event_reg_title_en', boot.eventRegTitleEn);
+        renderChrome();
+        const curPage = activePage();
+        if (curPage === 'events.html') syncEventsRegCta();
+        if (curPage === 'register.html') applyRegisterPageState(true);
+      }).catch(function () {
+        if (activePage() === 'register.html') applyRegisterPageState(true);
+      });
 
     const page = activePage();
     if (page === 'index.html' || page === '' || page === 'upasana.html') {
@@ -2118,7 +2161,6 @@
           renderPageContent();
         });
     }
-
     if (page === 'gallery.html') {
       fetch(C.apiUrl + sep + 'api=gallery', { method: 'GET', redirect: 'follow' })
         .then(function (r) { return r.json(); })
@@ -2139,12 +2181,281 @@
     }
   }
 
+  function syncEventsRegCta() {
+    const wrap = document.getElementById('events-reg-cta');
+    const btn = document.getElementById('events-reg-cta-btn');
+    if (!wrap || !btn) return;
+    const av = getRegAvailability();
+    wrap.classList.toggle('hidden', !av.eventOpen);
+    if (av.eventOpen) {
+      const label = currentLang === 'en'
+        ? ((av.eventTitleEn || av.eventTitleMr) ? (av.eventTitleEn || av.eventTitleMr) + ' — Register →' : 'Event Registration →')
+        : ((av.eventTitleMr || av.eventTitleEn) ? (av.eventTitleMr || av.eventTitleEn) + ' — नोंदणी करा →' : 'विशेष कार्यक्रम नोंदणी →');
+      btn.textContent = label;
+    }
+  }
+
+  function setRegisterMode(mode) {
+    const regForm = document.getElementById('reg-form');
+    const tabP = document.getElementById('reg-tab-parayan');
+    const tabE = document.getElementById('reg-tab-event');
+    const overline = document.getElementById('reg-overline');
+    const heading = document.getElementById('reg-heading');
+    const notice = document.getElementById('reg-parayan-notice');
+    const srvField = document.getElementById('reg-services-field');
+    const famBox = document.getElementById('reg-family-box');
+    const privacy = document.getElementById('reg-privacy-note');
+    const av = getRegAvailability();
+    const isEv = mode === 'event';
+    if (regForm) regForm.dataset.regMode = isEv ? 'event' : 'parayan';
+    if (srvField) srvField.classList.toggle('hidden', isEv);
+    if (famBox) famBox.classList.toggle('hidden', isEv);
+    document.querySelectorAll('#rf-extra-members .rf-mem-services').forEach(function (el) { el.classList.toggle('hidden', isEv); });
+    if (tabP) { tabP.classList.toggle('active', !isEv); tabP.setAttribute('aria-selected', isEv ? 'false' : 'true'); }
+    if (tabE) { tabE.classList.toggle('active', isEv); tabE.setAttribute('aria-selected', isEv ? 'true' : 'false'); }
+    const evTitle = currentLang === 'en'
+      ? (av.eventTitleEn || av.eventTitleMr || 'Event Registration')
+      : (av.eventTitleMr || av.eventTitleEn || 'विशेष कार्यक्रम नोंदणी');
+    if (tabE) tabE.textContent = evTitle;
+    if (overline) overline.textContent = isEv ? t('विशेष कार्यक्रम नोंदणी', 'Special Event Registration') : t('नवीन साधक सहभाग', 'New Sadhak Registration');
+    if (heading) heading.textContent = isEv ? evTitle : t('पारायण नाव नोंदणी', 'Parayan Registration');
+    if (notice) notice.classList.toggle('hidden', isEv);
+    if (privacy) privacy.textContent = isEv
+      ? t('आपली माहिती फक्त कार्यक्रम समन्वयासाठीच वापरली जाईल.', 'Your details are used strictly for event coordination.')
+      : t('आपली माहिती फक्त पारायण समन्वयासाठीच वापरली जाईल.', 'Your details are used strictly for Parayan coordination.');
+  }
+
+  function applyRegisterPageState(fromLiveBoot) {
+    const card = document.getElementById('register-card');
+    const tabsBar = document.getElementById('reg-mode-tabs');
+    const tabP = document.getElementById('reg-tab-parayan');
+    const tabE = document.getElementById('reg-tab-event');
+    if (!card) return;
+    const av = getRegAvailability();
+    if (!av.parayanOpen && !av.eventOpen) {
+      card.classList.add('hidden');
+      if (fromLiveBoot) window.location.replace('./index.html');
+      return;
+    }
+    card.classList.remove('hidden');
+    if (tabsBar) tabsBar.classList.toggle('hidden', !(av.parayanOpen && av.eventOpen));
+    if (tabP && !tabP.dataset.bound) {
+      tabP.dataset.bound = '1';
+      tabP.addEventListener('click', function () { setRegisterMode('parayan'); });
+    }
+    if (tabE && !tabE.dataset.bound) {
+      tabE.dataset.bound = '1';
+      tabE.addEventListener('click', function () { setRegisterMode('event'); });
+    }
+    const wantEvent = /[?&]tab=event(?:&|$)/i.test(window.location.search || '');
+    const curForm = document.getElementById('reg-form');
+    const curMode = curForm ? curForm.dataset.regMode : '';
+    let nextMode = 'parayan';
+    if (av.parayanOpen && av.eventOpen) {
+      nextMode = (wantEvent || curMode === 'event') ? 'event' : 'parayan';
+    } else if (av.eventOpen) {
+      nextMode = 'event';
+    }
+    setRegisterMode(nextMode);
+  }
+
+  /* ---- Option A: GDPR-Safe Lazy Google Translate (EN -> target) ---- */
+  const TR_LANGS = [
+    ['de', 'Deutsch (German)'], ['ru', 'Русский (Russian)'], ['fr', 'Français (French)'],
+    ['es', 'Español (Spanish)'], ['ja', '日本語 (Japanese)'], ['hi', 'हिन्दी (Hindi)'],
+    ['gu', 'ગુજરાતી (Gujarati)'], ['kn', 'ಕನ್ನಡ (Kannada)'], ['en', 'English'], ['mr', 'मराठी (Original)']
+  ];
+  let gtLoading = false;
+  let gtPendingLang = '';
+
+  function clearGoogTransCookie() {
+    const exp = 'expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+    document.cookie = 'googtrans=; ' + exp;
+    const h = window.location.hostname || '';
+    if (h.indexOf('.') !== -1) document.cookie = 'googtrans=; ' + exp + '; domain=.' + h;
+  }
+
+  function applyGoogleTranslateLang(code) {
+    if (code === 'mr' || code === 'en') {
+      clearGoogTransCookie();
+      setLang(code);
+      if (document.querySelector('.goog-te-combo')) window.location.reload();
+      return;
+    }
+    if (currentLang !== 'en') setLang('en');
+    document.cookie = 'googtrans=/en/' + code + '; path=/';
+    const trigger = function () {
+      const sel = document.querySelector('.goog-te-combo');
+      if (sel) { sel.value = code; sel.dispatchEvent(new Event('change')); return true; }
+      return false;
+    };
+    if (trigger()) return;
+    gtPendingLang = code;
+    if (gtLoading) return;
+    gtLoading = true;
+    let holder = document.getElementById('google_translate_element');
+    if (!holder) {
+      holder = document.createElement('div');
+      holder.id = 'google_translate_element';
+      holder.style.display = 'none';
+      document.body.appendChild(holder);
+    }
+    window.cvpGoogleTranslateInit = function () {
+      if (window.google && window.google.translate) {
+        new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+        let tries = 0;
+        const poll = setInterval(function () {
+          tries++;
+          if (gtPendingLang && trigger()) { gtPendingLang = ''; clearInterval(poll); }
+          else if (tries > 25) clearInterval(poll);
+        }, 180);
+      }
+    };
+    const sc = document.createElement('script');
+    sc.src = 'https://translate.google.com/translate_a/element.js?cb=cvpGoogleTranslateInit';
+    sc.async = true;
+    document.head.appendChild(sc);
+  }
+
+  function initTranslateControl() {
+    const btn = document.getElementById('site-tr-btn');
+    const menu = document.getElementById('site-tr-menu');
+    if (btn && menu && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      menu.innerHTML = TR_LANGS.map(function (item) {
+        return '<button type="button" class="tr-item" role="menuitem" data-tr-code="' + item[0] + '">' + escapeHtml(item[1]) + '</button>';
+      }).join('');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const open = !menu.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      menu.querySelectorAll('.tr-item').forEach(function (it) {
+        it.addEventListener('click', function () {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+          safeSet('cvp_tr_dismissed', '1');
+          applyGoogleTranslateLang(it.dataset.trCode);
+        });
+      });
+      document.addEventListener('click', function () {
+        if (!menu.classList.contains('hidden')) {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    // Dismissible prompt for foreign browser locales (GDPR-safe: zero external call until clicked)
+    if (!safeGet(LANG_KEY) && safeGet('cvp_tr_dismissed') !== '1' && !document.getElementById('site-tr-prompt')) {
+      const navLang = String((navigator.language || '').slice(0, 2)).toLowerCase();
+      const match = TR_LANGS.find(function (l) { return l[0] === navLang && ['mr', 'en', 'hi', 'gu', 'kn'].indexOf(navLang) === -1; });
+      if (match) {
+        const bar = document.createElement('div');
+        bar.id = 'site-tr-prompt';
+        bar.className = 'tr-prompt notranslate';
+        bar.innerHTML = '<div class="container tr-prompt-inner"><span>Read this page in <strong>' + escapeHtml(match[1]) + '</strong>?</span>' +
+          '<div style="display:flex;gap:8px;"><button type="button" id="tr-prompt-yes" class="mini-btn" style="background:var(--color-primary);color:#fff;border-color:var(--color-primary);">Translate</button>' +
+          '<button type="button" id="tr-prompt-no" class="mini-btn" aria-label="Dismiss">✕</button></div></div>';
+        const hdr = document.getElementById('site-header');
+        if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+        const yes = document.getElementById('tr-prompt-yes');
+        const no = document.getElementById('tr-prompt-no');
+        if (yes) yes.addEventListener('click', function () { bar.remove(); safeSet('cvp_tr_dismissed', '1'); applyGoogleTranslateLang(match[0]); });
+        if (no) no.addEventListener('click', function () { bar.remove(); safeSet('cvp_tr_dismissed', '1'); });
+      }
+    }
+  }
+
+  /* ---- Homepage Mahamantra Loop Pill (tries autoplay for returning opt-in visitors) ---- */
+  function initHomepageMantraAudio() {
+    const p = activePage();
+    if (p !== 'index.html' && p !== '') return;
+    if (document.getElementById('mantra-pill')) return;
+    const prefOn = safeGet('cvp_mantra_pref') === '1';
+    const audio = document.createElement('audio');
+    audio.id = 'mantra-audio';
+    audio.src = './assets/audio/mahamantra.mp3';
+    audio.loop = true;
+    audio.preload = prefOn ? 'auto' : 'none';
+    audio.volume = 0;
+    document.body.appendChild(audio);
+
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'mantra-pill';
+    pill.className = 'mantra-pill notranslate';
+    pill.title = t('ऐकण्यासाठी टॅप करा', 'Tap to listen');
+    const ICON_ON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    const ICON_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    let playing = false;
+    let fadeTimer = null;
+
+    function syncPill() {
+      pill.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      pill.setAttribute('aria-label', playing ? t('महामंत्र म्यूट करा', 'Mute Mahamantra') : t('महामंत्र सुरू करा', 'Play Mahamantra'));
+      pill.classList.toggle('is-playing', playing);
+      pill.innerHTML = (playing ? ICON_ON : ICON_OFF) + '<span>महामंत्र</span>';
+    }
+
+    function fadeTo(target) {
+      clearInterval(fadeTimer);
+      fadeTimer = setInterval(function () {
+        const diff = target - audio.volume;
+        if (Math.abs(diff) <= 0.05) { audio.volume = target; clearInterval(fadeTimer); if (target === 0) audio.pause(); }
+        else audio.volume = Math.max(0, Math.min(1, audio.volume + (diff > 0 ? 0.05 : -0.05)));
+      }, 60);
+    }
+
+    function startAudio() {
+      audio.play().then(function () {
+        playing = true;
+        fadeTo(0.35);
+        syncPill();
+      }).catch(function () {
+        playing = false;
+        syncPill();
+        if (safeGet('cvp_mantra_pref') === '1') {
+          const resumeOnce = function () {
+            document.removeEventListener('pointerdown', resumeOnce);
+            document.removeEventListener('keydown', resumeOnce);
+            if (safeGet('cvp_mantra_pref') === '1' && !playing) startAudio();
+          };
+          document.addEventListener('pointerdown', resumeOnce, { once: true });
+          document.addEventListener('keydown', resumeOnce, { once: true });
+        }
+      });
+    }
+
+    pill.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (playing) {
+        safeSet('cvp_mantra_pref', '0');
+        playing = false;
+        fadeTo(0);
+        syncPill();
+      } else {
+        safeSet('cvp_mantra_pref', '1');
+        startAudio();
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && playing) audio.pause();
+      else if (!document.hidden && playing && safeGet('cvp_mantra_pref') === '1') audio.play().catch(function () {});
+    });
+
+    syncPill();
+    document.body.appendChild(pill);
+    if (prefOn) startAudio();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (safeGet(FONT_KEY) === '1') document.body.classList.add('large-text');
     applyStaticDataEn();
     renderChrome();
     renderMobileQuickBar();
     renderPageContent();
+    initHomepageMantraAudio();
     initMotion();
     hydrateLiveData();
     if ('serviceWorker' in navigator && /^https?:/i.test(window.location.protocol || '')) {

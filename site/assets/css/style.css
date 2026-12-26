@@ -2867,6 +2867,75 @@ html.motion-ready .reveal.is-visible {
   padding: 8px 18px;
   font-size: 13px;
 }
+
+/* ---- Translate Globe & Foreign Prompt (GDPR-safe lazy) ---- */
+.tr-wrap { position: relative; }
+.tr-btn { min-width: 34px; padding: 0 8px; font-size: 15px; line-height: 1; }
+.tr-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 176px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 160;
+  display: grid;
+  gap: 2px;
+}
+.tr-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--color-on-surface);
+  cursor: pointer;
+}
+.tr-item:hover, .tr-item:focus-visible { background: var(--color-neutral); color: var(--color-primary-ink); }
+.tr-prompt {
+  background: var(--color-neutral);
+  border-bottom: 1px solid var(--color-muted);
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--color-on-surface);
+}
+.tr-prompt-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.goog-te-banner-frame, .skiptranslate > iframe { display: none !important; }
+body { top: 0 !important; }
+
+/* ---- Homepage Mahamantra Floating Pill ---- */
+.mantra-pill {
+  position: fixed;
+  left: 18px;
+  bottom: 22px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-muted);
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--color-brand-crimson);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s var(--ease-calm), background 0.2s, border-color 0.2s;
+}
+.mantra-pill:hover { transform: translateY(-2px); border-color: var(--color-primary); }
+.mantra-pill.is-playing { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+@media (max-width: 720px) {
+  .mantra-pill { left: 12px; bottom: 76px; padding: 8px 12px; font-size: 12px; }
+}
+
 .rf-submit-row {
   display: flex;
   flex-wrap: wrap;

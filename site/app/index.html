@@ -3635,7 +3635,9 @@
           <button type="button" id="admin-tab-website-btn" class="admin-tab admin-write-only" data-admin-tab="website">Website Content</button>
           <button type="button" id="admin-tab-messages-btn" class="admin-tab admin-write-only" data-admin-tab="messages">Messages<span id="admin-msg-badge" class="admin-tab-badge hidden"></span></button>
           <button type="button" id="admin-tab-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="registrations">Registrations<span id="admin-reg-badge" class="admin-tab-badge hidden"></span></button>
+          <button type="button" id="admin-tab-event-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="event-registrations">Event Signups<span id="admin-evreg-badge" class="admin-tab-badge hidden"></span></button>
           <button type="button" id="admin-tab-analytics-btn" class="admin-tab" data-admin-tab="analytics">Analytics</button>
+          <button type="button" id="admin-tab-access-btn" class="admin-tab hidden" data-admin-tab="access">Access Control</button>
         </div>
 
         <div>
@@ -3831,7 +3833,7 @@
             </div>
           </div>
 
-          <div class="admin-section-card">
+          <div id="admin-security-pins-card" class="admin-section-card">
             <div class="admin-subtitle">Change Admin PIN (Security)</div>
             <span id="admin-pin-source-note" class="helper-text" style="margin-bottom:10px;"></span>
             <form id="admin-pin-change-form" novalidate>
@@ -3864,36 +3866,6 @@
                 <button type="button" id="admin-viewer-pin-clear-btn" class="btn btn-secondary" style="margin:0;">Disable Viewer PIN</button>
               </div>
             </form>
-          </div>
-
-          <div id="admin-coord-card" class="admin-section-card hidden">
-            <div class="admin-subtitle">Manage Coordinators &amp; Personal PINs (<code>_Admins</code>)</div>
-            <span class="helper-text" style="margin-bottom:12px;">Add individual PINs for each coordinator or viewer. Only SHA-256 hashes (never plain PINs) are saved in Google Sheet tab <code>_Admins</code>. Signing in with a personal PIN auto-fills the coordinator name in <code>_AdminLog</code>.</span>
-            <form id="admin-coord-form" novalidate>
-              <input type="hidden" id="admin-coord-row" value="" />
-              <div class="admin-form-grid">
-                <div class="form-group">
-                  <label class="field-label" for="admin-coord-name">Coordinator Name:</label>
-                  <input type="text" id="admin-coord-name" maxlength="60" placeholder="e.g. Rajesh Kulkarni" required />
-                </div>
-                <div class="form-group">
-                  <label class="field-label" for="admin-coord-role">Access Role:</label>
-                  <select id="admin-coord-role">
-                    <option value="admin">Full Admin (Edit &amp; Manage)</option>
-                    <option value="viewer">Read-Only Viewer (Reports only)</option>
-                  </select>
-                </div>
-                <div class="form-group admin-grid-full">
-                  <label class="field-label" for="admin-coord-pin">Personal PIN (4–24 chars; leave blank when editing to keep current):</label>
-                  <input type="password" id="admin-coord-pin" maxlength="24" autocomplete="off" placeholder="Unique PIN for this coordinator" />
-                </div>
-              </div>
-              <div class="admin-edit-actions">
-                <button type="submit" id="admin-coord-save-btn" class="btn btn-primary" style="margin:0;">Save Coordinator</button>
-                <button type="button" id="admin-coord-cancel-btn" class="btn btn-secondary hidden" style="margin:0;">Cancel Edit</button>
-              </div>
-            </form>
-            <div id="admin-coord-list" class="admin-results" style="margin-top:14px;"></div>
           </div>
 
           <div class="admin-section-card">
@@ -4244,6 +4216,98 @@
             <div id="admin-reg-list" class="admin-results"></div>
           </div>
         </div>
+
+        <!-- Tab 8: Special Event Signups (_EventRegistrations) -->
+        <div id="admin-panel-event-registrations" class="admin-panel hidden">
+          <div class="admin-section-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:12px;border:1px solid #e8dfd0;background:#fcfaf7;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-weight:600;color:#3b2b23;font-size:0.92rem;">Event Signup on Events Page:</span>
+                <span id="admin-evreg-open-pill" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;background:#fdecec;color:#830e10;">● HIDDEN</span>
+              </div>
+              <button type="button" id="admin-evreg-toggle-btn" class="btn btn-secondary" style="margin:0;min-height:38px;padding:8px 18px;font-size:0.84rem;">Open Event Signup</button>
+            </div>
+            <div class="admin-form-grid" style="margin-bottom:12px;">
+              <div class="form-group">
+                <label class="field-label" for="admin-evreg-title-mr">Event Signup Title (Marathi):</label>
+                <input type="text" id="admin-evreg-title-mr" maxlength="120" placeholder="उदा. वसंत पंचमी विशेष नोंदणी" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="admin-evreg-title-en">Event Signup Title (English):</label>
+                <input type="text" id="admin-evreg-title-en" maxlength="120" placeholder="e.g. Vasant Panchami Registration" />
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+              <button type="button" id="admin-evreg-save-cfg-btn" class="btn btn-gold" style="margin:0;min-height:38px;padding:8px 16px;font-size:0.84rem;">Save Event Title</button>
+              <button type="button" id="admin-evreg-refresh-btn" class="btn btn-secondary" style="margin:0;min-height:38px;padding:8px 16px;font-size:0.84rem;">Refresh Event Signups</button>
+            </div>
+            <div class="admin-subtitle" style="margin:0 0 4px;border:0;padding:0;">Event Signups (<code>_EventRegistrations</code>)</div>
+            <p class="helper-text" style="margin-bottom:10px;">Completely separate from Parayan <code>Master List</code>. Approving marks signup as Approved here only.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+              <select id="admin-evreg-status-filter" style="max-width:160px;min-height:40px;padding:6px 10px;">
+                <option value="all">All Status</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Approved">Approved Only</option>
+              </select>
+              <input type="search" id="admin-evreg-search" placeholder="Search name, mobile, district, seva..." style="flex:1;min-width:200px;min-height:40px;padding:6px 12px;" />
+              <button type="button" id="admin-evreg-csv-btn" class="btn btn-secondary" style="margin:0;min-height:40px;padding:8px 16px;font-size:0.84rem;">Export CSV</button>
+            </div>
+            <div id="admin-evreg-summary" class="helper-text" style="margin-bottom:10px;font-weight:600;"></div>
+            <div id="admin-evreg-bulk-bar" class="hidden" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #e8dfd0;background:#fcfaf7;">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;color:#3b2b23;cursor:pointer;margin:0;">
+                <input type="checkbox" id="admin-evreg-select-all" style="width:18px;height:18px;accent-color:#830e10;cursor:pointer;" />
+                <span>Select All Pending</span>
+              </label>
+              <button type="button" id="admin-evreg-bulk-approve-btn" class="btn btn-gold" disabled style="margin:0;min-height:38px;padding:8px 16px;font-size:0.84rem;">Approve Selected (0)</button>
+            </div>
+            <div id="admin-evreg-list" class="admin-results"></div>
+          </div>
+        </div>
+
+        <!-- Tab 9: Access Control (Main Admin 444505 ONLY) -->
+        <div id="admin-panel-access" class="admin-panel hidden">
+          <div id="admin-coord-card" class="admin-section-card">
+            <div class="admin-subtitle">Access Control &amp; Admin Rights (<code>_Admins</code>)</div>
+            <span class="helper-text" style="margin-bottom:12px;">Visible only to the Main Admin PIN. Assign exact visible tabs to each <strong>Admin</strong> or <strong>Viewer</strong>. Only SHA-256 hashes (never plain PINs) are stored.</span>
+            <div id="admin-coord-summary" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;"></div>
+            <form id="admin-coord-form" novalidate>
+              <input type="hidden" id="admin-coord-row" value="" />
+              <div class="admin-form-grid">
+                <div class="form-group">
+                  <label class="field-label" for="admin-coord-name">Name:</label>
+                  <input type="text" id="admin-coord-name" maxlength="60" placeholder="e.g. Rajesh Kulkarni" required />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="admin-coord-role">Role Badge:</label>
+                  <select id="admin-coord-role">
+                    <option value="admin">Admin</option>
+                    <option value="viewer">Viewer (Read-Only)</option>
+                  </select>
+                </div>
+                <div class="form-group admin-grid-full">
+                  <label class="field-label" for="admin-coord-pin">Personal PIN (4–24 chars; leave blank when editing to keep current):</label>
+                  <input type="password" id="admin-coord-pin" maxlength="24" autocomplete="off" placeholder="Unique PIN for this user" />
+                </div>
+                <div class="form-group admin-grid-full">
+                  <label class="field-label">Visible Sections / Rights:</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                    <button type="button" class="mini-btn admin-perm-preset" data-preset="reg">Registration Desk</button>
+                    <button type="button" class="mini-btn admin-perm-preset" data-preset="event">Event Desk</button>
+                    <button type="button" class="mini-btn admin-perm-preset" data-preset="content">Content Editor</button>
+                    <button type="button" class="mini-btn admin-perm-preset" data-preset="reports">Reports Only</button>
+                    <button type="button" class="mini-btn admin-perm-preset" data-preset="all">All Sections</button>
+                  </div>
+                  <div id="admin-coord-perms" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:12px;border:1px solid #e8dfd0;border-radius:10px;background:#fcfaf7;"></div>
+                </div>
+              </div>
+              <div class="admin-edit-actions">
+                <button type="submit" id="admin-coord-save-btn" class="btn btn-primary" style="margin:0;">Save Admin</button>
+                <button type="button" id="admin-coord-cancel-btn" class="btn btn-secondary hidden" style="margin:0;">Cancel Edit</button>
+              </div>
+            </form>
+            <div id="admin-coord-list" class="admin-results" style="margin-top:14px;"></div>
+          </div>
+        </div>
         </div>
         </div>
       </div>
@@ -4345,6 +4409,7 @@
         lastCertData: null,
         adminPin: '',
         adminRole: 'admin',
+        adminPerms: [],
         isMasterAdmin: false,
         adminActor: '',
         adminRows: [],
@@ -6944,56 +7009,129 @@
         }
       }
 
+      const ADMIN_PERM_DEFS = [
+        { key: 'participants', label: 'Participants (Add/Edit/Bulk)' },
+        { key: 'manage_read', label: 'Reports & View Submissions' },
+        { key: 'manage_write', label: 'Edit/Delete Submissions & Archive' },
+        { key: 'website', label: 'Website Content (Blog/Gallery/Events)' },
+        { key: 'messages', label: 'Messages (Contact Inbox)' },
+        { key: 'registrations', label: 'Parayan Registrations' },
+        { key: 'event_registrations', label: 'Event Signups (Events Page)' },
+        { key: 'analytics', label: 'Analytics (Cloudflare)' },
+        { key: 'settings', label: 'Settings (Announcements/Targets)' }
+      ];
+      const ALL_ADMIN_PERM_KEYS = ADMIN_PERM_DEFS.map(function (d) { return d.key; });
+      const ADMIN_PERM_LABELS = {};
+      ADMIN_PERM_DEFS.forEach(function (d) { ADMIN_PERM_LABELS[d.key] = d.label; });
+
+      function hasAdminPerm(key) {
+        if (state.isMasterAdmin) return true;
+        return Array.isArray(state.adminPerms) && state.adminPerms.indexOf(key) !== -1;
+      }
+
+      function getFirstAllowedAdminTab() {
+        const order = [
+          ['add', hasAdminPerm('participants')],
+          ['registrations', hasAdminPerm('registrations')],
+          ['event-registrations', hasAdminPerm('event_registrations')],
+          ['messages', hasAdminPerm('messages')],
+          ['website', hasAdminPerm('website')],
+          ['manage', hasAdminPerm('manage_read') || hasAdminPerm('manage_write')],
+          ['analytics', hasAdminPerm('analytics')],
+          ['settings', hasAdminPerm('settings')],
+          ['access', state.isMasterAdmin]
+        ];
+        for (let i = 0; i < order.length; i++) {
+          if (order[i][1]) return order[i][0];
+        }
+        return 'manage';
+      }
+
       function applyAdminRoleUi(role) {
         const isFull = role !== 'viewer';
         state.adminRole = isFull ? 'admin' : 'viewer';
+        const perms = state.isMasterAdmin ? ALL_ADMIN_PERM_KEYS : (Array.isArray(state.adminPerms) ? state.adminPerms : []);
+        const can = function (k) { return state.isMasterAdmin || perms.indexOf(k) !== -1; };
+        const canManageRead = can('manage_read') || can('manage_write');
+        const canManageWrite = isFull && can('manage_write');
+        const canPartWrite = isFull && can('participants');
+
         if (adminRoleBadge) {
           adminRoleBadge.className = 'admin-role-pill' + (isFull ? '' : ' viewer');
-          adminRoleBadge.textContent = isFull ? 'Mode: Full Administrator' : 'Mode: Read-Only Viewer';
+          adminRoleBadge.textContent = state.isMasterAdmin ? 'Main Admin' : (isFull ? 'Admin' : 'Read-Only Viewer');
           adminRoleBadge.classList.remove('hidden');
         }
-        if (adminTabSettingsBtn) adminTabSettingsBtn.classList.toggle('hidden', !isFull);
-        if (coordCardEl) coordCardEl.classList.toggle('hidden', !(isFull && state.isMasterAdmin));
-        [adminCardAdd, adminCardBulk, adminCardCleanup, adminCardArchive].forEach(function (el) {
-          if (el) el.classList.toggle('hidden', !isFull);
+        const tabShow = {
+          'admin-tab-add-btn': can('participants'),
+          'admin-tab-settings-btn': isFull && can('settings'),
+          'admin-tab-manage-btn': canManageRead,
+          'admin-tab-website-btn': isFull && can('website'),
+          'admin-tab-messages-btn': isFull && can('messages'),
+          'admin-tab-registrations-btn': isFull && can('registrations'),
+          'admin-tab-event-registrations-btn': isFull && can('event_registrations'),
+          'admin-tab-analytics-btn': can('analytics'),
+          'admin-tab-access-btn': state.isMasterAdmin
+        };
+        Object.keys(tabShow).forEach(function (id) {
+          const el = $(id);
+          if (el) el.classList.toggle('hidden', !tabShow[id]);
         });
-        document.querySelectorAll('.admin-write-only').forEach(function (el) {
-          el.classList.toggle('hidden', !isFull);
+        const secPinsCard = $('admin-security-pins-card');
+        if (secPinsCard) secPinsCard.classList.toggle('hidden', !state.isMasterAdmin);
+        if (adminCardAdd) adminCardAdd.classList.toggle('hidden', !canPartWrite);
+        if (adminCardBulk) adminCardBulk.classList.toggle('hidden', !canPartWrite);
+        if (adminCardCleanup) adminCardCleanup.classList.toggle('hidden', !canManageWrite);
+        if (adminCardArchive) adminCardArchive.classList.toggle('hidden', !canManageWrite);
+        document.querySelectorAll('.admin-write-only:not(.admin-tab)').forEach(function (el) {
+          if (el === adminCardAdd || el === adminCardBulk || el === adminCardCleanup || el === adminCardArchive) return;
+          el.classList.toggle('hidden', !(isFull && (canPartWrite || canManageWrite)));
         });
         if (adminSearchCardTitle) {
-          adminSearchCardTitle.textContent = isFull ? 'Search & Edit Submissions' : 'Search & Export Submissions';
+          adminSearchCardTitle.textContent = canManageWrite ? 'Search & Edit Submissions' : 'Search & Export Submissions';
         }
-        if (!isFull) {
-          if (adminEditPanel) adminEditPanel.classList.add('hidden');
-          if (adminPartEditPanel) adminPartEditPanel.classList.add('hidden');
-        }
+        if (!canManageWrite && adminEditPanel) adminEditPanel.classList.add('hidden');
+        if (!canPartWrite && adminPartEditPanel) adminPartEditPanel.classList.add('hidden');
       }
 
       function switchAdminTab(name) {
-        const target = state.adminRole !== 'admin' && (name === 'settings' || name === 'website' || name === 'messages' || name === 'registrations') ? 'manage' : name;
+        const allowMap = {
+          add: hasAdminPerm('participants'),
+          settings: state.adminRole === 'admin' && hasAdminPerm('settings'),
+          manage: hasAdminPerm('manage_read') || hasAdminPerm('manage_write'),
+          website: state.adminRole === 'admin' && hasAdminPerm('website'),
+          messages: state.adminRole === 'admin' && hasAdminPerm('messages'),
+          registrations: state.adminRole === 'admin' && hasAdminPerm('registrations'),
+          'event-registrations': state.adminRole === 'admin' && hasAdminPerm('event_registrations'),
+          analytics: hasAdminPerm('analytics'),
+          access: state.isMasterAdmin
+        };
+        const target = allowMap[name] ? name : getFirstAllowedAdminTab();
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage', 'website', 'messages', 'registrations', 'analytics'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website', 'messages', 'registrations', 'event-registrations', 'analytics', 'access'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
         if (target === 'analytics' && state.adminPin) {
           loadAdminAnalytics();
         }
-        if (target === 'settings' && state.adminPin && state.isMasterAdmin) {
+        if (target === 'access' && state.adminPin && state.isMasterAdmin) {
           loadAdminAdmins();
         }
-        if (target === 'website' && state.adminPin && state.adminRole === 'admin') {
+        if (target === 'website' && state.adminPin && hasAdminPerm('website')) {
           loadAdminBlogs();
           loadAdminGallery();
           loadAdminEvents();
         }
-        if (target === 'messages' && state.adminPin && state.adminRole === 'admin') {
+        if (target === 'messages' && state.adminPin && hasAdminPerm('messages')) {
           loadAdminMessages();
         }
-        if (target === 'registrations' && state.adminPin && state.adminRole === 'admin') {
+        if (target === 'registrations' && state.adminPin && hasAdminPerm('registrations')) {
           loadAdminRegistrations();
+        }
+        if (target === 'event-registrations' && state.adminPin && hasAdminPerm('event_registrations')) {
+          loadAdminEventRegistrations();
         }
         hideAlert(adminAlert);
       }
@@ -7067,7 +7205,7 @@
           adminPinForm.classList.add('hidden');
           adminUploadPanel.classList.remove('hidden');
           applyAdminRoleUi(state.adminRole || 'admin');
-          switchAdminTab(state.adminRole === 'viewer' ? 'manage' : 'add');
+          switchAdminTab(getFirstAllowedAdminTab());
         } else {
           adminPinInput.value = '';
           adminActorInput.value = '';
@@ -7090,6 +7228,7 @@
       function closeAdminModal() {
         state.adminPin = '';
         state.adminRole = 'admin';
+        state.adminPerms = [];
         state.isMasterAdmin = false;
         state.adminActor = '';
         applyAdminRoleUi('admin');
@@ -7153,21 +7292,26 @@
             state.adminPin = enteredPin;
             state.adminActor = String(res.actorName || adminActorInput.value || '').trim();
             state.isMasterAdmin = res.actorSource === 'master';
+            state.adminPerms = state.isMasterAdmin ? ALL_ADMIN_PERM_KEYS.slice() : (Array.isArray(res.permissions) ? res.permissions : []);
             const loginRole = res.role || 'admin';
             adminPinForm.classList.add('hidden');
             adminUploadPanel.classList.remove('hidden');
             applyAdminRoleUi(loginRole);
             if (adminRoleBadge) {
-              const roleText = loginRole === 'admin' ? 'Full Admin' : 'Read-Only Viewer';
+              const roleText = state.isMasterAdmin ? 'Main Admin' : (loginRole === 'admin' ? 'Admin' : 'Read-Only Viewer');
               adminRoleBadge.textContent = res.actorName ? (res.actorName + ' · ' + roleText) : roleText;
               adminRoleBadge.className = 'admin-role-pill' + (loginRole === 'admin' ? '' : ' viewer');
             }
             if (typeof updateAdminTabBadge === 'function') {
               updateAdminTabBadge('admin-msg-badge', res.newMessages || 0);
               updateAdminTabBadge('admin-reg-badge', res.pendingRegistrations || 0);
+              updateAdminTabBadge('admin-evreg-badge', res.pendingEventRegistrations || 0);
             }
             if (typeof renderRegOpenStatus === 'function' && typeof res.registrationOpen === 'boolean') {
               renderRegOpenStatus(res.registrationOpen);
+            }
+            if (typeof renderEventRegConfig === 'function' && res.eventRegConfig) {
+              renderEventRegConfig(res.eventRegConfig);
             }
             renderAdminArchiveInfo(res.archiveInfo);
             renderAdminSankalpPace(res.sankalpPace);
@@ -7180,10 +7324,10 @@
               renderScheduledAnnouncements(res.scheduledAnnouncements || [], res.effectiveAnnouncement || '');
               renderCampaignsAdmin(res.campaigns || []);
               renderAutoArchiveStatus(res.autoArchiveStatus);
-              switchAdminTab('add');
+              switchAdminTab(getFirstAllowedAdminTab());
             } else {
               if (adminSumSecurity) adminSumSecurity.textContent = 'Read-Only Viewer Mode';
-              switchAdminTab('manage');
+              switchAdminTab(getFirstAllowedAdminTab());
             }
           },
           function () {
@@ -10482,6 +10626,298 @@
         });
       }
 
+      /* ==================== SPECIAL EVENT SIGNUPS (_EventRegistrations) ==================== */
+      const evRegOpenPill = $('admin-evreg-open-pill');
+      const evRegToggleBtn = $('admin-evreg-toggle-btn');
+      const evRegTitleMrEl = $('admin-evreg-title-mr');
+      const evRegTitleEnEl = $('admin-evreg-title-en');
+      const evRegSaveCfgBtn = $('admin-evreg-save-cfg-btn');
+      const evRegRefreshBtn = $('admin-evreg-refresh-btn');
+      const evRegStatusFilter = $('admin-evreg-status-filter');
+      const evRegSearchEl = $('admin-evreg-search');
+      const evRegCsvBtn = $('admin-evreg-csv-btn');
+      const evRegSummaryEl = $('admin-evreg-summary');
+      const evRegBulkBarEl = $('admin-evreg-bulk-bar');
+      const evRegSelectAllEl = $('admin-evreg-select-all');
+      const evRegBulkApproveBtn = $('admin-evreg-bulk-approve-btn');
+      const evRegListEl = $('admin-evreg-list');
+      let currentEventRegCfg = { open: false, titleMr: '', titleEn: '' };
+      let cachedEventRegs = [];
+      let visiblePendingEvRows = [];
+      const selectedEvRegRows = new Set();
+
+      function renderEventRegConfig(cfg) {
+        if (cfg && typeof cfg === 'object') {
+          currentEventRegCfg = { open: !!cfg.open, titleMr: cfg.titleMr || '', titleEn: cfg.titleEn || '' };
+        }
+        if (evRegOpenPill) {
+          evRegOpenPill.textContent = currentEventRegCfg.open ? '● OPEN' : '● HIDDEN';
+          evRegOpenPill.style.background = currentEventRegCfg.open ? '#edf7ed' : '#fdecec';
+          evRegOpenPill.style.color = currentEventRegCfg.open ? '#1e5631' : '#830e10';
+        }
+        if (evRegToggleBtn) evRegToggleBtn.textContent = currentEventRegCfg.open ? 'Hide Event Signup' : 'Open Event Signup';
+        if (evRegTitleMrEl && document.activeElement !== evRegTitleMrEl) evRegTitleMrEl.value = currentEventRegCfg.titleMr;
+        if (evRegTitleEnEl && document.activeElement !== evRegTitleEnEl) evRegTitleEnEl.value = currentEventRegCfg.titleEn;
+      }
+
+      function saveEventRegCfg(nextOpen) {
+        const payload = {
+          open: nextOpen,
+          titleMr: String((evRegTitleMrEl && evRegTitleMrEl.value) || '').trim(),
+          titleEn: String((evRegTitleEnEl && evRegTitleEnEl.value) || '').trim()
+        };
+        callServer('adminSaveEventRegConfig', [payload, state.adminPin, state.adminActor], function (res) {
+          if (evRegToggleBtn) evRegToggleBtn.disabled = false;
+          if (evRegSaveCfgBtn) evRegSaveCfgBtn.disabled = false;
+          if (!res || !res.success) {
+            showAlert(adminAlert, (res && res.message) || 'Could not update event signup settings.', 'error');
+            return;
+          }
+          renderEventRegConfig(res.eventRegConfig);
+          showAlert(adminAlert, res.message, 'success');
+        }, function () {
+          if (evRegToggleBtn) evRegToggleBtn.disabled = false;
+          if (evRegSaveCfgBtn) evRegSaveCfgBtn.disabled = false;
+          showAlert(adminAlert, 'Technical error while updating event signup settings.', 'error');
+        });
+      }
+
+      if (evRegToggleBtn) {
+        evRegToggleBtn.addEventListener('click', function () {
+          evRegToggleBtn.disabled = true;
+          saveEventRegCfg(!currentEventRegCfg.open);
+        });
+      }
+      if (evRegSaveCfgBtn) {
+        evRegSaveCfgBtn.addEventListener('click', function () {
+          evRegSaveCfgBtn.disabled = true;
+          saveEventRegCfg(currentEventRegCfg.open);
+        });
+      }
+
+      function syncEvRegBulkBar() {
+        if (!evRegBulkBarEl || !evRegSelectAllEl || !evRegBulkApproveBtn) return;
+        const hasPending = visiblePendingEvRows.length > 0;
+        evRegBulkBarEl.classList.toggle('hidden', !hasPending);
+        const selCount = selectedEvRegRows.size;
+        const visSelected = visiblePendingEvRows.filter(function (rn) { return selectedEvRegRows.has(rn); }).length;
+        evRegSelectAllEl.checked = hasPending && visSelected === visiblePendingEvRows.length;
+        evRegSelectAllEl.indeterminate = visSelected > 0 && visSelected < visiblePendingEvRows.length;
+        evRegBulkApproveBtn.disabled = selCount === 0;
+        evRegBulkApproveBtn.textContent = 'Approve Selected (' + selCount + ')';
+      }
+
+      if (evRegSelectAllEl) {
+        evRegSelectAllEl.addEventListener('change', function () {
+          const checkAll = !!evRegSelectAllEl.checked;
+          visiblePendingEvRows.forEach(function (rn) { if (checkAll) selectedEvRegRows.add(rn); else selectedEvRegRows.delete(rn); });
+          if (evRegListEl) {
+            evRegListEl.querySelectorAll('.admin-evreg-checkbox').forEach(function (cb) {
+              cb.checked = selectedEvRegRows.has(parseInt(cb.dataset.rowNumber, 10));
+            });
+          }
+          syncEvRegBulkBar();
+        });
+      }
+
+      if (evRegBulkApproveBtn) {
+        evRegBulkApproveBtn.addEventListener('click', function () {
+          const rows = Array.from(selectedEvRegRows);
+          if (!rows.length || !window.confirm('Approve ' + rows.length + ' selected event signup(s)?')) return;
+          evRegBulkApproveBtn.disabled = true;
+          evRegBulkApproveBtn.textContent = 'Approving...';
+          callServer('adminBulkApproveEventRegistrations', [rows, state.adminPin, state.adminActor], function (res) {
+            if (!res || !res.success) {
+              if (res && Array.isArray(res.registrations)) renderAdminEventRegistrationsList(res.registrations);
+              syncEvRegBulkBar();
+              showAlert(adminAlert, (res && res.message) || 'Could not bulk approve event signups.', 'error');
+              return;
+            }
+            selectedEvRegRows.clear();
+            renderAdminEventRegistrationsList(res.registrations || []);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            syncEvRegBulkBar();
+            showAlert(adminAlert, 'Technical error while bulk approving event signups.', 'error');
+          });
+        });
+      }
+
+      function renderAdminEventRegistrationsList(regs) {
+        if (Array.isArray(regs)) cachedEventRegs = regs;
+        const allRegs = cachedEventRegs;
+        if (!evRegListEl) return;
+        evRegListEl.innerHTML = '';
+        if (!allRegs.length) {
+          visiblePendingEvRows = [];
+          selectedEvRegRows.clear();
+          syncEvRegBulkBar();
+          updateAdminTabBadge('admin-evreg-badge', 0);
+          if (evRegSummaryEl) evRegSummaryEl.textContent = 'No event signups yet.';
+          const empty = document.createElement('div');
+          empty.className = 'helper-text';
+          empty.textContent = 'Special event signups submitted from the Events page will appear here.';
+          evRegListEl.appendChild(empty);
+          return;
+        }
+        const pendingCount = allRegs.filter(function (r) { return r.status !== 'Approved'; }).length;
+        updateAdminTabBadge('admin-evreg-badge', pendingCount);
+        const statusWant = evRegStatusFilter ? evRegStatusFilter.value : 'all';
+        const q = evRegSearchEl ? String(evRegSearchEl.value || '').trim().toLowerCase() : '';
+        const filtered = allRegs.filter(function (r) {
+          if (statusWant !== 'all' && r.status !== statusWant) return false;
+          if (!q) return true;
+          return [r.name, r.mobile, r.district, r.taluka, r.state, r.country, r.services, r.refId, r.email].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+        if (evRegSummaryEl) {
+          evRegSummaryEl.textContent = allRegs.length + ' total · ' + pendingCount + ' pending' + (filtered.length !== allRegs.length ? ' · showing ' + filtered.length : '');
+        }
+        const pendingSet = new Set(allRegs.filter(function (r) { return r.status !== 'Approved'; }).map(function (r) { return r.rowNumber; }));
+        Array.from(selectedEvRegRows).forEach(function (rn) { if (!pendingSet.has(rn)) selectedEvRegRows.delete(rn); });
+        visiblePendingEvRows = filtered.filter(function (r) { return r.status !== 'Approved'; }).map(function (r) { return r.rowNumber; });
+        syncEvRegBulkBar();
+        if (!filtered.length) {
+          const none = document.createElement('div');
+          none.className = 'helper-text';
+          none.textContent = 'No event signups match the current filter.';
+          evRegListEl.appendChild(none);
+          return;
+        }
+        filtered.forEach(function (r) {
+          const isApproved = r.status === 'Approved';
+          const row = document.createElement('div');
+          row.className = 'admin-result-item';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:10px;background:' + (isApproved ? '#fcfaf7' : '#ffffff') + ';';
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:240px;';
+          const head = document.createElement('div');
+          head.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;';
+          if (!isApproved) {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'admin-evreg-checkbox';
+            cb.dataset.rowNumber = String(r.rowNumber);
+            cb.checked = selectedEvRegRows.has(r.rowNumber);
+            cb.style.cssText = 'width:18px;height:18px;accent-color:#830e10;cursor:pointer;margin:0;flex-shrink:0;';
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedEvRegRows.add(r.rowNumber); else selectedEvRegRows.delete(r.rowNumber);
+              syncEvRegBulkBar();
+            });
+            head.appendChild(cb);
+          }
+          const nameEl = document.createElement('strong');
+          nameEl.textContent = r.name || '(No name)';
+          head.appendChild(nameEl);
+          if (r.refId) {
+            const refEl = document.createElement('span');
+            refEl.textContent = r.refId;
+            refEl.style.cssText = 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#f7efe4;color:#6b5346;border:1px solid #e8dfd0;';
+            head.appendChild(refEl);
+          }
+          const stEl = document.createElement('span');
+          stEl.textContent = isApproved ? 'Approved' : 'Pending';
+          stEl.style.cssText = isApproved
+            ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#edf7ed;color:#1e5631;'
+            : 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;background:#fcf1ee;color:#830e10;';
+          head.appendChild(stEl);
+          info.appendChild(head);
+          const meta = document.createElement('div');
+          meta.className = 'helper-text';
+          meta.textContent = [r.mobile, r.email, r.timestamp].filter(Boolean).join(' · ');
+          info.appendChild(meta);
+          const loc = [r.taluka, r.district, r.state].filter(Boolean).join(', ') + (r.pincode ? ' - ' + r.pincode : '') + (r.country ? ' (' + r.country + ')' : '');
+          if (loc) { const d = document.createElement('div'); d.style.fontSize = '13px'; d.textContent = 'Location: ' + loc; info.appendChild(d); }
+          if (r.services) { const s = document.createElement('div'); s.style.cssText = 'font-size:13px;font-weight:600;color:#8c512a;'; s.textContent = 'Seva: ' + r.services; info.appendChild(s); }
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+          if (r.mobile) {
+            let wa = String(r.mobile).replace(/\D+/g, '');
+            if (wa.length === 10) wa = '91' + wa;
+            if (wa.length >= 10 && wa.length <= 15) {
+              const wl = document.createElement('a');
+              wl.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('॥ श्री मात्रे नमः ॥\n' + (r.name || 'साधक') + ' जी, आपली विशेष कार्यक्रम नोंदणी प्राप्त झाली आहे!' + (r.refId ? '\nसंदर्भ क्रमांक: ' + r.refId : ''));
+              wl.target = '_blank';
+              wl.rel = 'noopener noreferrer';
+              wl.className = 'mini-btn';
+              wl.style.cssText = 'background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7;text-decoration:none;display:inline-flex;align-items:center;';
+              wl.textContent = 'WhatsApp Welcome';
+              acts.appendChild(wl);
+            }
+          }
+          if (!isApproved) {
+            const ab = document.createElement('button');
+            ab.type = 'button';
+            ab.className = 'mini-btn';
+            ab.style.cssText = 'background:#edf7ed;color:#1e5631;border-color:#b7dfb9;font-weight:600;';
+            ab.textContent = 'Approve';
+            ab.addEventListener('click', function () {
+              ab.disabled = true;
+              callServer('adminApproveEventRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+                if (!res || !res.success) { ab.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not approve.', 'error'); return; }
+                renderAdminEventRegistrationsList(res.registrations || []);
+                showAlert(adminAlert, res.message, 'success');
+              }, function () { ab.disabled = false; showAlert(adminAlert, 'Technical error.', 'error'); });
+            });
+            acts.appendChild(ab);
+          }
+          const db = document.createElement('button');
+          db.type = 'button';
+          db.className = 'mini-btn danger';
+          db.textContent = 'Delete';
+          db.addEventListener('click', function () {
+            if (!window.confirm('Delete event signup for "' + (r.name || 'Sadhak') + '"?')) return;
+            db.disabled = true;
+            callServer('adminDeleteEventRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+              if (!res || !res.success) { db.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not delete.', 'error'); return; }
+              renderAdminEventRegistrationsList(res.registrations || []);
+              showAlert(adminAlert, res.message, 'success');
+            }, function () { db.disabled = false; showAlert(adminAlert, 'Technical error.', 'error'); });
+          });
+          acts.appendChild(db);
+          row.appendChild(info);
+          row.appendChild(acts);
+          evRegListEl.appendChild(row);
+        });
+      }
+
+      function loadAdminEventRegistrations() {
+        if (!state.adminPin || !evRegListEl) return;
+        evRegListEl.innerHTML = '<div class="helper-text">Loading event signups...</div>';
+        callServer('adminListEventRegistrations', [state.adminPin], function (res) {
+          if (!res || !res.success) {
+            evRegListEl.innerHTML = '';
+            const eEl = document.createElement('div');
+            eEl.className = 'helper-text';
+            eEl.textContent = (res && res.message) || 'Could not load event signups.';
+            evRegListEl.appendChild(eEl);
+            return;
+          }
+          if (res.eventRegConfig) renderEventRegConfig(res.eventRegConfig);
+          renderAdminEventRegistrationsList(res.registrations || []);
+        }, function () { evRegListEl.innerHTML = '<div class="helper-text">Failed to load event signups.</div>'; });
+      }
+
+      if (evRegRefreshBtn) evRegRefreshBtn.addEventListener('click', loadAdminEventRegistrations);
+      if (evRegStatusFilter) evRegStatusFilter.addEventListener('change', function () { renderAdminEventRegistrationsList(); });
+      if (evRegSearchEl) evRegSearchEl.addEventListener('input', function () { renderAdminEventRegistrationsList(); });
+      if (evRegCsvBtn) {
+        evRegCsvBtn.addEventListener('click', function () {
+          if (!cachedEventRegs.length) { showAlert(adminAlert, 'No event signups to export yet.', 'error'); return; }
+          const esc = function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; };
+          const hdr = ['RefId', 'Timestamp', 'Status', 'Name', 'Gotra', 'Mobile', 'Email', 'Country', 'State', 'District', 'Taluka', 'Pincode', 'Address', 'Services'];
+          const csv = '\uFEFF' + [hdr.map(esc).join(',')].concat(cachedEventRegs.map(function (r) {
+            return [r.refId, r.timestamp, r.status, r.name, r.gotra, r.mobile, r.email, r.country, r.state, r.district, r.taluka, r.pincode, r.address, r.services].map(esc).join(',');
+          })).join('\r\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cvp-event-signups-' + getEffectiveTodayIso() + '.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+      }
+
       /* ==================== EVENTS & FESTIVALS ADMIN (_Events) ==================== */
       const evForm = $('admin-ev-form');
       const evRowEl = $('admin-ev-row');
@@ -10638,6 +11074,54 @@
       const coordSaveBtn = $('admin-coord-save-btn');
       const coordCancelBtn = $('admin-coord-cancel-btn');
       const coordListEl = $('admin-coord-list');
+      const coordSummaryEl = $('admin-coord-summary');
+      const coordPermsEl = $('admin-coord-perms');
+
+      if (coordPermsEl) {
+        ADMIN_PERM_DEFS.forEach(function (d) {
+          const lbl = document.createElement('label');
+          lbl.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:0.84rem;color:#3b2b23;cursor:pointer;margin:0;';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'admin-coord-perm-cb';
+          cb.value = d.key;
+          cb.checked = true;
+          cb.style.cssText = 'width:16px;height:16px;accent-color:#830e10;cursor:pointer;';
+          lbl.appendChild(cb);
+          const lblText = document.createElement('span');
+          lblText.textContent = d.label;
+          lbl.appendChild(lblText);
+          coordPermsEl.appendChild(lbl);
+        });
+      }
+
+      function setCoordPermCheckboxes(keys) {
+        if (!coordPermsEl) return;
+        const set = new Set(keys || []);
+        coordPermsEl.querySelectorAll('.admin-coord-perm-cb').forEach(function (cb) {
+          cb.checked = set.has(cb.value);
+        });
+      }
+
+      function getCoordPermCheckboxes() {
+        if (!coordPermsEl) return [];
+        const out = [];
+        coordPermsEl.querySelectorAll('.admin-coord-perm-cb').forEach(function (cb) {
+          if (cb.checked) out.push(cb.value);
+        });
+        return out;
+      }
+
+      document.querySelectorAll('.admin-perm-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const p = btn.dataset.preset;
+          if (p === 'reg') { coordRoleEl.value = 'admin'; setCoordPermCheckboxes(['registrations', 'participants', 'messages']); }
+          else if (p === 'event') { coordRoleEl.value = 'admin'; setCoordPermCheckboxes(['event_registrations', 'website', 'messages']); }
+          else if (p === 'content') { coordRoleEl.value = 'admin'; setCoordPermCheckboxes(['website', 'analytics']); }
+          else if (p === 'reports') { coordRoleEl.value = 'viewer'; setCoordPermCheckboxes(['manage_read', 'analytics']); }
+          else { coordRoleEl.value = 'admin'; setCoordPermCheckboxes(ALL_ADMIN_PERM_KEYS); }
+        });
+      });
 
       function resetCoordForm() {
         if (!coordForm) return;
@@ -10645,65 +11129,91 @@
         coordNameEl.value = '';
         coordRoleEl.value = 'admin';
         coordPinEl.value = '';
-        if (coordSaveBtn) coordSaveBtn.textContent = 'Save Coordinator';
+        setCoordPermCheckboxes(ALL_ADMIN_PERM_KEYS);
+        if (coordSaveBtn) coordSaveBtn.textContent = 'Save Admin';
         if (coordCancelBtn) coordCancelBtn.classList.add('hidden');
       }
 
       function renderAdminAdminsList(admins) {
+        if (coordSummaryEl) {
+          const total = Array.isArray(admins) ? admins.length : 0;
+          const active = Array.isArray(admins) ? admins.filter(function (a) { return a.active; }).length : 0;
+          coordSummaryEl.innerHTML = '';
+          [['Total', total], ['Active', active], ['Disabled', total - active]].forEach(function (pair) {
+            const c = document.createElement('div');
+            c.className = 'admin-summary-card';
+            const l = document.createElement('div'); l.className = 'admin-summary-label'; l.textContent = pair[0];
+            const v = document.createElement('div'); v.className = 'admin-summary-val'; v.textContent = String(pair[1]);
+            c.appendChild(l); c.appendChild(v); coordSummaryEl.appendChild(c);
+          });
+        }
         if (!coordListEl) return;
         coordListEl.innerHTML = '';
         if (!Array.isArray(admins) || !admins.length) {
           const empty = document.createElement('div');
           empty.className = 'helper-text';
-          empty.textContent = 'No personal coordinator PINs added yet. Master PIN fallback remains active.';
+          empty.textContent = 'No personal Admin/Viewer PINs added yet. Main Admin PIN remains active.';
           coordListEl.appendChild(empty);
           return;
         }
         admins.forEach(function (a) {
           const row = document.createElement('div');
           row.className = 'admin-result-item';
-          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:8px;background:' + (a.active ? '#ffffff' : '#f7f4ef') + ';';
+          row.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #e8dfd0;border-radius:12px;margin-bottom:8px;background:' + (a.active ? '#ffffff' : '#f7f4ef') + ';';
 
           const info = document.createElement('div');
-          info.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;';
+          info.style.cssText = 'display:flex;flex-direction:column;gap:6px;flex:1;min-width:220px;';
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;';
           const n = document.createElement('strong');
           n.textContent = a.name;
           n.style.color = '#3b2b23';
-          info.appendChild(n);
+          top.appendChild(n);
 
           const rPill = document.createElement('span');
-          rPill.textContent = a.role === 'admin' ? 'Full Admin' : 'Viewer';
+          rPill.textContent = a.role === 'admin' ? 'Admin' : 'Viewer';
           rPill.style.cssText = a.role === 'admin'
             ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#f7efe4;color:#8c512a;'
             : 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#e0f2fe;color:#075985;';
-          info.appendChild(rPill);
+          top.appendChild(rPill);
 
           const sPill = document.createElement('span');
           sPill.textContent = a.active ? 'Active' : 'Disabled';
           sPill.style.cssText = a.active
             ? 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#edf7ed;color:#1e5631;'
             : 'font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#fdecec;color:#9b1c1c;';
-          info.appendChild(sPill);
-
+          top.appendChild(sPill);
           if (a.updatedAt) {
             const ts = document.createElement('span');
             ts.className = 'helper-text';
             ts.textContent = 'Updated ' + a.updatedAt;
-            info.appendChild(ts);
+            top.appendChild(ts);
           }
+          info.appendChild(top);
+
+          const chips = document.createElement('div');
+          chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;';
+          (a.permissions || []).forEach(function (k) {
+            const c = document.createElement('span');
+            c.textContent = (ADMIN_PERM_LABELS[k] || k).split(' (')[0];
+            c.style.cssText = 'font-size:11px;padding:2px 7px;border-radius:6px;background:#f7f4ef;border:1px solid #e8dfd0;color:#6b5346;';
+            chips.appendChild(c);
+          });
+          info.appendChild(chips);
 
           const acts = document.createElement('div');
           acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
           editBtn.className = 'mini-btn';
-          editBtn.textContent = 'Edit / Reset PIN';
+          editBtn.textContent = 'Edit Rights / PIN';
           editBtn.addEventListener('click', function () {
             coordRowEl.value = String(a.rowNumber);
             coordNameEl.value = a.name || '';
             coordRoleEl.value = a.role || 'viewer';
             coordPinEl.value = '';
-            if (coordSaveBtn) coordSaveBtn.textContent = 'Update Coordinator';
+            setCoordPermCheckboxes(a.permissions || []);
+            if (coordSaveBtn) coordSaveBtn.textContent = 'Update Admin';
             if (coordCancelBtn) coordCancelBtn.classList.remove('hidden');
             coordNameEl.focus();
           });
@@ -10783,7 +11293,8 @@
             rowNumber: coordRowEl.value ? parseInt(coordRowEl.value, 10) : 0,
             name: String(coordNameEl.value || '').trim(),
             role: coordRoleEl.value || 'viewer',
-            pin: String(coordPinEl.value || '').trim()
+            pin: String(coordPinEl.value || '').trim(),
+            permissions: getCoordPermCheckboxes()
           };
           if (coordSaveBtn) coordSaveBtn.disabled = true;
           callServer('adminSaveAdmin', [payload, state.adminPin, state.adminActor], function (res) {
