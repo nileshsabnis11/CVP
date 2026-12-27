@@ -2243,9 +2243,13 @@
 
   /* ---- Option A: GDPR-Safe Lazy Google Translate (EN -> target) ---- */
   const TR_LANGS = [
+    ['mr', 'मराठी (Original)'], ['en', 'English'],
+    ['ta', 'தமிழ் (Tamil)'], ['te', 'తెలుగు (Telugu)'], ['ml', 'മലയാളം (Malayalam)'],
+    ['kn', 'ಕನ್ನಡ (Kannada)'], ['gom', 'कोंकणी (Konkani)'], ['tcy', 'ತುಳು (Tulu)'],
+    ['sa', 'संस्कृतम् (Sanskrit)'], ['hi', 'हिन्दी (Hindi)'], ['gu', 'ગુજરાતી (Gujarati)'],
+    ['bn', 'বাংলা (Bengali)'], ['or', 'ଓଡ଼ିଆ (Odia)'],
     ['de', 'Deutsch (German)'], ['ru', 'Русский (Russian)'], ['fr', 'Français (French)'],
-    ['es', 'Español (Spanish)'], ['ja', '日本語 (Japanese)'], ['hi', 'हिन्दी (Hindi)'],
-    ['gu', 'ગુજરાતી (Gujarati)'], ['kn', 'ಕನ್ನಡ (Kannada)'], ['en', 'English'], ['mr', 'मराठी (Original)']
+    ['es', 'Español (Spanish)'], ['ja', '日本語 (Japanese)']
   ];
   let gtLoading = false;
   let gtPendingLang = '';
@@ -2330,7 +2334,7 @@
     // Dismissible prompt for foreign browser locales (GDPR-safe: zero external call until clicked)
     if (!safeGet(LANG_KEY) && safeGet('cvp_tr_dismissed') !== '1' && !document.getElementById('site-tr-prompt')) {
       const navLang = String((navigator.language || '').slice(0, 2)).toLowerCase();
-      const match = TR_LANGS.find(function (l) { return l[0] === navLang && ['mr', 'en', 'hi', 'gu', 'kn'].indexOf(navLang) === -1; });
+      const match = TR_LANGS.find(function (l) { return l[0] === navLang && ['mr', 'en', 'hi', 'gu', 'kn', 'bn', 'or', 'sa'].indexOf(navLang) === -1; });
       if (match) {
         const bar = document.createElement('div');
         bar.id = 'site-tr-prompt';
