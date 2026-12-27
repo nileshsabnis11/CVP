@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvp-site-v12';
+const CACHE_NAME = 'cvp-site-v13';
 const APP_SHELL = [
   './',
   './index.html',
@@ -45,9 +45,10 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(event.request.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so content & code updates appear immediately, with offline fallback.
+  // Network-first so content & code updates appear immediately (bypass stale HTTP cache for code/HTML).
+  const isCode = /\.(css|js|html)$/.test(url.pathname) || event.request.mode === 'navigate';
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, isCode ? { cache: 'no-cache' } : undefined)
       .then(function (resp) {
         if (resp && resp.ok) {
           const copy = resp.clone();
