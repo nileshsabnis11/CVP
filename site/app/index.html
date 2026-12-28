@@ -3832,6 +3832,19 @@
               <button type="button" id="admin-trigger-install-btn" class="btn btn-gold">Install / Refresh 10 PM Trigger</button>
               <button type="button" id="admin-digest-test-btn" class="btn btn-secondary">Send Test Digest Now</button>
             </div>
+            <hr class="admin-divider" />
+            <div class="admin-subtitle" style="font-size:0.96rem;">Excel Backup Attachment (<code>.xlsx</code>)</div>
+            <span class="helper-text" style="display:block;margin-bottom:8px;">Attaches the entire Google Sheet workbook (all tabs) to the 10 PM IST email on your chosen schedule. API tokens &amp; plain PINs are never stored in the sheet.</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="admin-backup-interval" aria-label="Excel backup interval" style="width:auto;min-width:170px;">
+                <option value="off">Off (Digest only)</option>
+                <option value="daily">Daily (Every night)</option>
+                <option value="weekly">Weekly (Every Sunday)</option>
+                <option value="monthly">Monthly (1st of month)</option>
+              </select>
+              <button type="button" id="admin-backup-save-btn" class="btn btn-gold" style="margin:0;">Save Schedule</button>
+              <button type="button" id="admin-backup-now-btn" class="btn btn-secondary" style="margin:0;">Send Excel Backup Now</button>
+            </div>
           </div>
 
           <div id="admin-security-pins-card" class="admin-section-card">
@@ -4699,6 +4712,9 @@
       const adminTriggerStatus = $('admin-trigger-status');
       const adminTriggerInstallBtn = $('admin-trigger-install-btn');
       const adminDigestTestBtn = $('admin-digest-test-btn');
+      const adminBackupInterval = $('admin-backup-interval');
+      const adminBackupSaveBtn = $('admin-backup-save-btn');
+      const adminBackupNowBtn = $('admin-backup-now-btn');
       const adminPinSourceNote = $('admin-pin-source-note');
       const adminPinChangeForm = $('admin-pin-change-form');
       const adminCurPin = $('admin-cur-pin');
@@ -7418,6 +7434,7 @@
             if (loginRole === 'admin') {
               applySettingsToAdminForm(res.settings);
               renderAdminTriggerStatus(res.triggerStatus);
+              if (adminBackupInterval && res.backupInterval) adminBackupInterval.value = res.backupInterval;
               renderAdminPinSource(res.pinSource);
               renderViewerPinNote(!!res.viewerPinConfigured);
               renderScheduledAnnouncements(res.scheduledAnnouncements || [], res.effectiveAnnouncement || '');
@@ -8706,6 +8723,7 @@
                 return;
               }
               renderAdminTriggerStatus(res.triggerStatus);
+              if (adminBackupInterval && res.backupInterval) adminBackupInterval.value = res.backupInterval;
               showAlert(adminAlert, res.message, 'success');
             },
             function () {
@@ -8742,6 +8760,39 @@
               showAlert(adminAlert, 'Technical error while sending test digest.', 'error');
             }
           );
+        });
+      }
+
+      if (adminBackupSaveBtn && adminBackupInterval) {
+        adminBackupSaveBtn.addEventListener('click', function () {
+          if (!state.adminPin) return;
+          hideAlert(adminAlert);
+          adminBackupSaveBtn.disabled = true;
+          callServer('adminSaveBackupInterval', [adminBackupInterval.value, state.adminPin, state.adminActor], function (res) {
+            adminBackupSaveBtn.disabled = false;
+            if (!res || !res.success) { showAlert(adminAlert, (res && res.message) || 'Failed to save schedule.', 'error'); return; }
+            if (res.backupInterval) adminBackupInterval.value = res.backupInterval;
+            showAlert(adminAlert, res.message, 'success');
+          }, function () { adminBackupSaveBtn.disabled = false; showAlert(adminAlert, 'Technical error while saving schedule.', 'error'); });
+        });
+      }
+
+      if (adminBackupNowBtn) {
+        adminBackupNowBtn.addEventListener('click', function () {
+          if (!state.adminPin) return;
+          hideAlert(adminAlert);
+          adminBackupNowBtn.disabled = true;
+          adminBackupNowBtn.textContent = 'Sending Excel...';
+          callServer('adminSendExcelBackupNow', [state.adminPin, state.adminActor], function (res) {
+            adminBackupNowBtn.disabled = false;
+            adminBackupNowBtn.textContent = 'Send Excel Backup Now';
+            if (!res || !res.success) { showAlert(adminAlert, (res && res.message) || 'Failed to send Excel backup.', 'error'); return; }
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            adminBackupNowBtn.disabled = false;
+            adminBackupNowBtn.textContent = 'Send Excel Backup Now';
+            showAlert(adminAlert, 'Technical error while sending Excel backup.', 'error');
+          });
         });
       }
 
