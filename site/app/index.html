@@ -3637,6 +3637,7 @@
           <button type="button" id="admin-tab-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="registrations">Registrations<span id="admin-reg-badge" class="admin-tab-badge hidden"></span></button>
           <button type="button" id="admin-tab-event-registrations-btn" class="admin-tab admin-write-only" data-admin-tab="event-registrations">Event Signups<span id="admin-evreg-badge" class="admin-tab-badge hidden"></span></button>
           <button type="button" id="admin-tab-opening-btn" class="admin-tab admin-write-only" data-admin-tab="opening">Opening Counts</button>
+          <button type="button" id="admin-tab-backup-btn" class="admin-tab admin-write-only" data-admin-tab="backup">Emails &amp; Backup</button>
           <button type="button" id="admin-tab-analytics-btn" class="admin-tab" data-admin-tab="analytics">Analytics</button>
           <button type="button" id="admin-tab-access-btn" class="admin-tab hidden" data-admin-tab="access">Access Control</button>
         </div>
@@ -3823,28 +3824,6 @@
             </div>
             <button type="button" id="admin-camp-add-btn" class="btn btn-gold">Add Sankalpa Campaign</button>
             <div id="admin-camp-list"></div>
-          </div>
-
-          <div class="admin-section-card">
-            <div class="admin-subtitle">Nightly Automated Email Digest (10:00 PM IST)</div>
-            <div id="admin-trigger-status" class="admin-status-pill off">Trigger Status: Checking...</div>
-            <div class="admin-edit-actions">
-              <button type="button" id="admin-trigger-install-btn" class="btn btn-gold">Install / Refresh 10 PM Trigger</button>
-              <button type="button" id="admin-digest-test-btn" class="btn btn-secondary">Send Test Digest Now</button>
-            </div>
-            <hr class="admin-divider" />
-            <div class="admin-subtitle" style="font-size:0.96rem;">Excel Backup Attachment (<code>.xlsx</code>)</div>
-            <span class="helper-text" style="display:block;margin-bottom:8px;">Attaches the entire Google Sheet workbook (all tabs) to the 10 PM IST email on your chosen schedule. API tokens &amp; plain PINs are never stored in the sheet.</span>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <select id="admin-backup-interval" aria-label="Excel backup interval" style="width:auto;min-width:170px;">
-                <option value="off">Off (Digest only)</option>
-                <option value="daily">Daily (Every night)</option>
-                <option value="weekly">Weekly (Every Sunday)</option>
-                <option value="monthly">Monthly (1st of month)</option>
-              </select>
-              <button type="button" id="admin-backup-save-btn" class="btn btn-gold" style="margin:0;">Save Schedule</button>
-              <button type="button" id="admin-backup-now-btn" class="btn btn-secondary" style="margin:0;">Send Excel Backup Now</button>
-            </div>
           </div>
 
           <div id="admin-security-pins-card" class="admin-section-card">
@@ -4369,6 +4348,34 @@
           </div>
         </div>
 
+        <!-- Tab 11: Emails & Excel Backup -->
+        <div id="admin-panel-backup" class="admin-panel hidden">
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Nightly Automated Email Digest (10:00 PM IST)</div>
+            <span id="admin-backup-email-note" class="helper-text" style="display:block;margin-bottom:10px;">Recipient email is configured under Settings → Coordinator Email.</span>
+            <div id="admin-trigger-status" class="admin-status-pill off">Trigger Status: Checking...</div>
+            <div class="admin-edit-actions">
+              <button type="button" id="admin-trigger-install-btn" class="btn btn-gold" style="margin:0;">Enable / Refresh 10 PM Digest</button>
+              <button type="button" id="admin-trigger-stop-btn" class="btn btn-secondary" style="margin:0;color:#830e10;border-color:#e7c5c5;">Stop Daily Digest Email</button>
+              <button type="button" id="admin-digest-test-btn" class="btn btn-secondary" style="margin:0;">Send Test Digest Now</button>
+            </div>
+          </div>
+          <div class="admin-section-card">
+            <div class="admin-subtitle">Scheduled Excel Backup Attachment (<code>.xlsx</code>)</div>
+            <span class="helper-text" style="display:block;margin-bottom:10px;">Attaches the entire Google Sheet workbook (all tabs) to the 10 PM IST email on your chosen schedule. API tokens &amp; plain PINs are never stored in the sheet.</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="admin-backup-interval" aria-label="Excel backup interval" style="width:auto;min-width:190px;">
+                <option value="off">Off (Digest only)</option>
+                <option value="daily">Daily (Every night)</option>
+                <option value="weekly">Weekly (Every Sunday)</option>
+                <option value="monthly">Monthly (1st of month)</option>
+              </select>
+              <button type="button" id="admin-backup-save-btn" class="btn btn-gold" style="margin:0;">Save Schedule</button>
+              <button type="button" id="admin-backup-now-btn" class="btn btn-secondary" style="margin:0;">Send Excel Backup Now</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Tab 9: Access Control (Main Admin 444505 ONLY) -->
         <div id="admin-panel-access" class="admin-panel hidden">
           <div id="admin-coord-card" class="admin-section-card">
@@ -4711,7 +4718,9 @@
       const adminCampList = $('admin-camp-list');
       const adminTriggerStatus = $('admin-trigger-status');
       const adminTriggerInstallBtn = $('admin-trigger-install-btn');
+      const adminTriggerStopBtn = $('admin-trigger-stop-btn');
       const adminDigestTestBtn = $('admin-digest-test-btn');
+      const adminBackupEmailNote = $('admin-backup-email-note');
       const adminBackupInterval = $('admin-backup-interval');
       const adminBackupSaveBtn = $('admin-backup-save-btn');
       const adminBackupNowBtn = $('admin-backup-now-btn');
@@ -7180,6 +7189,7 @@
           'admin-tab-registrations-btn': isFull && can('registrations'),
           'admin-tab-event-registrations-btn': isFull && can('event_registrations'),
           'admin-tab-opening-btn': isFull && can('opening_counts'),
+          'admin-tab-backup-btn': isFull && can('settings'),
           'admin-tab-analytics-btn': can('analytics'),
           'admin-tab-access-btn': state.isMasterAdmin
         };
@@ -7214,6 +7224,7 @@
           registrations: state.adminRole === 'admin' && hasAdminPerm('registrations'),
           'event-registrations': state.adminRole === 'admin' && hasAdminPerm('event_registrations'),
           opening: state.adminRole === 'admin' && hasAdminPerm('opening_counts'),
+          backup: state.adminRole === 'admin' && hasAdminPerm('settings'),
           analytics: hasAdminPerm('analytics'),
           access: state.isMasterAdmin
         };
@@ -7221,10 +7232,16 @@
         document.querySelectorAll('.admin-tab').forEach(function (b) {
           b.classList.toggle('active', b.dataset.adminTab === target);
         });
-        ['add', 'settings', 'manage', 'website', 'messages', 'registrations', 'event-registrations', 'opening', 'analytics', 'access'].forEach(function (n) {
+        ['add', 'settings', 'manage', 'website', 'messages', 'registrations', 'event-registrations', 'opening', 'backup', 'analytics', 'access'].forEach(function (n) {
           const panel = $('admin-panel-' + n);
           if (panel) panel.classList.toggle('hidden', n !== target);
         });
+        if (target === 'backup' && adminBackupEmailNote) {
+          const em = String((adminEmail && adminEmail.value) || '').trim();
+          adminBackupEmailNote.textContent = em
+            ? ('Recipient email: ' + em + ' (edit under Settings → Coordinator Email).')
+            : 'No coordinator email set yet — please set one under Settings → Coordinator Email.';
+        }
         if (target === 'opening' && state.adminPin && hasAdminPerm('opening_counts')) {
           loadAdminOpeningCounts();
         }
@@ -8732,6 +8749,27 @@
               showAlert(adminAlert, 'Technical error while installing nightly trigger.', 'error');
             }
           );
+        });
+      }
+
+      if (adminTriggerStopBtn) {
+        adminTriggerStopBtn.addEventListener('click', function () {
+          if (!state.adminPin) return;
+          if (!window.confirm('Stop the daily 10:00 PM IST digest email trigger? You can re-enable it anytime.')) return;
+          hideAlert(adminAlert);
+          adminTriggerStopBtn.disabled = true;
+          adminTriggerStopBtn.textContent = 'Stopping...';
+          callServer('adminDisableNightlyTrigger', [state.adminPin, state.adminActor], function (res) {
+            adminTriggerStopBtn.disabled = false;
+            adminTriggerStopBtn.textContent = 'Stop Daily Digest Email';
+            if (!res || !res.success) { showAlert(adminAlert, (res && res.message) || 'Failed to stop digest.', 'error'); return; }
+            renderAdminTriggerStatus(res.triggerStatus);
+            showAlert(adminAlert, res.message, 'success');
+          }, function () {
+            adminTriggerStopBtn.disabled = false;
+            adminTriggerStopBtn.textContent = 'Stop Daily Digest Email';
+            showAlert(adminAlert, 'Technical error while stopping digest trigger.', 'error');
+          });
         });
       }
 
