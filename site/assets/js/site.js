@@ -175,7 +175,7 @@
         '<div class="navbar-wrap">' +
           '<div class="container nav-row">' +
             '<a href="./index.html" class="brand-link">' +
-              '<img class="brand-logo" src="' + escapeHtml(C.faviconUrl || './assets/images/brand/logo-mark.png') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/brand/logo-emblem-transparent.png\';" />' +
+              '<img class="brand-logo" src="' + escapeHtml(safeUrl(C.faviconUrl) || './assets/images/brand/logo-mark.png') + '" alt="" onerror="this.onerror=null;this.src=\'./assets/images/brand/logo-emblem-transparent.png\';" />' +
               '<div>' +
                 '<div class="brand-title notranslate">' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '</div>' +
                 '<div class="brand-sub">' + escapeHtml(t(b.cityMr || '', b.cityEn || '')) + '</div>' +
@@ -221,7 +221,7 @@
         '<div class="container">' +
           '<div class="footer-grid">' +
             '<div>' +
-              '<img class="footer-brand-logo" src="' + escapeHtml(C.logoFullUrl || './assets/images/brand/logo-full-transparent.png') + '" alt="' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '" onerror="this.style.display=\'none\';" />' +
+              '<img class="footer-brand-logo" src="' + escapeHtml(safeUrl(C.logoFullUrl) || './assets/images/brand/logo-full-transparent.png') + '" alt="' + escapeHtml(t(b.nameMr || '', b.nameEn || '')) + '" onerror="this.style.display=\'none\';" />' +
               '<p class="body-md" style="color:var(--color-on-surface-muted);max-width:360px;">' + escapeHtml(t(b.addressMr || '', b.addressEn || '')) + '</p>' +
               (socBtns ? '<div class="footer-social">' + socBtns + '</div>' : '') +
             '</div>' +
@@ -361,6 +361,14 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    const fsBox = document.querySelector('.stotra-frame-box.is-pdf-fs');
+    if (fsBox) {
+      fsBox.classList.remove('is-pdf-fs');
+      const fsBtn = fsBox.querySelector('[data-act="fs"]');
+      if (fsBtn) { fsBtn.textContent = '⛶'; fsBtn.setAttribute('aria-label', 'Fullscreen'); }
+      document.body.style.overflow = '';
+      return;
+    }
     const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
     if (openModals.length) closeModal(openModals[openModals.length - 1]);
   });
@@ -392,7 +400,7 @@
     const el = document.getElementById(targetId);
     if (!el) return;
     const tot = liveProgress && liveProgress.totals ? liveProgress.totals : null;
-    const v = function (val) { return tot ? val : '—'; };
+    const v = function (val) { return tot ? escapeHtml(String(Number(val) || 0)) : '—'; };
     el.innerHTML =
       '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.sadhaks) + '</div><div class="kpi-lbl">' + t('सहभागी साधक', 'Participants') + '</div></div>' +
       '<div class="kpi-card"><div class="kpi-val">' + v(tot && tot.lsTotal) + '</div><div class="kpi-lbl">' + t('श्री ललिता सहस्त्रनाम', 'Shri Lalita Sahasranama') + '</div></div>' +
@@ -416,8 +424,12 @@
   }
 
   function getLocalTodayIso() {
-    const now = new Date();
-    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    } catch (e) {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
   }
 
   function eventCountdownLabel(dateIso) {
@@ -521,7 +533,7 @@
     const shareUrl = shareBase + '?post=' + encodeURIComponent(post.id || '');
     const waShareUrl = 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + shareUrl);
     try {
-      if (window.history && history.replaceState && page === 'blog.html' && post.id) {
+      if (window.history && history.replaceState && activePage() === 'blog.html' && post.id) {
         history.replaceState(null, '', 'blog.html?post=' + encodeURIComponent(post.id));
       }
     } catch (e) {}
@@ -541,7 +553,7 @@
           (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(title) + '" style="width:100%;height:auto;max-height:70vh;object-fit:contain;background:var(--color-surface);border:1px solid var(--color-muted);border-radius:var(--radius-md);margin-bottom:20px;" onerror="this.onerror=null;this.src=\'./assets/images/temple-altar.jpg\';" />' : '') +
           paragraphs +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid var(--color-muted);">' +
-            '<a class="btn btn-primary" href="' + escapeHtml(waShareUrl) + '" target="_blank" rel="noopener noreferrer" style="background:#1f9d55;">' + t('WhatsApp वर शेअर', 'Share on WhatsApp') + '</a>' +
+            '<a class="btn btn-primary" href="' + escapeHtml(waShareUrl) + '" target="_blank" rel="noopener noreferrer" style="background:#188145;">' + t('WhatsApp वर शेअर', 'Share on WhatsApp') + '</a>' +
             '<button type="button" class="btn btn-secondary copy-blog-link-btn">' + t('लिंक कॉपी करा', 'Copy Link') + '</button>' +
           '</div>' +
         '</div>' +
@@ -563,7 +575,7 @@
 
   let deepBlogOpened = false;
   function maybeOpenDeepLinkedBlog() {
-    if (deepBlogOpened || page !== 'blog.html') return;
+    if (deepBlogOpened || activePage() !== 'blog.html') return;
     try {
       const pid = new URLSearchParams(window.location.search || '').get('post');
       if (!pid) return;
@@ -668,8 +680,8 @@
           '<span class="chip">' + escapeHtml(c.status === 'active' ? t('सुरू आहे', 'Active') : (c.status === 'upcoming' ? t('आगामी', 'Upcoming') : t('पूर्ण', 'Completed'))) + '</span>' +
         '</div>' +
         '<div class="body-sm" style="color:var(--color-on-surface-muted);">' + escapeHtml(fmtDate(c.startDate) + ' – ' + fmtDate(c.endDate)) + '</div>' +
-        (c.lsTarget > 0 ? '<div class="body-md">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<strong>' + c.lsTotal + ' / ' + c.lsTarget + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
-        (c.durgaTarget > 0 ? '<div class="body-md">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<strong>' + c.durgaTotal + ' / ' + c.durgaTarget + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
+        (c.lsTarget > 0 ? '<div class="body-md">' + t('श्री ललिता सहस्त्रनाम: ', 'Shri Lalita Sahasranama: ') + '<strong>' + escapeHtml(String(Number(c.lsTotal) || 0)) + ' / ' + escapeHtml(String(Number(c.lsTarget) || 0)) + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + lsPct + '%"></div></div>' : '') +
+        (c.durgaTarget > 0 ? '<div class="body-md">' + t('श्री दुर्गा सप्तश्लोकी स्तोत्र: ', 'Shri Durga Saptashloki Stotra: ') + '<strong>' + escapeHtml(String(Number(c.durgaTotal) || 0)) + ' / ' + escapeHtml(String(Number(c.durgaTarget) || 0)) + '</strong></div><div class="progress-track"><div class="progress-fill" style="width:' + dPct + '%"></div></div>' : '') +
         (link ? '<div><a class="btn btn-secondary" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + t('अधिक माहिती', 'More info') + '</a></div>' : '') +
       '</div>';
     }).join('') + '</div>';
@@ -858,7 +870,7 @@
       window._cvpGalKeysBound = true;
       document.addEventListener('keydown', function (e) {
         const lb = document.getElementById('site-lightbox');
-        if (!lb || !lb.classList.contains('open') || activeGalList.length < 2) return;
+        if (!lb || lb.classList.contains('hidden') || activeGalList.length < 2) return;
         if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
       });
@@ -917,7 +929,10 @@
     if (pdfjsPromise) return pdfjsPromise;
     pdfjsPromise = new Promise(function (resolve, reject) {
       const s = document.createElement('script');
+      // shortcut: stays on PDF.js 3.11.174 UMD for older WebView support with SRI + isEvalSupported:false; upgrade to 4.x .mjs when dropping pre-ES2020 browsers
       s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.integrity = 'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==';
+      s.crossOrigin = 'anonymous';
       s.onload = function () {
         if (window.pdfjsLib) {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -933,9 +948,15 @@
   }
 
   let pdfRenderSeq = 0;
+  let activePdfWakeSentinel = null;
   function renderPdfWithCanvas(box, pdfUrl, titleText) {
     const seq = ++pdfRenderSeq;
+    if (box.classList.contains('is-pdf-fs')) document.body.style.overflow = '';
     box.classList.remove('is-pdf-fs');
+    if (activePdfWakeSentinel) {
+      try { activePdfWakeSentinel.release().catch(function () {}); } catch (e) {}
+      activePdfWakeSentinel = null;
+    }
     box.innerHTML =
       '<div class="stotra-pdf-bar">' +
         '<span class="stotra-pdf-info">' + t('लोड होत आहे...', 'Loading...') + '</span>' +
@@ -1023,13 +1044,20 @@
         if (wakeSentinel) {
           wakeSentinel.release().catch(function () {});
           wakeSentinel = null;
+          activePdfWakeSentinel = null;
           setWakeUi(false);
           return;
         }
         navigator.wakeLock.request('screen').then(function (sent) {
+          if (seq !== pdfRenderSeq) { sent.release().catch(function () {}); return; }
           wakeSentinel = sent;
+          activePdfWakeSentinel = sent;
           setWakeUi(true);
-          sent.addEventListener('release', function () { wakeSentinel = null; setWakeUi(false); });
+          sent.addEventListener('release', function () {
+            wakeSentinel = null;
+            if (activePdfWakeSentinel === sent) activePdfWakeSentinel = null;
+            setWakeUi(false);
+          });
         }).catch(function () { setWakeUi(false); });
       });
     }
@@ -1039,8 +1067,9 @@
     }
 
     box.dataset.pdfReady = '0';
+    let renderSlot = function () {};
     loadPdfJs().then(function (pdfjs) {
-      return pdfjs.getDocument(pdfUrl).promise;
+      return pdfjs.getDocument({ url: pdfUrl, isEvalSupported: false }).promise;
     }).then(function (doc) {
       if (seq !== pdfRenderSeq) return;
       totalPages = doc.numPages;
@@ -1080,7 +1109,7 @@
           slots.push(sl);
         }
         applyZoom();
-        const renderSlot = function (sl) {
+        renderSlot = function (sl) {
           if (seq !== pdfRenderSeq || sl.dataset.state === 'done' || sl.dataset.state === 'busy') return;
           sl.dataset.state = 'busy';
           const pageNum = parseInt(sl.dataset.page, 10);
@@ -1613,11 +1642,13 @@
 
       // Smart Suggestion #1: Indian Pincode Auto-fill (graceful offline fallback)
       let pinTimer = null;
+      let pinReqSeq = 0;
       if (pinInput) {
         pinInput.addEventListener('input', function () {
           const digits = pinInput.value.replace(/\D+/g, '').slice(0, 6);
           pinInput.value = digits;
           clearTimeout(pinTimer);
+          pinReqSeq += 1;
           if (digits.length < 6) {
             if (pinHint) { pinHint.textContent = ''; pinHint.className = 'rf-hint'; }
             return;
@@ -1626,10 +1657,12 @@
             pinHint.textContent = t('पिनकोडवरून जिल्हा शोधत आहे...', 'Looking up pincode...');
             pinHint.className = 'rf-hint';
           }
+          const reqId = pinReqSeq;
           pinTimer = setTimeout(function () {
             fetch('https://api.postalpincode.in/pincode/' + digits)
               .then(function (r) { return r.json(); })
               .then(function (arr) {
+                if (reqId !== pinReqSeq) return;
                 const info = Array.isArray(arr) && arr[0];
                 const po = info && info.Status === 'Success' && Array.isArray(info.PostOffice) && info.PostOffice[0];
                 if (!po) {
@@ -1836,7 +1869,11 @@
         for (let i = 0; i < extraCards.length; i++) {
           const card = extraCards[i];
           const mName = String((card.querySelector('.rf-mem-name') || {}).value || '').trim();
-          const mMob = String((card.querySelector('.rf-mem-mobile') || {}).value || '').replace(/\D+/g, '');
+          let mMob = String((card.querySelector('.rf-mem-mobile') || {}).value || '').replace(/\D+/g, '');
+          if (isIndia) {
+            if (mMob.length === 12 && mMob.indexOf('91') === 0) mMob = mMob.slice(2);
+            else if (mMob.length === 11 && mMob.indexOf('0') === 0) mMob = mMob.slice(1);
+          }
           const mSrvs = Array.from(card.querySelectorAll('.rf-mem-service:checked')).map(function (cb) { return cb.value; });
           if (mName.length < 2) {
             showRegStatus(t('कृपया कुटुंबातील सदस्य #' + (i + 2) + ' चे पूर्ण नाव भरा किंवा तो काढा.', 'Please enter full name for Family Member #' + (i + 2) + ' or remove it.'), 'err');
@@ -1844,6 +1881,10 @@
           }
           if (mMob && isIndia && !/^[6-9]\d{9}$/.test(mMob)) {
             showRegStatus(t('कृपया ' + mName + ' साठी वैध १०-अंकी मोबाईल क्रमांक भरा.', 'Please enter a valid 10-digit mobile for ' + mName + '.'), 'err');
+            return;
+          }
+          if (mMob && !isIndia && (mMob.length < 7 || mMob.length > 15)) {
+            showRegStatus(t('कृपया ' + mName + ' साठी वैध मोबाईल क्रमांक भरा (७–१५ अंक).', 'Please enter a valid mobile number (7–15 digits) for ' + mName + '.'), 'err');
             return;
           }
           members.push({
@@ -1907,7 +1948,10 @@
                   waBox.appendChild(refPill);
                 }
                 const p = document.createElement('p');
-                if (grpUrl) {
+                if (regForm.dataset.regMode === 'event') {
+                  p.textContent = t('या कार्यक्रमासाठी तुमची नोंदणी जतन झाली आहे. पुढील सूचना समन्वयकांकडून लवकरच मिळतील.', 'Your event registration has been recorded. Our coordinator will share further details shortly.');
+                  waBox.appendChild(p);
+                } else if (grpUrl) {
                   p.textContent = t('खालील बटनावर क्लिक करून WhatsApp ग्रुपमध्ये सहभागी व्हा. ग्रुपमधील संदेश व सूचना पूर्ण वाचून मान्य करा.', 'Tap below to join the WhatsApp group and review the welcome guidelines.');
                   const a = document.createElement('a');
                   a.href = grpUrl;
@@ -2075,7 +2119,10 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         const boot = d && d.success && d.boot ? d.boot : null;
-        if (!boot) return;
+        if (!boot) {
+          if (activePage() === 'register.html') applyRegisterPageState(true);
+          return;
+        }
         if (boot.announcementText) liveAnnouncement = boot.announcementText;
         if (typeof boot.registrationOpen === 'boolean') safeSet('cvp_reg_open', boot.registrationOpen ? '1' : '0');
         if (typeof boot.eventRegOpen === 'boolean') safeSet('cvp_event_reg_open', boot.eventRegOpen ? '1' : '0');
@@ -2235,7 +2282,7 @@
     const curMode = curForm ? curForm.dataset.regMode : '';
     let nextMode = 'parayan';
     if (av.parayanOpen && av.eventOpen) {
-      nextMode = (wantEvent || curMode === 'event') ? 'event' : 'parayan';
+      nextMode = (curMode === 'event' || curMode === 'parayan') ? curMode : (wantEvent ? 'event' : 'parayan');
     } else if (av.eventOpen) {
       nextMode = 'event';
     }
@@ -2259,7 +2306,12 @@
     const exp = 'expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
     document.cookie = 'googtrans=; ' + exp;
     const h = window.location.hostname || '';
-    if (h.indexOf('.') !== -1) document.cookie = 'googtrans=; ' + exp + '; domain=.' + h;
+    if (h.indexOf('.') !== -1) {
+      const parts = h.split('.');
+      for (let i = 0; i < parts.length - 1; i++) {
+        document.cookie = 'googtrans=; ' + exp + '; domain=.' + parts.slice(i).join('.');
+      }
+    }
   }
 
   function applyGoogleTranslateLang(code) {
@@ -2301,6 +2353,7 @@
     const sc = document.createElement('script');
     sc.src = 'https://translate.google.com/translate_a/element.js?cb=cvpGoogleTranslateInit';
     sc.async = true;
+    sc.onerror = function () { gtLoading = false; gtPendingLang = ''; };
     document.head.appendChild(sc);
   }
 
@@ -2426,13 +2479,14 @@
         playing = false;
         syncPill();
         if (safeGet('cvp_mantra_pref') === '1') {
-          const resumeOnce = function () {
+          const resumeOnce = function (e) {
+            if (e && e.target && e.target.closest && e.target.closest('#mantra-pill')) return;
             document.removeEventListener('pointerdown', resumeOnce);
             document.removeEventListener('keydown', resumeOnce);
             if (safeGet('cvp_mantra_pref') === '1' && !playing) startAudio();
           };
-          document.addEventListener('pointerdown', resumeOnce, { once: true });
-          document.addEventListener('keydown', resumeOnce, { once: true });
+          document.addEventListener('pointerdown', resumeOnce);
+          document.addEventListener('keydown', resumeOnce);
         }
       });
     }

@@ -147,7 +147,7 @@ window.CVP_SITE_CONTENT = {
   // Editable Guru Parampara page (replace placeholders with your exact lineage details & photos)
   guruParampara: {
     introMr: 'श्री विद्या उपासना परंपरेत गुरुकृपेचे अनन्यसाधारण महत्त्व आहे. गुरुंपासून प्राप्त झालेल्या मंत्र, ज्ञान आणि संस्कारांनीच साधकाचा आध्यात्मिक प्रवास प्रकाशमान होतो.',
-    introEn: 'In the Shri Vidya tradition, the grace of the Guru is the foundation of all sadhana. Update your Peetham\'s sacred lineage names, periods, descriptions, and photos anytime inside `site/data/content.js`.',
+    introEn: 'In the Shri Vidya tradition, the grace of the Guru is the foundation of all sadhana, illuminating every step of the seeker\'s spiritual journey.',
     lineage: [
       {
         order: '1',

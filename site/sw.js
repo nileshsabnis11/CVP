@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvp-site-v14';
+const CACHE_NAME = 'cvp-site-v16';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './assets/css/style.css',
   './assets/js/site.js',
   './data/content.js',
+  './data/india-locations.js',
   './assets/pdf/lalita-sahasranama.pdf',
   './assets/pdf/durga-saptashloki.pdf',
   './assets/pdf/mahamantra.pdf',
@@ -20,8 +21,10 @@ const APP_SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(APP_SHELL);
-    }).catch(function () {})
+      return Promise.all(APP_SHELL.map(function (url) {
+        return cache.add(url).catch(function () {});
+      }));
+    })
   );
   self.skipWaiting();
 });
@@ -50,7 +53,7 @@ self.addEventListener('fetch', function (event) {
   event.respondWith(
     fetch(event.request, isCode ? { cache: 'no-cache' } : undefined)
       .then(function (resp) {
-        if (resp && resp.ok) {
+        if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then(function (cache) {
             cache.put(event.request, copy);
@@ -59,7 +62,7 @@ self.addEventListener('fetch', function (event) {
         return resp;
       })
       .catch(function () {
-        return caches.match(event.request).then(function (cached) {
+        return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
           if (cached) return cached;
           if (event.request.mode === 'navigate') return caches.match('./counter.html');
           return new Response('', { status: 504, statusText: 'Offline' });

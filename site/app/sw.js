@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvp-upasana-v5';
+const CACHE_NAME = 'cvp-upasana-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -43,9 +43,9 @@ self.addEventListener('fetch', function (event) {
   // Network-first so config.js updates and new releases take effect immediately,
   // with full offline fallback to the cached app shell.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(function (resp) {
-        if (resp && resp.ok) {
+        if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then(function (cache) {
             cache.put(event.request, copy);
@@ -54,7 +54,7 @@ self.addEventListener('fetch', function (event) {
         return resp;
       })
       .catch(function () {
-        return caches.match(event.request).then(function (cached) {
+        return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
           if (cached) return cached;
           if (event.request.mode === 'navigate') {
             return caches.match('./index.html');
