@@ -976,6 +976,7 @@
     };
 
     const pdfPageKey = 'cvp_pdf_page_' + pdfUrl;
+    box.dataset.pdfPageKey = pdfPageKey;
     const updatePageLabel = function () {
       const curSel = box.querySelector('.stotra-pdf-jump');
       const curTotal = parseInt(box.dataset.totalPages || '0', 10);
@@ -988,7 +989,7 @@
         if (slots[i].offsetTop <= midY) cur = i + 1;
       }
       if (curSel && curSel.value !== String(cur)) curSel.value = String(cur);
-      if (box.dataset.pdfReady === '1') safeSet(pdfPageKey, String(cur));
+      if (box.dataset.pdfReady === '1' && box.dataset.pdfPageKey) safeSet(box.dataset.pdfPageKey, String(cur));
     };
 
     box.querySelector('[data-act="out"]').addEventListener('click', function () {
@@ -2324,12 +2325,17 @@
           applyGoogleTranslateLang(it.dataset.trCode);
         });
       });
-      document.addEventListener('click', function () {
-        if (!menu.classList.contains('hidden')) {
-          menu.classList.add('hidden');
-          btn.setAttribute('aria-expanded', 'false');
-        }
-      });
+      if (!window._cvpTrDocBound) {
+        window._cvpTrDocBound = true;
+        document.addEventListener('click', function () {
+          const curMenu = document.getElementById('site-tr-menu');
+          const curBtn = document.getElementById('site-tr-btn');
+          if (curMenu && !curMenu.classList.contains('hidden')) {
+            curMenu.classList.add('hidden');
+            if (curBtn) curBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
     }
     // Dismissible prompt for foreign browser locales (GDPR-safe: zero external call until clicked)
     if (!safeGet(LANG_KEY) && safeGet('cvp_tr_dismissed') !== '1' && !document.getElementById('site-tr-prompt')) {

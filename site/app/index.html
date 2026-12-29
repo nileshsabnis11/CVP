@@ -11530,12 +11530,33 @@
       let cachedRollupRows = [];
       let pendingOpenImportRows = [];
 
+      function parseCsvRowLine(line) {
+        const sep = line.indexOf('\t') !== -1 && line.indexOf(',') === -1 ? '\t' : ',';
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === sep && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
       function parseOpenBulkCsv(raw) {
         const lines = String(raw || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
         const rows = [];
         let skipped = 0;
         lines.forEach(function (line, idx) {
-          const cols = line.split(/[,\t]/).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+          const cols = parseCsvRowLine(line);
           if (idx === 0 && /name/i.test(cols[0] || '') && /mob/i.test(cols[1] || '')) return;
           const name = cols[0] || '';
           const mobile = (cols[1] || '').replace(/\D+/g, '');
