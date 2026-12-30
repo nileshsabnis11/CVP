@@ -21,10 +21,8 @@ window.CVP_SITE_CONTENT = {
   counterUrl: './app/index.html',
 
   // Official Peetham branding assets (local fast PNGs built from the official crest)
-  bannerUrl: 'https://raw.githubusercontent.com/nileshsabnis11/CVP/refs/heads/main/chrome_OdpDuheTfr.png',
   faviconUrl: './assets/images/brand/logo-mark.png',
   logoFullUrl: './assets/images/brand/logo-full-transparent.png',
-  logoLightUrl: './assets/images/brand/logo-emblem-light.png',
 
   brand: {
     invocation: '॥ श्री मात्रे नमः ॥',
@@ -90,9 +88,7 @@ window.CVP_SITE_CONTENT = {
         descMr: 'उत्सव, सत्संग, मार्गदर्शन आणि आध्यात्मिक लेखांद्वारे साधकांचा निरंतर संवाद.',
         descEn: 'Festivals, satsang, guidance, and daily/weekly articles fostering continuous spiritual connection.'
       }
-    ],
-    lineageNoteMr: 'येथे गुरु परंपरा, स्थापनेचा इतिहास आणि विश्वस्त मंडळाची माहिती तुम्ही `site/data/content.js` मधून सहज अद्ययावत करू शकता.',
-    lineageNoteEn: 'You can update the Guru parampara, Peetham history, and trust details anytime inside `site/data/content.js`.'
+    ]
   },
 
   // Editable Upasana guide cards

@@ -2013,11 +2013,9 @@
   let counterBound = false;
   function renderCounter() {
     const frame = document.getElementById('counter-iframe');
-    const link = document.getElementById('counter-direct-link');
     const url = safeUrl(C.counterUrl) || './app/index.html';
     const embedUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed=1';
     if (frame && !frame.getAttribute('src')) frame.setAttribute('src', embedUrl);
-    if (link) link.href = url;
     if (frame && !counterBound) {
       counterBound = true;
       frame.addEventListener('load', syncCounterPrefs);

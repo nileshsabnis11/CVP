@@ -4661,9 +4661,6 @@
       const adminPinInput = $('admin-pin-input');
       const adminVerifyBtn = $('admin-verify-btn');
       const adminUploadPanel = $('admin-upload-panel');
-      const adminTabAddBtn = $('admin-tab-add-btn');
-      const adminTabSettingsBtn = $('admin-tab-settings-btn');
-      const adminTabManageBtn = $('admin-tab-manage-btn');
       const adminCardAdd = $('admin-card-add');
       const adminCardBulk = $('admin-card-bulk');
       const adminCardCleanup = $('admin-card-cleanup');
@@ -5978,7 +5975,9 @@
         lookupStatusText.textContent = '';
       }
 
+      let lookupReqSeq = 0;
       function startLookup(normalized, isAutoLoad) {
+        const reqId = ++lookupReqSeq;
         hideAlert(mobileAlert);
         clearLookupStatus();
         if (entrySyncNote) entrySyncNote.classList.add('hidden');
@@ -6015,6 +6014,7 @@
           'lookupParticipant',
           [normalized, state.lang],
           function (res) {
+            if (reqId !== lookupReqSeq) return;
             clearLookupStatus();
             if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
@@ -6037,6 +6037,7 @@
             handleLookupSuccess(res, false);
           },
           function () {
+            if (reqId !== lookupReqSeq) return;
             clearLookupStatus();
             if (entrySyncNote) entrySyncNote.classList.add('hidden');
             lookupBtn.disabled = false;
@@ -6073,12 +6074,16 @@
       });
 
       /* ==================== STEP 2: ENTRY SUBMISSION ==================== */
+      let refreshReqSeq = 0;
       function refreshStateAfterSave() {
         if (!state.mobile) return;
+        const reqMob = state.mobile;
+        const reqId = ++refreshReqSeq;
         callServer(
           'lookupParticipant',
-          [state.mobile, state.lang],
+          [reqMob, state.lang],
           function (res) {
+            if (reqId !== refreshReqSeq || state.mobile !== reqMob) return;
             if (!res || !res.success) return;
             applyLookupResponseToState(res);
             saveLookupCache(res);
@@ -6336,18 +6341,6 @@
       });
 
       /* ==================== WHATSAPP & PNG CARD SHARE ==================== */
-      function buildSingleSummaryText(s) {
-        const lsText = s.lsCount === '' || s.lsCount === null || s.lsCount === undefined ? 'नोंद नाही' : formatSummaryCount(s.lsCount);
-        const durgaText = s.durgaCount === '' || s.durgaCount === null || s.durgaCount === undefined ? 'नोंद नाही' : formatSummaryCount(s.durgaCount);
-        return (
-          'साधक: ' + s.name +
-          '\nदिनांक: ' + s.dateDisplay +
-          '\nश्री ललिता सहस्त्रनाम: ' + lsText +
-          '\nश्री दुर्गा सप्तश्लोकी: ' + durgaText +
-          '\nमहामंत्र नामस्मरण: ' + (s.mahamantraMarathi && s.mahamantraMarathi.indexOf('होय') === 0 ? 'होय' : 'नाही')
-        );
-      }
-
       function wrapCanvasLines(ctx, text, maxWidth) {
         const words = String(text || '').split(/\s+/);
         const lines = [];
@@ -6803,7 +6796,9 @@
         chartWrap.appendChild(svg);
       }
 
+      let progressReqSeq = 0;
       function loadProgressData(period) {
+        const reqId = ++progressReqSeq;
         state.progressPeriod = period || 'all';
         hideAlert(progressAlert);
         progressLoading.classList.remove('hidden');
@@ -6815,6 +6810,7 @@
           'getProgressData',
           [state.progressPeriod, state.lang],
           function (res) {
+            if (reqId !== progressReqSeq) return;
             progressLoading.classList.add('hidden');
             progressRefreshBtn.disabled = false;
 
@@ -6846,6 +6842,7 @@
             renderProgressTable();
           },
           function () {
+            if (reqId !== progressReqSeq) return;
             progressLoading.classList.add('hidden');
             progressRefreshBtn.disabled = false;
             showAlert(
@@ -6887,7 +6884,8 @@
           try {
             if (typeof window.print === 'function') window.print();
           } catch (e) {}
-          setTimeout(cleanup, 500);
+          // Long fallback so async mobile/Safari print dialogs never lose #print-host
+          setTimeout(cleanup, 60000);
         }, 60);
       }
 
@@ -7588,10 +7586,12 @@
           if (ent === 'quot') return '"';
           if (ent === 'apos') return "'";
           if (ent.indexOf('#x') === 0 || ent.indexOf('#X') === 0) {
-            return String.fromCodePoint(parseInt(ent.slice(2), 16));
+            const cp = parseInt(ent.slice(2), 16);
+            return (cp >= 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : '';
           }
           if (ent.charAt(0) === '#') {
-            return String.fromCodePoint(parseInt(ent.slice(1), 10));
+            const cp = parseInt(ent.slice(1), 10);
+            return (cp >= 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : '';
           }
           return _;
         });
@@ -7962,42 +7962,53 @@
 
       function parseDelimitedMatrix(text) {
         const clean = String(text || '').replace(/^\uFEFF/, '');
-        const lines = clean.split(/\r?\n/);
-        let sample = '';
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].trim()) { sample = lines[i]; break; }
-        }
-        if (!sample) return [];
-        const delim =
-          sample.indexOf('\t') !== -1 ? '\t' :
-          sample.indexOf('|') !== -1 ? '|' :
-          sample.indexOf(';') !== -1 && sample.indexOf(',') === -1 ? ';' : ',';
-        const matrix = [];
-        for (let li = 0; li < lines.length; li++) {
-          const line = lines[li];
-          if (!line.trim()) continue;
-          if (delim === ',' || delim === ';') {
-            const row = [];
-            let cur = '';
-            let inQ = false;
-            for (let i = 0; i < line.length; i++) {
-              const ch = line[i];
-              if (ch === '"') {
-                if (inQ && line[i + 1] === '"') { cur += '"'; i += 1; }
-                else inQ = !inQ;
-              } else if (ch === delim && !inQ) {
-                row.push(cur.trim());
-                cur = '';
-              } else {
-                cur += ch;
-              }
-            }
-            row.push(cur.trim());
-            matrix.push(row);
+        if (!clean.trim()) return [];
+        // Detect delimiter from first non-empty record outside quotes
+        let firstLine = '';
+        let scanQ = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (ch === '"') {
+            if (scanQ && clean[i + 1] === '"') { firstLine += '""'; i += 1; continue; }
+            scanQ = !scanQ;
+            firstLine += ch;
+          } else if ((ch === '\n' || ch === '\r') && !scanQ) {
+            if (firstLine.trim()) break;
+            firstLine = '';
           } else {
-            matrix.push(line.split(delim).map(function (c) { return c.trim(); }));
+            firstLine += ch;
           }
         }
+        const stripped = firstLine.replace(/"(?:[^"]|"")*"/g, '');
+        const delim =
+          stripped.indexOf('\t') !== -1 ? '\t' :
+          stripped.indexOf('|') !== -1 ? '|' :
+          stripped.indexOf(';') !== -1 && stripped.indexOf(',') === -1 ? ';' : ',';
+        const matrix = [];
+        let row = [];
+        let cur = '';
+        let inQ = false;
+        const useQuotes = (delim === ',' || delim === ';');
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (useQuotes && ch === '"') {
+            if (inQ && clean[i + 1] === '"') { cur += '"'; i += 1; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) {
+            row.push(cur.trim());
+            cur = '';
+          } else if ((ch === '\r' || ch === '\n') && !inQ) {
+            if (ch === '\r' && clean[i + 1] === '\n') i += 1;
+            row.push(cur.trim());
+            if (row.some(function (c) { return c !== ''; })) matrix.push(row);
+            row = [];
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        row.push(cur.trim());
+        if (row.some(function (c) { return c !== ''; })) matrix.push(row);
         return matrix;
       }
 
@@ -8248,7 +8259,8 @@
         table.className = 'admin-table';
         const thead = document.createElement('thead');
         const hr = document.createElement('tr');
-        ['Participant Name', 'Mobile', 'Last Entry', 'Inactive Days', 'Remind'].forEach(function (t) {
+        const showWa = state.adminRole !== 'viewer';
+        (showWa ? ['Participant Name', 'Mobile', 'Last Entry', 'Inactive Days', 'Remind'] : ['Participant Name', 'Mobile', 'Last Entry', 'Inactive Days']).forEach(function (t) {
           const th = document.createElement('th');
           th.textContent = t;
           hr.appendChild(th);
@@ -8262,16 +8274,21 @@
           const tdM = document.createElement('td'); tdM.textContent = r.mobile || '';
           const tdL = document.createElement('td'); tdL.textContent = r.lastDateDisplay || 'Never';
           const tdD = document.createElement('td'); tdD.textContent = r.daysSince === null ? 'Never submitted' : (String(r.daysSince) + 'd');
-          const tdW = document.createElement('td');
-          const waBtn = document.createElement('button');
-          waBtn.type = 'button';
-          waBtn.className = 'mini-btn';
-          waBtn.textContent = 'WhatsApp';
-          waBtn.addEventListener('click', function () {
-            window.open(buildInactiveWhatsappUrl(r), '_blank', 'noopener,noreferrer');
-          });
-          tdW.appendChild(waBtn);
-          tr.appendChild(tdN); tr.appendChild(tdM); tr.appendChild(tdL); tr.appendChild(tdD); tr.appendChild(tdW);
+          tr.appendChild(tdN); tr.appendChild(tdM); tr.appendChild(tdL); tr.appendChild(tdD);
+          if (showWa) {
+            const tdW = document.createElement('td');
+            if (normalizeMobileClient(r.mobile).length >= 10) {
+              const waBtn = document.createElement('button');
+              waBtn.type = 'button';
+              waBtn.className = 'mini-btn';
+              waBtn.textContent = 'WhatsApp';
+              waBtn.addEventListener('click', function () {
+                window.open(buildInactiveWhatsappUrl(r), '_blank', 'noopener,noreferrer');
+              });
+              tdW.appendChild(waBtn);
+            }
+            tr.appendChild(tdW);
+          }
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
@@ -8557,7 +8574,7 @@
         });
       }
 
-      function persistScheduledAnnouncements(nextList, resetInputs) {
+      function persistScheduledAnnouncements(nextList, resetInputs, onDone) {
         if (!state.adminPin) return;
         hideAlert(adminAlert);
         if (adminSchedAddBtn) adminSchedAddBtn.disabled = true;
@@ -8579,6 +8596,7 @@
             BOOT.announcementText = res.activeBannerText || '';
             renderAnnouncement(BOOT.announcementText);
             showAlert(adminAlert, res.message, 'success');
+            if (typeof onDone === 'function') onDone();
           },
           function () {
             if (adminSchedAddBtn) adminSchedAddBtn.disabled = false;
@@ -9183,11 +9201,15 @@
                   fetchPage(p + 1);
                   return;
                 }
+                const wasTruncated = p === 10 && p < (res.totalPages || 1);
                 adminSearchXlsxBtn.disabled = false;
                 adminSearchXlsxBtn.textContent = 'Export Filtered (.xlsx)';
                 if (!allRows.length) {
                   showAlert(adminAlert, 'No matching submissions to export.', 'warn');
                   return;
+                }
+                if (wasTruncated) {
+                  showAlert(adminAlert, 'Exported first 3,000 matching rows only (narrow the date filter to export remaining rows).', 'warn');
                 }
                 const matrix = [['Participant Name', 'Entry Date', 'Lalita Sahasranama', 'Durga Saptashloki', 'Mahamantra', 'Timestamp']].concat(
                   allRows.map(function (r) {
@@ -9545,7 +9567,9 @@
           lsTarget: String(adminLsTarget.value || '').trim(),
           durgaTarget: String(adminDurgaTarget.value || '').trim(),
           backdateLimitDays: String(adminBackdate.value || '').trim(),
-          coordinatorEmail: String(adminEmail.value || '').trim()
+          coordinatorEmail: String(adminEmail.value || '').trim(),
+          scheduledAnnouncements: Array.isArray(state.scheduledAnnouncements) ? state.scheduledAnnouncements : [],
+          campaigns: Array.isArray(state.campaigns) ? state.campaigns : []
         };
         const text = JSON.stringify(payload, null, 2);
         adminSettingsBackup.value = text;
@@ -9602,7 +9626,21 @@
         if (data.coordinatorEmail !== undefined && data.coordinatorEmail !== null) {
           adminEmail.value = String(data.coordinatorEmail).trim();
         }
-        showAlert(adminAlert, 'Settings loaded into the form. Review them and click "Save Settings".', 'success');
+        const hasSched = Array.isArray(data.scheduledAnnouncements);
+        const hasCamp = Array.isArray(data.campaigns);
+        showAlert(adminAlert, 'Basic settings loaded into the form. Review them and click "Save Settings".', 'success');
+        if (hasSched || hasCamp) {
+          const msg = 'Also immediately overwrite live ' +
+            [hasSched ? (data.scheduledAnnouncements.length + ' scheduled announcement(s)') : '', hasCamp ? (data.campaigns.length + ' campaign(s)') : ''].filter(Boolean).join(' and ') +
+            ' from this backup?';
+          if (window.confirm(msg)) {
+            if (hasSched) {
+              persistScheduledAnnouncements(data.scheduledAnnouncements, false, hasCamp ? function () { persistCampaigns(data.campaigns, false); } : null);
+            } else {
+              persistCampaigns(data.campaigns, false);
+            }
+          }
+        }
       });
 
       /* ---------- Old bad rows cleanup ---------- */
@@ -10176,14 +10214,16 @@
           delBtn.textContent = 'Delete';
           delBtn.addEventListener('click', function () {
             if (!window.confirm('Delete "' + (p.titleMr || p.titleEn || 'this post') + '"?')) return;
-            callServer('adminDeleteBlog', [p.rowNumber, state.adminPin, state.adminActor], function (res) {
+            delBtn.disabled = true;
+            callServer('adminDeleteBlog', [p.rowNumber, state.adminPin, state.adminActor, p.titleMr || p.titleEn || ''], function (res) {
               if (!res || !res.success) {
+                delBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Failed to delete blog post.', 'error');
                 return;
               }
               showAlert(adminAlert, res.message, 'success');
               renderAdminBlogList(res.posts || []);
-            }, function () { showAlert(adminAlert, 'Technical error deleting blog post.', 'error'); });
+            }, function () { delBtn.disabled = false; showAlert(adminAlert, 'Technical error deleting blog post.', 'error'); });
           });
           acts.appendChild(editBtn);
           acts.appendChild(delBtn);
@@ -10247,14 +10287,16 @@
           delBtn.textContent = 'Delete';
           delBtn.addEventListener('click', function () {
             if (!window.confirm('Delete this gallery photo?')) return;
-            callServer('adminDeleteGallery', [g.rowNumber, state.adminPin, state.adminActor], function (res) {
+            delBtn.disabled = true;
+            callServer('adminDeleteGallery', [g.rowNumber, state.adminPin, state.adminActor, g.captionMr || g.captionEn || ''], function (res) {
               if (!res || !res.success) {
+                delBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Failed to delete photo.', 'error');
                 return;
               }
               showAlert(adminAlert, res.message, 'success');
               renderAdminGalleryList(res.items || []);
-            }, function () { showAlert(adminAlert, 'Technical error deleting photo.', 'error'); });
+            }, function () { delBtn.disabled = false; showAlert(adminAlert, 'Technical error deleting photo.', 'error'); });
           });
           acts.appendChild(editBtn);
           acts.appendChild(delBtn);
@@ -10458,7 +10500,7 @@
           toggleBtn.addEventListener('click', function () {
             toggleBtn.disabled = true;
             const nextStatus = isResolved ? 'New' : 'Resolved';
-            callServer('adminUpdateContactMessageStatus', [m.rowNumber, nextStatus, state.adminPin, state.adminActor], function (res) {
+            callServer('adminUpdateContactMessageStatus', [m.rowNumber, nextStatus, state.adminPin, state.adminActor, m.name || ''], function (res) {
               if (!res || !res.success) {
                 toggleBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Could not update status.', 'error');
@@ -10479,7 +10521,7 @@
           delBtn.addEventListener('click', function () {
             if (!window.confirm('Delete message from "' + (m.name || 'sender') + '"?')) return;
             delBtn.disabled = true;
-            callServer('adminDeleteContactMessage', [m.rowNumber, state.adminPin, state.adminActor], function (res) {
+            callServer('adminDeleteContactMessage', [m.rowNumber, state.adminPin, state.adminActor, m.name || ''], function (res) {
               if (!res || !res.success) {
                 delBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Could not delete message.', 'error');
@@ -10567,7 +10609,10 @@
 
       if (regBulkApproveBtn) {
         regBulkApproveBtn.addEventListener('click', function () {
-          const rows = Array.from(selectedRegRows);
+          const rows = Array.from(selectedRegRows).map(function (rn) {
+            const match = cachedRegs.find(function (x) { return x.rowNumber === rn; });
+            return { rowNumber: rn, key: match ? (match.refId || match.name || '') : '' };
+          });
           if (!rows.length) return;
           if (!window.confirm('Approve ' + rows.length + ' selected registration(s) and add to Master List?')) return;
           regBulkApproveBtn.disabled = true;
@@ -10776,7 +10821,7 @@
             approveBtn.addEventListener('click', function () {
               if (!window.confirm('Approve "' + (r.name || 'Sadhak') + '" and add to Master List?')) return;
               approveBtn.disabled = true;
-              callServer('adminApproveRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+              callServer('adminApproveRegistration', [r.rowNumber, state.adminPin, state.adminActor, r.refId || r.name || ''], function (res) {
                 if (!res || !res.success) {
                   approveBtn.disabled = false;
                   showAlert(adminAlert, (res && res.message) || 'Could not approve registration.', 'error');
@@ -10802,7 +10847,7 @@
           delBtn.addEventListener('click', function () {
             if (!window.confirm('Delete registration for "' + (r.name || 'Sadhak') + '"?')) return;
             delBtn.disabled = true;
-            callServer('adminDeleteRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+            callServer('adminDeleteRegistration', [r.rowNumber, state.adminPin, state.adminActor, r.refId || r.name || ''], function (res) {
               if (!res || !res.success) {
                 delBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Could not delete registration.', 'error');
@@ -10973,7 +11018,10 @@
 
       if (evRegBulkApproveBtn) {
         evRegBulkApproveBtn.addEventListener('click', function () {
-          const rows = Array.from(selectedEvRegRows);
+          const rows = Array.from(selectedEvRegRows).map(function (rn) {
+            const match = cachedEventRegs.find(function (x) { return x.rowNumber === rn; });
+            return { rowNumber: rn, key: match ? (match.refId || match.name || '') : '' };
+          });
           if (!rows.length || !window.confirm('Approve ' + rows.length + ' selected event signup(s)?')) return;
           evRegBulkApproveBtn.disabled = true;
           evRegBulkApproveBtn.textContent = 'Approving...';
@@ -11103,7 +11151,7 @@
             ab.textContent = 'Approve';
             ab.addEventListener('click', function () {
               ab.disabled = true;
-              callServer('adminApproveEventRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+              callServer('adminApproveEventRegistration', [r.rowNumber, state.adminPin, state.adminActor, r.refId || r.name || ''], function (res) {
                 if (!res || !res.success) { ab.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not approve.', 'error'); return; }
                 renderAdminEventRegistrationsList(res.registrations || []);
                 showAlert(adminAlert, res.message, 'success');
@@ -11118,7 +11166,7 @@
           db.addEventListener('click', function () {
             if (!window.confirm('Delete event signup for "' + (r.name || 'Sadhak') + '"?')) return;
             db.disabled = true;
-            callServer('adminDeleteEventRegistration', [r.rowNumber, state.adminPin, state.adminActor], function (res) {
+            callServer('adminDeleteEventRegistration', [r.rowNumber, state.adminPin, state.adminActor, r.refId || r.name || ''], function (res) {
               if (!res || !res.success) { db.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not delete.', 'error'); return; }
               renderAdminEventRegistrationsList(res.registrations || []);
               showAlert(adminAlert, res.message, 'success');
@@ -11261,7 +11309,7 @@
           dBtn.addEventListener('click', function () {
             if (!window.confirm('Delete event "' + (ev.titleMr || ev.titleEn) + '"?')) return;
             dBtn.disabled = true;
-            callServer('adminDeleteEvent', [ev.rowNumber, state.adminPin, state.adminActor], function (res) {
+            callServer('adminDeleteEvent', [ev.rowNumber, state.adminPin, state.adminActor, ev.titleMr || ev.titleEn || ''], function (res) {
               if (!res || !res.success) { dBtn.disabled = false; showAlert(adminAlert, (res && res.message) || 'Could not delete event.', 'error'); return; }
               renderAdminEventsList(res.events || []);
               showAlert(adminAlert, res.message, 'success');
@@ -11324,7 +11372,6 @@
       }
 
       /* ==================== MULTI-ADMIN COORDINATORS (_Admins) ==================== */
-      const coordCardEl = $('admin-coord-card');
       const coordForm = $('admin-coord-form');
       const coordRowEl = $('admin-coord-row');
       const coordNameEl = $('admin-coord-name');
@@ -11482,7 +11529,7 @@
           toggleBtn.textContent = a.active ? 'Disable' : 'Enable';
           toggleBtn.addEventListener('click', function () {
             toggleBtn.disabled = true;
-            callServer('adminToggleAdmin', [a.rowNumber, !a.active, state.adminPin, state.adminActor], function (res) {
+            callServer('adminToggleAdmin', [a.rowNumber, !a.active, state.adminPin, state.adminActor, a.name || ''], function (res) {
               if (!res || !res.success) {
                 toggleBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Could not update status.', 'error');
@@ -11502,7 +11549,7 @@
           delBtn.addEventListener('click', function () {
             if (!window.confirm('Remove coordinator "' + a.name + '"? Their personal PIN will stop working immediately.')) return;
             delBtn.disabled = true;
-            callServer('adminDeleteAdmin', [a.rowNumber, state.adminPin, state.adminActor], function (res) {
+            callServer('adminDeleteAdmin', [a.rowNumber, state.adminPin, state.adminActor, a.name || ''], function (res) {
               if (!res || !res.success) {
                 delBtn.disabled = false;
                 showAlert(adminAlert, (res && res.message) || 'Could not remove coordinator.', 'error');
@@ -11601,30 +11648,8 @@
       let cachedRollupRows = [];
       let pendingOpenImportRows = [];
 
-      function parseCsvRowLine(line) {
-        const sep = line.indexOf('\t') !== -1 && line.indexOf(',') === -1 ? '\t' : ',';
-        const out = [];
-        let cur = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQuotes = !inQuotes;
-          } else if (ch === sep && !inQuotes) {
-            out.push(cur.trim());
-            cur = '';
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur.trim());
-        return out;
-      }
-
       function parseOpenBulkCsv(raw) {
-        const clean = String(raw || '').replace(/^\uFEFF/, '');
-        const lines = clean.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const matrix = parseDelimitedMatrix(raw);
         const rows = [];
         let skipped = 0;
         const parseNonNeg = function (v) {
@@ -11633,8 +11658,7 @@
           if (!/^\d+$/.test(s)) return null;
           return parseInt(s, 10);
         };
-        lines.forEach(function (line, idx) {
-          const cols = parseCsvRowLine(line);
+        matrix.forEach(function (cols, idx) {
           if (idx === 0 && /name/i.test(cols[0] || '') && /mob/i.test(cols[1] || '')) return;
           const name = cols[0] || '';
           const mobile = convertDevanagariDigits(cols[1] || '').replace(/\D+/g, '');
