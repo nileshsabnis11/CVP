@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cvp-upasana-v9';
+const CACHE_NAME = 'cvp-upasana-v10';
 const APP_SHELL = [
   './',
   './index.html',

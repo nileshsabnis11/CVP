@@ -3687,6 +3687,28 @@
               <span class="helper-text">Separate name and mobile with a comma (,), semicolon (;), tab, or pipe (|).</span>
             </div>
             <button type="button" id="admin-bulk-btn" class="btn btn-gold">Import All Participants</button>
+            <div id="admin-bulk-report" class="hidden" style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <div id="admin-bulk-report-summary" class="helper-text" style="font-weight:700;color:#6f3e1d;margin:0;"></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="admin-bulk-report-csv-btn" class="mini-btn">Download Skipped CSV</button>
+                  <button type="button" id="admin-bulk-report-close-btn" class="mini-btn">Hide</button>
+                </div>
+              </div>
+              <div style="max-height:260px;overflow:auto;border:1px solid #e6d7c7;border-radius:10px;background:#fffaf4;">
+                <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                  <thead>
+                    <tr style="background:#f3e6d6;position:sticky;top:0;">
+                      <th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6d7c7;white-space:nowrap;">Line</th>
+                      <th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6d7c7;white-space:nowrap;">Status</th>
+                      <th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6d7c7;white-space:nowrap;">Reason</th>
+                      <th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6d7c7;">Row Text</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-bulk-report-body"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
           <div class="admin-section-card">
@@ -4677,6 +4699,11 @@
       const adminBulkAlert = $('admin-bulk-alert');
       const adminBulkText = $('admin-bulk-text');
       const adminBulkBtn = $('admin-bulk-btn');
+      const adminBulkReport = $('admin-bulk-report');
+      const adminBulkReportSummary = $('admin-bulk-report-summary');
+      const adminBulkReportBody = $('admin-bulk-report-body');
+      const adminBulkReportCsvBtn = $('admin-bulk-report-csv-btn');
+      const adminBulkReportCloseBtn = $('admin-bulk-report-close-btn');
       const adminInactiveDays = $('admin-inactive-days');
       const adminInactiveBtn = $('admin-inactive-btn');
       const adminInactiveXlsxBtn = $('admin-inactive-xlsx-btn');
@@ -7332,6 +7359,7 @@
         if (adminAuditResults) adminAuditResults.innerHTML = '';
         if (adminBulkFile) adminBulkFile.value = '';
         hideAlert(adminBulkAlert);
+        clearBulkSkippedReport();
         state.adminPage = 1;
 
         if (!adminReportMonth.value) {
@@ -8120,9 +8148,77 @@
         });
       }
 
+      let lastBulkSkippedRows = [];
+      function clearBulkSkippedReport() {
+        lastBulkSkippedRows = [];
+        if (adminBulkReportBody) adminBulkReportBody.innerHTML = '';
+        if (adminBulkReportSummary) adminBulkReportSummary.textContent = '';
+        if (adminBulkReport) adminBulkReport.classList.add('hidden');
+      }
+
+      function renderBulkSkippedReport(res) {
+        if (!adminBulkReport || !adminBulkReportBody || !adminBulkReportSummary) return;
+        const rows = (res && Array.isArray(res.skippedRows)) ? res.skippedRows : [];
+        if (!rows.length) {
+          clearBulkSkippedReport();
+          return;
+        }
+        lastBulkSkippedRows = rows;
+        const MAX_RENDER = 300;
+        adminBulkReportBody.innerHTML = '';
+        const shown = rows.slice(0, MAX_RENDER);
+        shown.forEach(function (item) {
+          const tr = document.createElement('tr');
+          const statusIsInvalid = item.status === 'Invalid';
+          const tdLine = document.createElement('td');
+          tdLine.style.cssText = 'padding:5px 8px;border-bottom:1px solid #f0e4d6;white-space:nowrap;';
+          tdLine.textContent = String(item.line || '');
+          const tdStatus = document.createElement('td');
+          tdStatus.style.cssText = 'padding:5px 8px;border-bottom:1px solid #f0e4d6;white-space:nowrap;font-weight:700;color:' + (statusIsInvalid ? '#b71c1c' : '#8c512a') + ';';
+          tdStatus.textContent = String(item.status || '');
+          const tdReason = document.createElement('td');
+          tdReason.style.cssText = 'padding:5px 8px;border-bottom:1px solid #f0e4d6;white-space:nowrap;';
+          tdReason.textContent = String(item.reason || '');
+          const tdRaw = document.createElement('td');
+          tdRaw.style.cssText = 'padding:5px 8px;border-bottom:1px solid #f0e4d6;word-break:break-word;';
+          tdRaw.textContent = String(item.raw || '');
+          tr.appendChild(tdLine);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdReason);
+          tr.appendChild(tdRaw);
+          adminBulkReportBody.appendChild(tr);
+        });
+        const totalSkipped = (Number(res.invalidCount) || 0) + (Number(res.skippedDuplicate) || 0);
+        let note = 'Skipped ' + totalSkipped + ' row(s): ' + (Number(res.invalidCount) || 0) + ' invalid, ' + (Number(res.skippedDuplicate) || 0) + ' duplicate.';
+        if (rows.length > MAX_RENDER) note += ' Showing first ' + MAX_RENDER + ' — click Download Skipped CSV for all ' + rows.length + '.';
+        if (res.skippedTruncated) note += ' (Server capped list at ' + rows.length + ' rows.)';
+        adminBulkReportSummary.textContent = note;
+        adminBulkReport.classList.remove('hidden');
+      }
+
+      if (adminBulkReportCloseBtn) {
+        adminBulkReportCloseBtn.addEventListener('click', clearBulkSkippedReport);
+      }
+
+      if (adminBulkReportCsvBtn) {
+        adminBulkReportCsvBtn.addEventListener('click', function () {
+          if (!lastBulkSkippedRows.length) return;
+          const esc = function (v) {
+            let s = String(v === undefined || v === null ? '' : v);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+          };
+          const csv = '\uFEFF' + ['Line,Status,Reason,Row Text'].concat(lastBulkSkippedRows.map(function (r) {
+            return [r.line, r.status, r.reason, r.raw].map(esc).join(',');
+          })).join('\r\n') + '\r\n';
+          triggerBlobDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'cvp-bulk-skipped-' + getEffectiveTodayIso() + '.csv');
+        });
+      }
+
       if (adminBulkFile) {
         adminBulkFile.addEventListener('change', function () {
           hideAlert(adminBulkAlert);
+          clearBulkSkippedReport();
           hideAlert(adminAlert);
           const file = adminBulkFile.files && adminBulkFile.files[0];
           if (!file) return;
@@ -8189,6 +8285,7 @@
           if (!state.adminPin) return;
           hideAlert(adminAlert);
           hideAlert(adminBulkAlert);
+          clearBulkSkippedReport();
           const raw = String(adminBulkText.value || '').trim();
           if (!raw) {
             showAlert(adminBulkAlert, 'Please upload an Excel/CSV file or paste participant lines ("Name, Mobile") first.', 'error');
@@ -8218,6 +8315,7 @@
               const sev = res.invalidCount > 0 ? 'warn' : 'success';
               showAlert(adminBulkAlert, res.message, sev);
               showAlert(adminAlert, res.message, sev, !!adminBulkAlert);
+              renderBulkSkippedReport(res);
               if (adminPartResults && adminPartResults.innerHTML) runParticipantSearch(true);
             },
             function () {
