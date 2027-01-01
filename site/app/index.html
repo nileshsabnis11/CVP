@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>if (typeof location !== 'undefined' && /(?:^|[?&])admin=1(?:&|$)/.test(location.search) && document.documentElement && document.documentElement.classList) document.documentElement.classList.add('admin-boot');</script>
   <style>
     :root {
       --maroon: #7b1113;
@@ -1417,9 +1418,18 @@
     }
 
     /* Admin Console (Dedicated Full-Page View — Satsang Editorial Redesign) */
-    body:has(#admin-modal:not(.hidden)) {
+    body:has(#admin-modal:not(.hidden)),
+    html.admin-boot body {
       background: #f7efe4;
       padding: 20px 16px 36px;
+    }
+
+    html.admin-boot #public-shell {
+      display: none !important;
+    }
+
+    html.admin-boot #admin-modal {
+      display: block !important;
     }
 
     .admin-page {
@@ -7384,6 +7394,9 @@
 
         if (publicShell) publicShell.classList.add('hidden');
         adminModal.classList.remove('hidden');
+        if (document.documentElement && document.documentElement.classList) {
+          document.documentElement.classList.remove('admin-boot');
+        }
         if (document.documentElement) document.documentElement.lang = 'en';
         document.title = 'Admin Console - Shri Chitkala Vimarshan Peetham';
         if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
@@ -12077,8 +12090,8 @@
         flushPendingQueue(true);
       }
 
-      // Auto-load saved mobile number (Phase 1.1)
-      const savedMobile = safeGet(MOBILE_STORAGE_KEY);
+      // Auto-load saved mobile number (Phase 1.1) — skip when booting directly into Admin
+      const savedMobile = INITIAL_OPEN_ADMIN ? '' : safeGet(MOBILE_STORAGE_KEY);
       if (savedMobile) {
         const normSaved = normalizeMobileClient(savedMobile);
         if (/^\d{10,15}$/.test(normSaved)) {
